@@ -160,6 +160,13 @@ class CareRepository {
       .eq('user_id', _uid ?? '')
       .isFilter('read_at', null);
 
+  /// Caregiver note in simple mode: stored as an observation (no AI involved).
+  Future<void> addObservation(String recipientId, String text) => _client.from('observations').insert({
+        'recipient_id': recipientId,
+        'text': text,
+        'created_by': _uid,
+      });
+
   Future<CareMessage?> message(String id) async {
     final row = await _client.from('messages').select().eq('id', id).maybeSingle();
     return row == null ? null : CareMessage.fromJson(row);

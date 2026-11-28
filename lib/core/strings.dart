@@ -235,6 +235,21 @@ abstract final class S {
 
   // Simple mode
   static String goodMorning(String name) => 'Günaydın $name';
+  static String greetingFor(DateTime now, String name) => now.hour >= 5 && now.hour < 12
+      ? 'Günaydın $name'
+      : now.hour >= 12 && now.hour < 18
+          ? 'İyi günler $name'
+          : 'İyi akşamlar $name';
+  static String todayCount(int total, int done) => 'Bugün $total iş var · $done tanesi yapıldı';
+  static const done = 'Yapıldı';
+  static String doneAt(String time) => 'Yapıldı · $time';
+  static const now = 'Şimdi';
+  static const next = 'Sıradaki';
+  static const note = 'Not';
+  static const voiceNoteButton = 'Sesli not';
+  static const noteHint = 'Ne gözlemledin? (ör. yarısını yedi)';
+  static const noteSaved = 'Not kaydedildi.';
+  static const allDone = 'Bugünün işleri tamam. Teşekkürler!';
   static const attentionShort = 'Dikkat';
 
   static const _months = [

@@ -67,7 +67,7 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | 5 · İlaçlar + çember | ✅ | ~01:25* | Doz işaretleme panel ile tutarlı (kullanıcı doğruladı); aile ekranı, davet, kayıt |
 | 6 · Bakım devri (P0 ✓) | ✅ | ~01:36* | Sahne 3 telefonda kullanıcı tarafından doğrulandı → **P0 tamam** |
 | 7 · P1 | ✅ | 01:45 | PDF (Türkçe font gömülü) kullanıcı tarafından doğrulandı; bildirim zili, Takvim; 09:00 hatırlatma cron'u kuruldu, henüz tetiklenmedi |
-| 8 · P2 Sade mod | ⬜ | | |
+| 8 · P2 Sade mod | 🟡 | 01:52 | Kod tamam; not ekleme hatası düzeltildi; düzeltme sonrası telefon teyidi bekleniyor |
 | 9 · P3 Sesli not | ⬜ | | |
 | 10 · P4 Kaçırılan doz | ⬜ | | |
 | 11 · Kapanış | ⬜ | | |

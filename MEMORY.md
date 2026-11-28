@@ -89,6 +89,11 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - PDF paylaş: `pdf` + `share_plus`; Plus Jakarta Sans sabit TTF'leri (OFL) `assets/fonts` içine gömüldü. Kaynak, Tokotype deposu. Google Fonts API eski tarayıcı kimliklerine EOT/WOFF döndürdüğü için oradan alınamadı.
   - `deadline_reminder` cron'u kuruldu (günlük 09:00, 7 ve 1 gün kala, organizatöre); henüz tetiklenmedi.
   - Bildirim zili + rozet + liste ve Takvim sekmesi (30 gün, gün gruplu) yapıldı. Takvimde DESIGN Ek E'deki 7 günlük şerit eklenmedi; yalnızca gün gruplu liste var.
+- **Blok 8 (P2 · Sade mod), kod tamam, kapı kısmen doğrulandı (01:52):**
+  - Mockup 4 ekranı yapıldı: saate göre selamlama, "Bugün N iş var · M tanesi yapıldı", Dikkat kartı, yapılanlar yeşil kartlarda, şu anki/sıradaki iş büyük kartta, 64 dp "Yapıldı" butonu ve "Not". Notlar `observations` tablosuna yazılır, AI kullanılmaz.
+  - **Hata ve çözüm:** Not penceresi kapanırken `TextEditingController` erken silindi ve kırmızı hata ekranı çıktı (`_dependents.isEmpty`). Not yine de kaydedilmişti ("yarısını yedi"). Çözüm: pencere kendi controller'ını yöneten `_NoteSheet` bileşenine taşındı; Enter tuşu notu kaydediyor.
+  - Düzeltmeden sonra kullanıcı "tamam" dedi ve oturumu kapattı. Not ekleme ile "Yapıldı" butonunun düzeltme sonrasında telefonda denendiği **açıkça teyit edilmedi**.
+- **Oturum sonu (01:52):** Kullanıcı sabah yeni oturumda devam etmek istedi. Blok 8'in commit'i yapıldı, push yapılmadı (son push: blok 6, `d412735`).
   - **Düzeltme:** Blok 3–5 bitiş saatleri tahmin edilerek yazılmıştı ve yanlıştı. Gerçek saat 01:33'te ölçüldü; plandan yaklaşık 3 saat öndeyiz. Bundan sonra saatler `date` ile ölçülerek yazılır.
 
 ## Karar defteri
@@ -153,14 +158,42 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 
 ## Sıradaki adım
 
-**ROADMAP blok 5: İlaçlar + çember (planda 04:00–04:45; ~1.5 saat öndeyiz).**
-- Mockup 6: ilaç programı ekranı. Verildi / Verilmedi / Atlandı işaretleme; `markDose` ve `todayDosesProvider` hazır.
-- Mockup 7: çember ve profil ekranı. Dikkat Listesi tablosu, 7 günlük takvim şeridi (`care_schedule` geçişlerinden), Acil (`tel:`), aile çemberi listesi, davet kodu üret/iptal et (organizatör). Davet kodunu kullanma (`redeem_invite`) "çember yok" ekranına eklenir.
-- Kapı: paneldeki doz durumu ilaç ekranıyla aynı.
-- Not: Supabase'de e-posta onayı açık; yeni kayıt + davet kodu akışı demoda e-posta onayı gerektirir.
+**Yeni oturum buradan başlar.** Saat 01:52 itibarıyla P0 ve P1 tamam, P2 kodu hazır. Plandan ~3 saat öndeyiz. Demo teslimi **29 Kasım 14:00**.
+
+1. **Blok 8'in kapısını kapat.** Kullanıcıdan telefonda Nermin (`nermin@example.com`) olarak şunları denemesini iste:
+   - "Not" ekleme: kırmızı ekran çıkmamalı, "Not kaydedildi" mesajı görünmeli.
+   - Büyük "Yapıldı" butonu: kart yeşile dönmeli, sıradaki iş büyük karta geçmeli.
+
+   Ardından ROADMAP'te blok 8'i ✅ yap.
+2. **Blok 9 · Sesli not (P3):** `speech_to_text` (tr_TR).
+   - Panel mesaj alanındaki ve onay ekranındaki mikrofon; sade modda "Sesli not" butonu.
+   - Metin kullanıcıya düzenlenebilir olarak gelir; `input_type = 'voice'` ile aynı çıkarım akışına girer.
+   - Android'de `RECORD_AUDIO` izni ve `<queries>` içinde `android.speech.RecognitionService` gerekir.
+   - Türkçe doğruluğu demo cihazında denenmeli (TRD §13).
+3. **Blok 10 · Kaçırılan doz (P4):** `missed_dose_check` pg_cron, 5 dakikada bir.
+   - Yalnızca `is_critical` ilaçlar; ilaç saatlerinden SQL'de türetilir, `generate_dose_slots` yok (Karar #51).
+   - Planlanan saatten 30 dk sonra işaretlenmemişse organizatör ve görüntüleyicilere tek bir `missed_dose` bildirimi yazar. `payload` içinde `medication` ve `scheduled_at` olmalı; `NotificationBell` bunları okur.
+   - İlaçlar ekranının üstüne uyarı bandı (mockup 6).
+4. **Blok 11 · Kapanış:**
+   - `flutter analyze` ve `dart run tool/eval/extract_eval.dart` çalıştırılır.
+   - 7 ekranın görüntüsü `docs/design/screenshots/` altına konur; adb `screencap` çalışıyor, ekranlara kullanıcı geçer.
+   - README'ye demo hesapları ve kurulum eklenir, `MEMORY.md` güncellenir, push yapılır.
+5. **Demo öncesi:** kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır (bugünün demo verisini kurar, mesaj/görev/doz/devir/bildirimleri siler). Devir için cron her 5 dakikada bir son geçişi oluşturur; organizatör "Devri şimdi başlat" ile de başlatabilir. Özeti yenilemek için `generate-handoff`'a `regenerate: true` gönderilir.
+
+**Ortam ve çalışma notları (yeni oturum için):**
+- Supabase CLI komutları `env -u SUPABASE_ACCESS_TOKEN npx supabase … --remote` ile çalışır. Kullanıcı ortamındaki eski token girişi eziyor.
+- Yazma yapan `db query` için kullanıcı onayı ve `--yes` gerekir. Edge Function dağıtımı `functions deploy <ad> --use-api --yes` ile yapılır.
+- Telefon: M2007J3SG (Android 12, id `22f71afb`). Kurulum `adb install -r` ile yapılır (oturum korunur). MIUI `adb input`'u engelliyor, dokunma testlerini kullanıcı yapıyor; ekran görüntüsü `adb exec-out screencap -p` ile alınabiliyor.
+- API testlerinde Git Bash `curl` Türkçeyi bozuyor; Node `fetch` ya da Dart kullan.
+- Demo hesapları: `ayse|mehmet|zeynep|nermin|viewer@example.com`, şifre `CareBridge2026!`.
+- Saatleri her zaman `date` ile ölçerek yaz (Blok 3–6'da tahmin yazılıp düzeltildi).
+- Kullanım kotası kısıtlı: alt ajan yok, kısa adımlar, ekran görüntüsü yalnızca kapılarda.
 
 **Bekleyen işler:**
-- [ ] Klasör henüz git deposu değil (ROADMAP blok 0)
-- [ ] `docs/design/screenshots/` henüz yok (ROADMAP blok 11)
-- [ ] TRD §13: `speech_to_text` Türkçe doğruluğu demo cihazında denenecek (ROADMAP blok 9)
+- [ ] Blok 8 kapısının kullanıcı tarafından teyidi
+- [ ] `docs/design/screenshots/` (blok 11)
+- [ ] TRD §13: `speech_to_text` Türkçe doğruluğu (blok 9)
+- [ ] `deadline_reminder` henüz hiç tetiklenmedi; 09:00'da ilk çalışma kontrol edilebilir
+- [ ] Takvim sekmesinde DESIGN Ek E'deki 7 günlük şerit eklenmedi (yalnızca gün gruplu liste)
+- [ ] Doğrulama kuralları için kalıcı birim testi yok (TRD §11; yerelde Deno yok)
 - [ ] Plandan açık sorular: %72,3 verisinin kaynak linki · görüşülen aile sayısı ve 3 bulgu · problem slaytındaki hikâye · ekip isimleri ve rolleri · metindeki 11–12. bölümlerin eksikliği
