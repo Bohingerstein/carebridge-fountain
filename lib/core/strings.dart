@@ -196,6 +196,28 @@ abstract final class S {
   static const inviteRole = 'Hangi rolle davet edilsin?';
   static String inviteCreated(String code) => 'Davet kodu: $code';
 
+  // Handoff (mockup 5)
+  static String handoffFrom(String name) => '${ablative(name)} devir özeti';
+  static const handoffReady = 'Devir özeti hazır';
+  static const handoffPreparing = 'Devir özeti hazırlanıyor…';
+  static const completedTitle = 'Tamamlananlar';
+  static String completedThisPeriod(int n) => 'Bu dönem $n iş tamamlandı';
+  static String pendingCount(int n) => 'Bekleyenler · $n';
+  static const importantNotes = 'Önemli notlar';
+  static const acceptHandoff = 'Devri kabul et';
+  static const handoffAccepted = 'Devir kabul edildi';
+  static const shareAsPdf = 'PDF olarak paylaş';
+  static const startHandoff = 'Devri şimdi başlat';
+  static const handoffTo = 'Bakımı kime devrediyorsun?';
+  static const nothingToReport = 'Bu bölümde madde yok.';
+
+  /// "Ayşe" → "Ayşe'den", "Mehmet" → "Mehmet'ten", "Can" → "Can'dan"
+  static String ablative(String name) {
+    final back = RegExp(r'[aıou]').hasMatch(_lastVowel(name));
+    final hard = RegExp(r'[çfhkpsştÇFHKPSŞT]$').hasMatch(name);
+    return "$name'${hard ? 't' : 'd'}${back ? 'a' : 'e'}n";
+  }
+
   // Simple mode
   static String goodMorning(String name) => 'Günaydın $name';
   static const attentionShort = 'Dikkat';

@@ -77,6 +77,14 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - Görev ve doz verisi Realtime ile güncelleniyor.
   - Demo sahne 1–2 kullanıcı tarafından telefonda denendi. Veritabanında 1 onaylı öneri, 2 AI görevi, 1 gözlem, Mehmet'in üstlendiği "İlaç temini" ve 3 üstlenme bildirimi görüldü.
   - `reset_demo_day()` eklendi: demo gününü bugüne göre yeniden kurar. Yalnızca veritabanı sahibi çalıştırabilir; kullanıcı onayıyla çalıştırıldı.
+- **Blok 5 (İlaçlar + çember):**
+  - İlaç ekranı, çember/profil ekranı, davet kodu üretme/iptal/kullanma ve kayıt olma yapıldı.
+  - **Hata ve çözüm:** PostgREST `upsert`, çakışmada tüm sütunları güncellemeye çalışıyordu; sütun bazlı izin bunu 403 ile reddetti ve uygulama hatayı yuttu. Çözüm: `mark_dose` RPC'si (yalnızca durum) ve hata mesajı.
+  - Kullanıcı Supabase'de e-posta onayını kapattı.
+- **Blok 6 (Bakım devri), 01:45'te bitti → P0 tamam:**
+  - `latest_handover`, `create_due_handoffs` (pg_cron, 5 dk) ve `start_handoff` (organizatör) eklendi. Cron, mockuptaki Cuma 18:30 Ayşe → Zeynep devrini kendiliğinden oluşturdu.
+  - `generate-handoff` yayında. Devir ekranı, paneldeki devir kartı ve Aile sekmesinde "Devri şimdi başlat" yapıldı. Sahne 3 kullanıcı tarafından doğrulandı.
+  - **Düzeltme:** Blok 3–5 bitiş saatleri tahmin edilerek yazılmıştı ve yanlıştı. Gerçek saat 01:33'te ölçüldü; plandan yaklaşık 3 saat öndeyiz. Bundan sonra saatler `date` ile ölçülerek yazılır.
 
 ## Karar defteri
 
@@ -134,6 +142,8 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 51 | 2026-11-29 | Bugünün doz satırları ilaç saatlerinden **istemcide türetilir**; doz işaretlenince `upsert` ile kayıt oluşur. `generate_dose_slots` cron işi kaldırıldı | Gece çalışmayan bir iş yüzünden ekranın boş kalma riski yok; daha az parça. Kaçırılan doz kontrolü (blok 10) aynı mantığı SQL'de kuracak |
 | 52 | 2026-11-29 | Görev üstlenilince sunucu tetikleyicisi, üstlenen kişi ve profesyonel bakıcılar dışındaki tüm üyelere bildirim yazar; ekrandaki "haber verilir" metni aynı kuralla hesaplanır | Mockup 3'teki söz gerçekten tutulsun; metin ile davranış ayrışmasın |
 | 53 | 2026-11-29 | Onay ekranında randevunun sorumlusu ayrı "Sorumlu" satırı olarak gösterilir; satırlar tek tek onaylanabilir, hepsi onaylanınca otomatik kaydedilir | Mockup 2'deki "4 kayıt" görünümü; veri modelinde sorumlu randevunun alanıdır |
+| 54 | 2026-11-29 | Devir özetinde başlık takvimden, bekleyen ve sahipsiz işler veritabanından **kesin olarak** üretilir; model yalnızca "Önemli notlar"ı yazar | Model bir çalıştırmada bekleyenleri boş bıraktı; kritik listeler model değişkenliğine bırakılmaz |
+| 55 | 2026-11-29 | Devir özeti, organizatör tarafından `regenerate` ile yeniden üretilebilir | Demo öncesi veri değiştiğinde özet tazelensin |
 | 50 | 2026-11-29 | Alt ajan kullanılmaz; bloklar sırayla ilerler | Kullanıcının kullanım kotası kısıtlı (%41); alt ajanlar bağlamı yeniden okuyup maliyeti 2–3 katına çıkarır, aynı dosyalarda çakışır |
 
 ## Sıradaki adım

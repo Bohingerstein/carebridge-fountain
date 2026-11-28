@@ -164,6 +164,8 @@ Sonuç `ai_extractions.proposal` alanına yazılır ve istemciye döner.
 }
 ```
 
+**Uygulamada değişen (2026-11-29):** `headline` takvimden kesin olarak hesaplanır (Cmt+Paz kapsayan dönem → "Hafta sonu bakımı sende"); `pending` ve `unowned` doğrudan veritabanındaki bekleyen görevlerden oluşur. Model yalnızca `notes` üretir. Organizatör `regenerate: true` ile özeti yeniden üretebilir.
+
 **Doğrulama ve birleştirme:**
 - Girdide olmayan bir `ref_id` içeren madde atılır. Böylece kaynaksız madde gösterilmez.
 - `completed_count` modelden alınmaz, veritabanından sayılır.

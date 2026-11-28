@@ -130,6 +130,23 @@ class CareRepository {
 
   Future<void> redeemInvite(String code) => _client.rpc('redeem_invite', params: {'p_code': code});
 
+  Stream<List<Handoff>> handoffs(String recipientId) => _client
+      .from('handoffs')
+      .stream(primaryKey: ['id'])
+      .eq('recipient_id', recipientId)
+      .order('scheduled_at', ascending: false)
+      .map((rows) => rows.map(Handoff.fromJson).toList());
+
+  /// Generates (once) and returns the AI summary; the stream picks up the stored row.
+  Future<void> generateHandoff(String handoffId) =>
+      _client.functions.invoke('generate-handoff', body: {'handoff_id': handoffId});
+
+  Future<void> acceptHandoff(String handoffId) =>
+      _client.from('handoffs').update({'status': 'accepted'}).eq('id', handoffId);
+
+  Future<String> startHandoff(String recipientId, String toMember) async =>
+      await _client.rpc('start_handoff', params: {'p_recipient_id': recipientId, 'p_to_member': toMember}) as String;
+
   Future<CareMessage?> message(String id) async {
     final row = await _client.from('messages').select().eq('id', id).maybeSingle();
     return row == null ? null : CareMessage.fromJson(row);
@@ -167,7 +184,11 @@ final doseLogsProvider = StreamProvider.family<List<DoseLog>, String>(
   (ref, recipientId) => ref.watch(careRepositoryProvider).doseLogs(recipientId),
 );
 
-final invitesProvider = FutureProvider.family<List<Invite>, String>(
+final handoffsProvider = StreamProvider.family<List<Handoff>, String>(
+  (ref, recipientId) => ref.watch(careRepositoryProvider).handoffs(recipientId),
+);
+
+final invitesProvider =FutureProvider.family<List<Invite>, String>(
   (ref, recipientId) => ref.watch(careRepositoryProvider).activeInvites(recipientId),
 );
 

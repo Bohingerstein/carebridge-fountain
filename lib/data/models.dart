@@ -399,6 +399,87 @@ class Extraction {
   }
 }
 
+enum HandoffStatus {
+  scheduled,
+  opened,
+  accepted;
+
+  static HandoffStatus parse(Object? v) =>
+      HandoffStatus.values.firstWhere((s) => s.name == v, orElse: () => HandoffStatus.scheduled);
+}
+
+class SummaryLine {
+  const SummaryLine({required this.text, required this.refIds});
+
+  final String text;
+  final List<String> refIds;
+
+  factory SummaryLine.fromJson(Json j) =>
+      SummaryLine(text: j['text']! as String, refIds: (j['ref_ids']! as List).cast<String>());
+}
+
+class HandoffSummary {
+  const HandoffSummary({
+    required this.headline,
+    required this.attention,
+    required this.completedCount,
+    required this.pending,
+    required this.unowned,
+    required this.notes,
+    this.giver,
+  });
+
+  final String headline;
+  final String? giver;
+  final List<AttentionItem> attention;
+  final int completedCount;
+  final List<SummaryLine> pending;
+  final List<SummaryLine> unowned;
+  final List<SummaryLine> notes;
+
+  static List<SummaryLine> _lines(Object? v) =>
+      ((v as List?) ?? const []).map((e) => SummaryLine.fromJson(e as Json)).toList();
+
+  factory HandoffSummary.fromJson(Json j) => HandoffSummary(
+        headline: j['headline']! as String,
+        giver: j['giver'] as String?,
+        attention: ((j['attention'] as List?) ?? const [])
+            .map((e) => AttentionItem.fromJson({'id': '', ...(e as Json)}))
+            .toList(),
+        completedCount: j['completed_count'] as int? ?? 0,
+        pending: _lines(j['pending']),
+        unowned: _lines(j['unowned']),
+        notes: _lines(j['notes']),
+      );
+}
+
+class Handoff {
+  const Handoff({
+    required this.id,
+    required this.toMember,
+    required this.scheduledAt,
+    required this.status,
+    this.fromMember,
+    this.summary,
+  });
+
+  final String id;
+  final String? fromMember;
+  final String toMember;
+  final DateTime scheduledAt;
+  final HandoffStatus status;
+  final HandoffSummary? summary;
+
+  factory Handoff.fromJson(Json j) => Handoff(
+        id: j['id']! as String,
+        fromMember: j['from_member'] as String?,
+        toMember: j['to_member']! as String,
+        scheduledAt: _time(j['scheduled_at'])!,
+        status: HandoffStatus.parse(j['status']),
+        summary: j['summary'] == null ? null : HandoffSummary.fromJson(j['summary']! as Json),
+      );
+}
+
 class Invite {
   const Invite({required this.id, required this.code, required this.role, required this.isProfessional});
 

@@ -17,6 +17,9 @@ void main() {
       expect(S.dative('Zeynep'), "Zeynep'e");
       expect(S.dative('Ayşe'), "Ayşe'ye");
       expect(S.dative('Can'), "Can'a");
+      expect(S.ablative('Ayşe'), "Ayşe'den");
+      expect(S.ablative('Mehmet'), "Mehmet'ten");
+      expect(S.ablative('Can'), "Can'dan");
       expect(S.claimNote(['Ayşe', 'Zeynep']), "Üstlendiğinde Ayşe ve Zeynep'e haber verilir.");
     });
 

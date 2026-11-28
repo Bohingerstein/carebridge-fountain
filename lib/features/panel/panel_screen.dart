@@ -58,6 +58,7 @@ class _Panel extends ConsumerWidget {
               children: [
                 _Header(membership: membership, relation: relation),
                 const SizedBox(height: AppSpacing.xl),
+                _HandoffBanner(membership: membership, members: members),
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,6 +124,54 @@ class _Panel extends ConsumerWidget {
           child: membership.canWrite ? _MessageBar(onTap: () => context.push(Routes.addInfo)) : const SizedBox.shrink(),
         ),
       ],
+    );
+  }
+}
+
+/// Shown to the receiving member until they accept the handoff (mockup 5 entry point).
+class _HandoffBanner extends ConsumerWidget {
+  const _HandoffBanner({required this.membership, required this.members});
+
+  final Membership membership;
+  final List<Member> members;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final handoffs = ref.watch(handoffsProvider(membership.recipient.id)).value ?? const <Handoff>[];
+    final mine = handoffs
+        .where((h) => h.toMember == membership.memberId && h.status != HandoffStatus.accepted)
+        .firstOrNull;
+    if (mine == null) return const SizedBox.shrink();
+    final giver = members.where((x) => x.id == mine.fromMember).firstOrNull?.name;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+      child: Material(
+        color: AppColors.success,
+        borderRadius: BorderRadius.circular(AppRadius.inner),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.inner),
+          onTap: () => context.push(Routes.handoff(mine.id)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
+            child: Row(
+              children: [
+                const Icon(Icons.swap_horiz, color: AppColors.successInk),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(S.handoffReady, style: AppText.body.copyWith(color: AppColors.successInk)),
+                      if (giver != null) Text(S.handoffFrom(giver), style: AppText.meta),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.successInk),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

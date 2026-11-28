@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/router.dart';
 import '../../core/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -42,6 +44,12 @@ class CircleScreen extends ConsumerWidget {
               if (m.isOrganizer) ...[
                 const SizedBox(height: AppSpacing.cardGap),
                 _InvitesCard(recipientId: rid),
+                const SizedBox(height: AppSpacing.cardGap),
+                OutlinedButton.icon(
+                  onPressed: () => _startHandoff(context, ref, rid, members.where((x) => x.id != m.memberId).toList()),
+                  icon: const Icon(Icons.swap_horiz),
+                  label: const Text(S.startHandoff),
+                ),
               ],
               const SizedBox(height: AppSpacing.xl),
               OutlinedButton(
@@ -53,6 +61,35 @@ class CircleScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+Future<void> _startHandoff(BuildContext context, WidgetRef ref, String rid, List<Member> others) async {
+  final to = await showModalBottomSheet<Member>(
+    context: context,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card))),
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(padding: const EdgeInsets.all(AppSpacing.gutter), child: Text(S.handoffTo, style: AppText.heading)),
+          for (final o in others.where((o) => o.role != MemberRole.viewer))
+            ListTile(
+              leading: MemberAvatar(name: o.name, colorHex: o.color),
+              title: Text(o.name, style: AppText.body),
+              onTap: () => Navigator.pop(sheet, o),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (to == null) return;
+  try {
+    final id = await ref.read(careRepositoryProvider).startHandoff(rid, to.id);
+    if (context.mounted) context.push(Routes.handoff(id));
+  } catch (_) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(S.genericError)));
   }
 }
 
