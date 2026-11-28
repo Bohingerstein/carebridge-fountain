@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:carebridge/core/strings.dart';
+import 'package:carebridge/data/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:carebridge/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('S', () {
+    test('builds Turkish possessive for the panel subtitle', () {
+      expect(S.panelSubtitle('Annem'), 'Annenin bugünkü bakımı burada.');
+      expect(S.panelSubtitle('Babam'), 'Babanın bugünkü bakımı burada.');
+      expect(S.panelSubtitle('Fatma Hanım'), 'Fatma Hanım bugünkü bakımı burada.');
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('formats day, month and weekday', () {
+      expect(S.dayMonthWeekday(DateTime(2026, 11, 26)), '26 Kasım Perşembe');
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  group('models', () {
+    test('parses a membership row with nested recipient and profile', () {
+      final m = Membership.fromJson({
+        'id': 'm1',
+        'role': 'organizer',
+        'simple_mode': false,
+        'is_professional': false,
+        'care_recipients': {'id': 'r1', 'name': 'Fatma Hanım', 'relation_label': 'Annem'},
+        'profiles': {'id': 'u1', 'full_name': 'Ayşe', 'color': '#FFD9C2'},
+      });
+      expect(m.isOrganizer, isTrue);
+      expect(m.recipient.relationLabel, 'Annem');
+      expect(m.profile.fullName, 'Ayşe');
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('maps attention categories from snake_case', () {
+      expect(AttentionCategory.parse('no_combine'), AttentionCategory.noCombine);
+      expect(AttentionCategory.parse('unknown'), AttentionCategory.other);
+    });
   });
 }

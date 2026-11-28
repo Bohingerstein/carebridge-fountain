@@ -61,7 +61,7 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | --- | --- | --- | --- |
 | 0 · Kurulum + rules | ✅ | 00:40 | Telefon: M2007J3SG (Android 12); boş uygulama açıldı |
 | 1 · Veritabanı | ✅ | 00:55 | 4 migration + seed; 9 RLS kontrolü geçti; güvenlik denetleyicisinde anon uyarısı yok |
-| 2 · Tema + iskelet | ⬜ | | |
+| 2 · Tema + iskelet | ✅ | 00:55 | Ayşe girişte panele düşüyor; Dikkat Listesi Supabase'den geliyor; 4 test geçiyor |
 | 3 · AI çıkarım | ⬜ | | |
 | 4 · Çekirdek ekranlar | ⬜ | | |
 | 5 · İlaçlar + çember | ⬜ | | |

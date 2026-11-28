@@ -51,6 +51,17 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - RLS kontrolleri: anonim kullanıcı okuyamıyor; görüntüleyici mesaj ve Dikkat maddesi yazamıyor (403) ve davet üretemiyor; organizatör davet üretip iptal edebiliyor; çember dışı kullanıcı 6 tabloda 0 satır görüyor (`supabase/tests/rls_outsider.sql`).
   - **Sorun ve çözüm:** Güvenlik denetleyicisi, sonradan eklenen fonksiyonların `anon` ile çağrılabildiğini buldu. `alter default privileges` sahip rolü belirtilmeden yazıldığı için etkisiz kalmıştı. Düzeltme migration'ı `for role postgres` ile yazıldı; anon uyarıları sıfırlandı.
   - Ortam notları: `db push`/`db query` komutları `--remote` ister; yazma yapan `db query` için kullanıcı onayıyla `--yes` gerekir.
+- **Blok 2 (Tema + iskelet), 00:55'te bitti:**
+  - Tema DESIGN.md token'larından kuruldu (`lib/core/theme/`). Metinler `lib/core/strings.dart`, router `lib/core/router.dart` içinde.
+  - Giriş ekranı, rol ve sade moda göre başlangıç rotası, 4 sekmeli alt menü, panel iskeleti ve sade mod iskeleti hazır.
+  - Panel gerçek veriyi gösteriyor (Ayşe, Fatma Hanım, Dikkat Listesi). 4 birim testi geçiyor.
+  - **Karşılaşılan sorunlar ve çözümleri:**
+    - (1) `circle_members` tablosundan `profiles`'a giden iki ilişki var; PostgREST belirsiz ilişki hatası (PGRST201) verdi. Çözüm: `profiles!circle_members_user_id_fkey`.
+    - (2) Riverpod 3 başarısız sağlayıcıyı sessizce tekrar deniyor ve ekran sonsuz yükleniyor. Çözüm: `ProviderScope(retry: (_, _) => null)`.
+    - (3) `supabase_flutter` `.order()` varsayılanı azalan; her yerde `ascending: true` açıkça yazılmalı.
+    - (4) google_fonts 9 `TextTheme`'i `material_ui` paketinden üretiyor; Material `TextTheme` kendi token'larımızdan kuruldu.
+    - (5) `flutter install` uygulamayı kaldırıp kurduğu için oturum siliniyor; `adb install -r` kullanılmalı.
+    - (6) Xiaomi (MIUI), `adb input` ile dokunma simülasyonunu `INJECT_EVENTS` izni olmadan engelliyor; telefondaki denemeleri kullanıcı yapıyor.
 
 ## Karar defteri
 
@@ -101,10 +112,15 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 43 | 2026-11-29 | Demo hesapları `@example.com` adresli, ortak şifre seed'de açık yazılı | Jüri demoya giriş yapabilsin. Veriler kurgusal; `example.com` e-posta gönderilemeyen ayrılmış bir alan |
 | 44 | 2026-11-29 | "Kim / ne zaman" alanları (`completed_by`, `marked_by`, `confirmed_by`, `accepted_at`) **sunucuda tetikleyiciyle** yazılır | İstemci başkası adına "verildi" ya da "onayladı" kaydı düşemez |
 | 45 | 2026-11-29 | Çembere katılma ve davet işlemleri `security definer` RPC'lerle yapılır; `circle_members` ve `invites` tablolarına doğrudan yazma izni yok | Henüz üye olmayan kullanıcı RLS'e takılmadan, kontrollü biçimde katılabilsin. Denetleyicideki 8 "authenticated" uyarısı bilinçli kabul |
+| 46 | 2026-11-29 | Klasör yapısı: `lib/core` (tema, metinler, router, ortak bileşenler) · `lib/data` (modeller, repository'ler) · `lib/features/<ekran>` | Tek geliştirici ve kısa süre için düz ve tahmin edilebilir yapı. CLAUDE.md'deki strings ve tema dosyalarının yeri belirlendi |
+| 47 | 2026-11-29 | Riverpod otomatik yeniden deneme **kapalı** | Hatalar "Tekrar dene" durumuna düşmeli, sonsuz yükleme göstermemeli |
 
 ## Sıradaki adım
 
-**ROADMAP blok 2: Tema + iskelet (01:15–01:45).** DESIGN.md token'larından tema, strings dosyası, go_router + 4 sekmeli alt menü, giriş ekranı, role ve sade moda göre başlangıç rotası. Kapı: seed hesabıyla (ör. ayse@example.com) giriş yapılır ve panel iskeleti telefonda açılır. Sonra blok 3 (AI çıkarım); öncesinde kullanıcı `ANTHROPIC_API_KEY` secret'ını `--yes` ile kaydetmiş olmalı.
+**ROADMAP blok 3: AI çıkarım (planda 01:45–02:45; plandan önde gidiyoruz).**
+- İş: `extract-care-info` Edge Function (TRD §6.1), Zod şeması ve doğrulama kuralları, 20 mesajlık Türkçe test seti, Dart değerlendirme betiği.
+- Kapı: demo mesajından 4 öneri çıkar ve doğruluk ≥ %85; ardından push.
+- Ön koşul: kullanıcı `ANTHROPIC_API_KEY` secret'ını `--yes` ile kaydetmiş olmalı (`npx supabase secrets list` ile doğrulanır).
 
 **Bekleyen işler:**
 - [ ] Klasör henüz git deposu değil (ROADMAP blok 0)

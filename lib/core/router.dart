@@ -1,0 +1,83 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/repositories.dart';
+import '../features/auth/login_screen.dart';
+import '../features/auth/start_screen.dart';
+import '../features/calendar/calendar_screen.dart';
+import '../features/caregiver/simple_mode_screen.dart';
+import '../features/circle/circle_screen.dart';
+import '../features/circle/no_circle_screen.dart';
+import '../features/medications/medications_screen.dart';
+import '../features/panel/panel_screen.dart';
+import '../features/shell/home_shell.dart';
+
+abstract final class Routes {
+  static const login = '/login';
+  static const start = '/start';
+  static const noCircle = '/no-circle';
+  static const simpleMode = '/bakici';
+  static const panel = '/panel';
+  static const calendar = '/takvim';
+  static const medications = '/ilaclar';
+  static const circle = '/aile';
+}
+
+/// Rebuilds router redirects when the Supabase session changes.
+class _AuthRefresh extends ChangeNotifier {
+  _AuthRefresh(Stream<Object?> stream) {
+    _sub = stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<Object?> _sub;
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final auth = ref.watch(authRepositoryProvider);
+  final refresh = _AuthRefresh(auth.changes);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: Routes.start,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final signedIn = auth.session != null;
+      final atLogin = state.matchedLocation == Routes.login;
+      if (!signedIn) return atLogin ? null : Routes.login;
+      if (atLogin) return Routes.start;
+      return null;
+    },
+    routes: [
+      GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
+      GoRoute(path: Routes.noCircle, builder: (_, _) => const NoCircleScreen()),
+      GoRoute(path: Routes.simpleMode, builder: (_, _) => const SimpleModeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.panel, builder: (_, _) => const PanelScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.calendar, builder: (_, _) => const CalendarScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.medications, builder: (_, _) => const MedicationsScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.circle, builder: (_, _) => const CircleScreen()),
+          ]),
+        ],
+      ),
+    ],
+  );
+});
