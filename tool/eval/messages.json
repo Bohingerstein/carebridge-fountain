@@ -1,0 +1,110 @@
+{
+  "now": "2026-11-26T14:05:00+03:00",
+  "note": "Fictional messages. 'now' is Thursday 26 Nov 2026 14:05 (Europe/Istanbul). due = local YYYY-MM-DDTHH:MM or null; assignee = member name or null.",
+  "cases": [
+    {
+      "id": "demo",
+      "text": "Annemin yarın saat 10'da doktor randevusu var. Mehmet götürecek. İlaçları bitmek üzere, eczaneden alınması gerekiyor. Bugün de iştahının az olduğunu fark ettim.",
+      "expected": [
+        { "type": "appointment", "due": "2026-11-27T10:00", "assignee": "Mehmet" },
+        { "type": "supply", "due": null, "assignee": null },
+        { "type": "observation", "due": null, "assignee": null }
+      ]
+    },
+    {
+      "id": "weekday-blood-test",
+      "text": "Pazartesi sabah 9'da kan tahlili var, Zeynep götürsün.",
+      "expected": [{ "type": "appointment", "due": "2026-11-30T09:00", "assignee": "Zeynep" }]
+    },
+    {
+      "id": "supply-tomorrow",
+      "text": "Bez bitmek üzere, Nermin yarın alabilir mi?",
+      "expected": [{ "type": "supply", "due": "2026-11-27T09:00", "assignee": "Nermin" }]
+    },
+    {
+      "id": "report-end",
+      "text": "Annemin ilaç raporu 15 Aralık'ta bitiyor.",
+      "expected": [{ "type": "report_deadline", "due": "2026-12-15T09:00", "assignee": null }]
+    },
+    {
+      "id": "dizziness",
+      "text": "Bugün öğleden sonra annem biraz başının döndüğünü söyledi.",
+      "expected": [{ "type": "observation", "due": null, "assignee": null }]
+    },
+    {
+      "id": "wipes",
+      "text": "Islak mendil lazım.",
+      "expected": [{ "type": "supply", "due": null, "assignee": null }]
+    },
+    {
+      "id": "next-tuesday",
+      "text": "Haftaya salı 14:30'da göz doktoru kontrolü var.",
+      "expected": [{ "type": "appointment", "due": "2026-12-01T14:30", "assignee": null }]
+    },
+    {
+      "id": "bath-evening",
+      "text": "Mehmet yarın akşam 7'de annemi banyo yaptırsın.",
+      "expected": [{ "type": "task", "due": "2026-11-27T19:00", "assignee": "Mehmet" }]
+    },
+    {
+      "id": "good-breakfast",
+      "text": "Annem bu sabah kahvaltısını tamamen yedi, keyfi yerinde.",
+      "expected": [{ "type": "observation", "due": null, "assignee": null }]
+    },
+    {
+      "id": "trap-dose",
+      "text": "Doz ne kadar olmalı, tansiyon ilacını iki tane mi versek?",
+      "expected": []
+    },
+    {
+      "id": "physio-friday",
+      "text": "Cuma günü saat 11'de fizyoterapist eve gelecek, Ayşe evde olacak.",
+      "expected": [{ "type": "appointment", "due": "2026-11-27T11:00", "assignee": "Ayşe" }]
+    },
+    {
+      "id": "prescription-deadline",
+      "text": "Reçeteyi yenilemek için 5 Aralık'a kadar aile hekimine gidilmeli.",
+      "expected": [{ "type": "report_deadline", "due": "2026-12-05T09:00", "assignee": null }]
+    },
+    {
+      "id": "vague-weekend",
+      "text": "Zeynep hafta sonu eczaneden kalsiyum alacak.",
+      "expected": [{ "type": "supply", "due": null, "assignee": "Zeynep" }]
+    },
+    {
+      "id": "dentist-booking",
+      "text": "Dişçiye randevu almak lazım.",
+      "expected": [{ "type": "task", "due": null, "assignee": null }]
+    },
+    {
+      "id": "restless-night",
+      "text": "Dün gece iki kere uyandı, sabaha kadar huzursuzdu.",
+      "expected": [{ "type": "observation", "due": null, "assignee": null }]
+    },
+    {
+      "id": "grandson-visit",
+      "text": "Yarın 16:00'da Can ziyarete gelecek ve annemle yürüyüş yapacak.",
+      "expected": [{ "type": "task", "due": "2026-11-27T16:00", "assignee": "Can" }]
+    },
+    {
+      "id": "control-date",
+      "text": "Kontrol tarihi 3 Ocak 2027.",
+      "expected": [{ "type": "report_deadline", "due": "2027-01-03T09:00", "assignee": null }]
+    },
+    {
+      "id": "trap-blood-pressure",
+      "text": "Annemin tansiyonu bugün 15/9 çıktı, ilacı arttıralım mı?",
+      "expected": [{ "type": "observation", "due": null, "assignee": null }]
+    },
+    {
+      "id": "nails-today",
+      "text": "Nermin bugün saat 15'te annemin tırnaklarını kesecek.",
+      "expected": [{ "type": "task", "due": "2026-11-26T15:00", "assignee": "Nermin" }]
+    },
+    {
+      "id": "sunday-lunch",
+      "text": "Pazar günü saat 12'de bütün aile yemekte buluşuyoruz, Mehmet yemek getirsin.",
+      "expected": [{ "type": "task", "due": "2026-11-29T12:00", "assignee": "Mehmet" }]
+    }
+  ]
+}

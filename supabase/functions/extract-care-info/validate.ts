@@ -1,0 +1,67 @@
+import type { CircleMember } from "./prompt.ts";
+import type { Proposal, ProposalItem } from "./schema.ts";
+
+export interface ValidatedItem extends Omit<ProposalItem, "due_local"> {
+  /** ISO-8601 with +03:00 offset, or null. */
+  due_at: string | null;
+}
+
+export interface ValidatedProposal {
+  items: ValidatedItem[];
+  questions: string[];
+}
+
+const LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const PAST_GRACE_MS = 60 * 60 * 1000;
+
+/**
+ * Locale-free comparison key: the Edge runtime's ICU data may not include tr-TR,
+ * so decompose, drop combining marks (İ → I), lowercase, keep letters and digits only.
+ */
+const normalize = (s: string) =>
+  s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * Server-side checks from TRD §6.1. The model's output is never trusted as is:
+ * - assignee must be a member of this circle, otherwise null
+ * - source_quote must appear in the message, otherwise the item is dropped
+ * - due time must parse and not be in the past, otherwise it becomes a question
+ * - observations never carry a time or an assignee
+ */
+export function validateProposal(
+  proposal: Proposal,
+  message: string,
+  members: CircleMember[],
+  now: Date,
+): ValidatedProposal {
+  const memberIds = new Set(members.map((m) => m.member_id));
+  const haystack = normalize(message);
+  const questions = [...proposal.questions];
+  const items: ValidatedItem[] = [];
+
+  for (const item of proposal.items) {
+    const quote = normalize(item.source_quote);
+    if (!quote || !haystack.includes(quote)) continue;
+
+    const isObservation = item.type === "observation";
+    let due_at: string | null = null;
+    if (!isObservation && item.due_local && LOCAL.test(item.due_local)) {
+      const candidate = `${item.due_local}:00+03:00`;
+      if (new Date(candidate).getTime() >= now.getTime() - PAST_GRACE_MS) {
+        due_at = candidate;
+      } else {
+        questions.push(`"${item.title}" için verilen zaman geçmişte görünüyor. Doğru tarihi yazar mısın?`);
+      }
+    }
+
+    const assignee =
+      !isObservation && item.assignee_member_id && memberIds.has(item.assignee_member_id)
+        ? item.assignee_member_id
+        : null;
+
+    const { due_local: _ignored, ...rest } = item;
+    items.push({ ...rest, due_at, assignee_member_id: assignee });
+  }
+
+  return { items, questions };
+}

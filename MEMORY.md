@@ -62,6 +62,16 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
     - (4) google_fonts 9 `TextTheme`'i `material_ui` paketinden üretiyor; Material `TextTheme` kendi token'larımızdan kuruldu.
     - (5) `flutter install` uygulamayı kaldırıp kurduğu için oturum siliniyor; `adb install -r` kullanılmalı.
     - (6) Xiaomi (MIUI), `adb input` ile dokunma simülasyonunu `INJECT_EVENTS` izni olmadan engelliyor; telefondaki denemeleri kullanıcı yapıyor.
+- **Blok 3 (AI çıkarım), 01:35'te bitti:**
+  - `extract-care-info` yayında: `--use-api` ile, Docker olmadan dağıtıldı.
+  - 20 mesajlık test seti (`tool/eval/messages.json`) ve Dart betiği (`dart run tool/eval/extract_eval.dart`) hazır.
+  - Sonuç: 64/64 (%100), p95 3.0 sn. Çalıştırma sırasıyla: %93.8 → %90.6 → %84.4 → %100.
+  - Demo mesajı 3 öneri üretiyor (randevu+Mehmet, ilaç temini, gözlem). Mockuptaki "4 kayıt", randevunun sorumlusunun ayrı satırda gösterilmesinden geliyor; bu blok 4'te arayüzde yapılacak.
+  - **Dersler:**
+    - (1) Git Bash'teki `curl` Türkçe metni UTF-8 göndermiyor. API testleri Node `fetch` ya da Dart ile yapılmalı.
+    - (2) Model gün adından tarih hesaplarken bir gün kayıyordu. Çözüm: prompt'a "bu hafta / gelecek hafta" etiketli 14 günlük hazır takvim eklendi.
+    - (3) Model eksik bilgide kayıt üretmek yerine yalnızca soru soruyordu. Çözüm: "eksik bilgi kaydı engellemez" kuralı (kural 9).
+    - (4) Edge çalışma ortamında `toLocaleLowerCase('tr-TR')` güvenilir değil; alıntı eşleştirmesi yerel ayardan bağımsız hale getirildi.
 
 ## Karar defteri
 
@@ -114,13 +124,17 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 45 | 2026-11-29 | Çembere katılma ve davet işlemleri `security definer` RPC'lerle yapılır; `circle_members` ve `invites` tablolarına doğrudan yazma izni yok | Henüz üye olmayan kullanıcı RLS'e takılmadan, kontrollü biçimde katılabilsin. Denetleyicideki 8 "authenticated" uyarısı bilinçli kabul |
 | 46 | 2026-11-29 | Klasör yapısı: `lib/core` (tema, metinler, router, ortak bileşenler) · `lib/data` (modeller, repository'ler) · `lib/features/<ekran>` | Tek geliştirici ve kısa süre için düz ve tahmin edilebilir yapı. CLAUDE.md'deki strings ve tema dosyalarının yeri belirlendi |
 | 47 | 2026-11-29 | Riverpod otomatik yeniden deneme **kapalı** | Hatalar "Tekrar dene" durumuna düşmeli, sonsuz yükleme göstermemeli |
+| 48 | 2026-11-29 | `extract-care-info` için yalnızca organizatöre açık **değerlendirme modu** (`eval`): veritabanına yazmaz, ham çıktıyı da döndürür | Test seti demo veritabanını kirletmeden ölçülebilsin; hatalar teşhis edilebilsin |
+| 49 | 2026-11-29 | Model zamanı yerel `YYYY-MM-DDTHH:MM` olarak verir; sunucu `+03:00` ekler; sadece gün belliyse saat 09:00 | Saat dilimi hesabı modele bırakılmaz (Türkiye UTC+3, yaz saati yok) |
+| 50 | 2026-11-29 | Alt ajan kullanılmaz; bloklar sırayla ilerler | Kullanıcının kullanım kotası kısıtlı (%41); alt ajanlar bağlamı yeniden okuyup maliyeti 2–3 katına çıkarır, aynı dosyalarda çakışır |
 
 ## Sıradaki adım
 
-**ROADMAP blok 3: AI çıkarım (planda 01:45–02:45; plandan önde gidiyoruz).**
-- İş: `extract-care-info` Edge Function (TRD §6.1), Zod şeması ve doğrulama kuralları, 20 mesajlık Türkçe test seti, Dart değerlendirme betiği.
-- Kapı: demo mesajından 4 öneri çıkar ve doğruluk ≥ %85; ardından push.
-- Ön koşul: kullanıcı `ANTHROPIC_API_KEY` secret'ını `--yes` ile kaydetmiş olmalı (`npx supabase secrets list` ile doğrulanır).
+**ROADMAP blok 4: Çekirdek ekranlar (planda 02:45–04:00; ~1 saat öndeyiz).**
+- Mockup 2: onay ekranı. Mesaj `messages` tablosuna yazılır, `extract-care-info` `message_id` ile çağrılır, öneriler kartlarda gösterilir; randevunun sorumlusu ayrı satırda. Onay `confirm_extraction` RPC'si ile yapılır.
+- Mockup 1: panelde bugünün zaman satırları (görevler + dozlar) ve Realtime.
+- Mockup 3: görev detayı. "Ben üstleniyorum", gelişmeler (`activity_log`) ve kaynak mesaj.
+- Kapı: demo sahne 1–2 uçtan uca çalışır. Telefondaki denemeleri kullanıcı yapar.
 
 **Bekleyen işler:**
 - [ ] Klasör henüz git deposu değil (ROADMAP blok 0)
