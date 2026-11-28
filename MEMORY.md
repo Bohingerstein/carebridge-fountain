@@ -1,0 +1,99 @@
+# MEMORY.md — CareBridge AI
+
+> Yol günlüğü. Ne yaptık, niye böyle karar verdik, sıradaki ne? Hepsi tarih sırasıyla burada.
+> Yeni bir oturum açan ilk iş olarak bu dosyayı okur ve **Sıradaki adım** bölümünden devam eder.
+>
+> **Kurallar:** Girdiler silinmez, yalnızca eklenir. Bir karar değişirse eski satır kalır, yenisi "↻ #N'yi değiştirir" diye yazılır. Her adım bitince dört bölüm de güncellenir.
+
+## İlerleme
+
+Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge AI — Ortak Plan ve Pitch Yapısı.md`.
+
+| # | Durak | Durum | Çıktı |
+| --- | --- | --- | --- |
+| 1 | Intent | ✅ Tamam | [`docs/intent/mvp.md`](docs/intent/mvp.md) |
+| 2 | Design | ✅ Tamam | [`DESIGN.md`](DESIGN.md), [`docs/design/mockups/`](docs/design/mockups/) |
+| 3 | Memory | ✅ Tamam | `MEMORY.md` (bu dosya) |
+| 4 | CLAUDE | ✅ Tamam | [`CLAUDE.md`](CLAUDE.md) |
+| 5 | TRD | ✅ Tamam | [`TRD.md`](TRD.md) |
+| 6 | Roadmap | ✅ Tamam | [`ROADMAP.md`](ROADMAP.md) |
+| 7 | `.claude/rules` | ⏳ Sırada | ROADMAP blok 0 |
+| 8 | Geliştirme & demo | ⬜ Başlamadı | ROADMAP blok 1–11 · Teslim: **29 Kasım 2026, 14:00** · Sunum: 15:00–16:00 |
+
+## Yol günlüğü
+
+### 2026-11-28
+- **Plan & pitch:** Ekip, CareBridge AI metnini ve önceki planlamayı tek dokümanda birleştirdi. Ürün, MVP kapsamı, demo senaryosu (75 sn, 3 sahne), gelir modeli ve 8 slaytlık pitch akışı netleşti.
+- **Intent:** `docs/intent/mvp.md` yazıldı (6 başlık, tek sayfa). Teknik çerçeve, başarı kriterleri, kapsam dışı ve riskler belirlendi.
+- **Design:** 7 ekranlık mockup seti incelendi. Renkler piksellerden okundu, ölçüler mockuplardan çıkarıldı, kontrast oranları hesaplandı. `DESIGN.md` Google Labs şablonuyla (5 bölüm + token/bileşen ekleri) yazıldı. Mockuplar `docs/design/mockups/` altına ASCII adlarla kopyalandı.
+- **Memory:** Bu dosya kuruldu.
+- **CLAUDE.md:** Repo kökünde 4 bölümlük (Proje, Stack, Kurallar, Yapma) kodlama sözleşmesi yazıldı.
+- **TRD:** `docs/trd.md` yazıldı: mimari, öncelikli fonksiyonel gereksinimler (FR-01–FR-20), veri modeli, RLS matrisi, AI sözleşmeleri, pg_cron işleri, NFR'ler, test planı. CLAUDE.md'deki model ID'si tarihsiz `claude-haiku-4-5` olarak düzeltildi.
+- **Akış düzeltmesi:** `aı-based-development-plan.png` diyagramı bulundu. Durak listesi diyagrama göre yeniden yazıldı; `docs/trd.md` → `TRD.md` olarak repo köküne taşındı.
+- **Kapsam güncellemesi:** "PDF olarak paylaş" intent'e ve TRD'ye eklendi (FR-21, P1). Davet kodu süresiz ve organizatör tarafından iptal edilebilir oldu. Kaçırılan doz bildiriminin yalnızca kritik ilaçlar için olduğu netleşti.
+- **Roadmap:** `ROADMAP.md` yazıldı. Tek geliştirici için 23:50–08:00 arasında 12 blok, her blokta kapı, saatli kesim noktaları. Ortam kontrolü: Flutter 3.47.1, Dart 3.13.1, git ve Node var; Supabase CLI `npx` ile çalışıyor; Docker, Deno ve `gh` yok.
+
+### 2026-11-29
+- **Blok 0 (Kurulum + `.claude/rules`):**
+  - Git deposu `main` dalıyla kuruldu, remote: `github.com/Bohingerstein/carebridge-fountain`.
+  - `flutter create` (Android + iOS, paket adı `carebridge`) çalıştırıldı ve TRD §9'daki paketler eklendi.
+  - `npx supabase init` yapıldı. Supabase bulut projesi `cudicbstfnjiiaorvclw` oluşturuldu.
+  - `.env` (yerel, git dışında) ve `.env.example` hazırlandı.
+  - 5 kural dosyası yazıldı: `.claude/rules/` altında `flutter`, `supabase-db`, `edge-functions`, `docs`, `git`.
+  - `flutter analyze` temiz. Cihaz bağlı değil; kapı USB ile bağlanacak Android telefonu bekliyor.
+
+## Karar defteri
+
+| # | Tarih | Karar | Gerekçe |
+| --- | --- | --- | --- |
+| 1 | 2026-11-28 | Tema: **Fountain of Life** | Konu bakım, AI ise araç. Fountain of Mind'da AI odaklı takımlarla yan yana kıyaslanırdık |
+| 2 | 2026-11-28 | Ücretsiz katmanda **kotalı AI** (ayda 20 mesaj analizi, 2 devir özeti) | AI ürünün farkı ve demonun merkezi; ücretsiz kullanıcı da deneyimlemeli. Yükseltme anı: kota dolumu ya da ikinci aile üyesi |
+| 3 | 2026-11-28 | Tek intent dosyası: **tüm hackathon MVP'si** | Jüri repoda niyeti tek bakışta görür. 2 günlük iş için feature başına dosya ağır |
+| 4 | 2026-11-28 | Platform: **Flutter** (iOS + Android) | Ekip kararı |
+| 5 | 2026-11-28 | Backend: **Supabase** (Auth, Postgres + RLS, Edge Functions) | Rol yetkileri (organizatör / bakım veren / görüntüleyici) RLS ile net tanımlanır |
+| 6 | 2026-11-28 | **Gerçek AI**, mock yok | Kodu GitHub'da inceleyecek jüri için mock demo zayıf kalır |
+| 7 | 2026-11-28 | AI modeli: **Claude Haiku 4.5**, çağrılar Edge Function üzerinden | Türkçe metinden JSON çıkarımında maliyet/performans dengesi iyi. Anahtar açık repoya girmez |
+| 8 | 2026-11-28 | Sesli not **cihazda** metne çevrilir | Ek maliyet ve ek sağlayıcı yok |
+| 9 | 2026-11-28 | MVP'ye 4 ek: sesli not, bakıcı sade modu, rapor/kontrol tarihi, kaçırılan doz bildirimi | Ekip kararı. Kesme sırası: çekirdek akış → rapor tarihi → sade mod → sesli not → kaçırılan doz |
+| 10 | 2026-11-28 | Kaçırılan doz önce **uygulama içi bildirim**, FCM zaman kalırsa | Supabase push bildirimini hazır sunmuyor |
+| 11 | 2026-11-28 | Başarı: demo akışı uçtan uca + AI çıkarımı 20 test mesajında **≥ %85** | Sayılabilir ve repoda tekrar üretilebilir olmalı |
+| 12 | 2026-11-28 | DESIGN.md: **5 bölüm + token/bileşen ekleri**, repo kökünde | Flutter ThemeData doğrudan buradan kurulur. CLAUDE.md ile çelişkide DESIGN kazanır |
+| 13 | 2026-11-28 | Font: **Plus Jakarta Sans** | Mockuplara en yakın font, Türkçe karakter desteği tam |
+| 14 | 2026-11-28 | Yalnızca **açık tema** | Mockuplar açık temada; 2 günlük süre korunur |
+| 15 | 2026-11-28 | Header gradyanı alt yazının **altından** açılır (mockuptan tek bilinçli sapma) | Mockupta beyaz alt yazı 3.2–3.6:1 kontrasta düşüyordu (AA altı). Düzeltmeyle en kötü durum 4.78:1 |
+| 16 | 2026-11-28 | Mockupta olmayan ekranlar **mevcut kalıplardan türetilir** | Takvim, İlaçlar iskeletini; giriş/davet kart + birincil buton kalıbını kullanır. Yeni renk ya da bileşen yok |
+| 17 | 2026-11-28 | Tasarım ölçütleri: **dokunuş sayısı + mockup sadakati** | Mesaj → onay ≤ 3, bakıcı işareti 1, devir ≤ 2 dokunuş |
+| 18 | 2026-11-28 | MEMORY.md: 8 duraklı proje akışı, 4 bölüm, yazar etiketi yok | Dosya sırasıyla uyumlu (Intent 01, Design 02, Memory 03) |
+| 19 | 2026-11-28 | State: **Riverpod**, yönlendirme: **go_router** | Supabase stream'leri ve async veriyle uyumlu, az boilerplate; go_router davet linkleri için deep link destekler |
+| 20 | 2026-11-28 | Her adımın zorunlu kontrolü: **`flutter analyze` sıfır uyarı** | Hızlı ve 2 günde sürdürülebilir. AI test seti yalnızca prompt/şema değişince çalışır (Karar #11) |
+| 21 | 2026-11-28 | **Conventional Commits**, durak/milestone sonunda push | Jüri GitHub'da temiz bir geçmiş görür |
+| 22 | 2026-11-28 | Kod ve commit **İngilizce**, arayüz **Türkçe** ve tek strings dosyasında | Kod okunabilirliği; metinler tek yerden düzenlenir |
+| 23 | 2026-11-28 | Kaynak hiyerarşisi: görünümde DESIGN.md, kapsamda intent, kodlamada CLAUDE.md | "Tek dosya, tek kaynak": her soru için tek bir yetkili dosya |
+| 24 | 2026-11-28 | Auth: **e-posta + şifre**, katılım **6 haneli davet koduyla** | Deep link ya da SMS gerekmez; demo için 5 hesap seed edilir |
+| 25 | 2026-11-28 | Kaçırılan doz **sunucuda** tespit edilir: pg_cron (5 dk) + Realtime | Bakıcının uygulaması kapalı olsa bile aile uyarı alır |
+| 26 | 2026-11-28 | Devir **takvimdeki geçişte otomatik + organizatör elle**; özet devralan kişi açınca üretilip saklanır | Mockuptaki "A → Z Cuma 18:30" akışı; son dakika kayıtları da özete girer |
+| 27 | 2026-11-28 | Çevrimiçi zorunlu; AI p95 ≤ 6 sn, devir ≤ 10 sn, ekran ≤ 1 sn | Önbellek işi 2 güne sığmaz; hedefler ölçülebilir |
+| 28 | 2026-11-28 | Çıkarım **structured outputs** (`messages.parse` + `output_config.format`) ile | Haiku 4.5 destekliyor; şemaya uymayan çıktı riskini kaldırır |
+| 29 | 2026-11-28 | Onaylı kaydı `confirm_extraction` RPC'si kullanıcı yetkisiyle yazar; Edge Function kayıt tablolarına yazamaz | "Onaysız kayıt yok" veritabanı düzeyinde garanti altında |
+| 30 | 2026-11-28 | Devir özetinde Dikkat Listesi ve tamamlanan sayısı modelden değil **veritabanından** gelir; `ref_id`'si olmayan madde atılır | AI'ın Dikkat Listesi üretmemesi ve kaynaksız madde olmaması |
+| 31 | 2026-11-28 | İlaç programı ve doz kaydı **P0**; Takvim sekmesi P1 | Panel ve sade moddaki "Verildi" kaydı doz verisine dayanıyor; takvim demoda yok |
+| 32 | 2026-11-28 | ↻ #18'i değiştirir: duraklar diyagrama göre: Intent → Design → Memory → CLAUDE → TRD → Roadmap → `.claude/rules` → Geliştirme & demo; TRD ve ROADMAP repo kökünde | Ekibin geliştirme planı diyagramı; dosya adları diyagramla birebir |
+| 33 | 2026-11-28 | "PDF olarak paylaş" MVP'de, **P1**; P1 içinde ilk sırada | Demo sahne 3'te ekranda görünüyor; saklanan özetten istemcide üretildiği için maliyeti düşük |
+| 34 | 2026-11-28 | Davet kodu **süresiz**, tek kullanımlık, organizatör kullanılmamış kodu **iptal edebilir** | Kullanıcı kararı; süre sınırı gereksiz, iptal yetkisi yanlış paylaşılan kodu kapatır |
+| 35 | 2026-11-28 | Kaçırılan doz bildirimi **yalnızca kritik ilaçlar** için | Kullanıcı kararı; bildirim yorgunluğunu önler |
+| 36 | 2026-11-28 | Roadmap ufku **23:50–08:00**, tek geliştirici + Claude Code, saatlik bloklar | Kullanıcı kararı; 08:00 sonrası planın dışında |
+| 37 | 2026-11-28 | **Bulut Supabase** (yerel yok); AI değerlendirme betiği **Dart** ile | Makinede Docker ve Deno yok; Dart zaten kurulu |
+| 38 | 2026-11-29 | Plan & pitch dokümanı, yönerge görselleri ve mockup zip'i **repoya girmez**; `.git/info/exclude` ile yalnızca yerelde dışlanır | Kullanıcı kararı. İç notlar ve atölye görselleri herkese açık olmamalı. Dosya adları da public `.gitignore`'a yazılmaz |
+| 39 | 2026-11-29 | Geliştirme ve demo cihazı: **USB ile bağlı Android telefon** | Emülatör imajı indirmek geceden 15–30 dk götürürdü; demo videosu da telefondan çekilir |
+| 40 | 2026-11-29 | Tablo izinleri migration'da **açıkça** yazılır: `anon`'a hiçbir izin yok, yalnızca `authenticated`'a gereken izinler | Supabase'in otomatik izin ayarından bağımsız güvenli varsayılan; sağlık verisi |
+| 41 | 2026-11-29 | Yapılandırma `--dart-define-from-file=.env` ile verilir | `.env` git dışında kalır; tek dosyadan okunur |
+
+## Sıradaki adım
+
+**Durak 7: `.claude/rules` + ROADMAP blok 0 (Kurulum).** Önce ROADMAP'teki "Ön koşullar" tamamlanmalı: GitHub repo URL'i, Supabase bulut projesi (URL, `anon` anahtarı, DB şifresi), Anthropic API anahtarı, `flutter devices` içinde görünen bir cihaz. Sonra blok 0'ın kapısı: `flutter run` boş uygulamayı açar ve ilk commit push edilir.
+
+**Bekleyen işler:**
+- [ ] Klasör henüz git deposu değil (ROADMAP blok 0)
+- [ ] `docs/design/screenshots/` henüz yok (ROADMAP blok 11)
+- [ ] TRD §13: `speech_to_text` Türkçe doğruluğu demo cihazında denenecek (ROADMAP blok 9)
+- [ ] Plandan açık sorular: %72,3 verisinin kaynak linki · görüşülen aile sayısı ve 3 bulgu · problem slaytındaki hikâye · ekip isimleri ve rolleri · metindeki 11–12. bölümlerin eksikliği
