@@ -64,7 +64,7 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | 2 · Tema + iskelet | ✅ | 00:55 | Ayşe girişte panele düşüyor; Dikkat Listesi Supabase'den geliyor; 4 test geçiyor |
 | 3 · AI çıkarım | ✅ | 01:35 | Değerlendirme: 64/64 (%100), p95 3.0 sn; ara çalıştırmalar %84–94 |
 | 4 · Çekirdek ekranlar | ✅ | 02:20 | Sahne 1–2 telefonda kullanıcı tarafından doğrulandı; veritabanı kontrolü geçti |
-| 5 · İlaçlar + çember | ⬜ | | |
+| 5 · İlaçlar + çember | ✅ | 02:55 | Doz işaretleme panel ile tutarlı (kullanıcı doğruladı); aile ekranı, davet, kayıt |
 | 6 · Bakım devri (P0 ✓) | ⬜ | | |
 | 7 · P1 | ⬜ | | |
 | 8 · P2 Sade mod | ⬜ | | |

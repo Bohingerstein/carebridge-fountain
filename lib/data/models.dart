@@ -399,6 +399,22 @@ class Extraction {
   }
 }
 
+class Invite {
+  const Invite({required this.id, required this.code, required this.role, required this.isProfessional});
+
+  final String id;
+  final String code;
+  final MemberRole role;
+  final bool isProfessional;
+
+  factory Invite.fromJson(Json j) => Invite(
+        id: j['id']! as String,
+        code: j['code']! as String,
+        role: MemberRole.parse(j['role']),
+        isProfessional: j['is_professional'] as bool? ?? false,
+      );
+}
+
 class AttentionItem {
   const AttentionItem({
     required this.id,

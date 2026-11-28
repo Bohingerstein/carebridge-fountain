@@ -50,15 +50,13 @@ class CareRepository {
       .eq('recipient_id', recipientId)
       .map((rows) => rows.map(DoseLog.fromJson).toList());
 
-  Future<void> markDose(String recipientId, DoseSlot slot, DoseStatus status) => _client.from('dose_logs').upsert(
-        {
-          'recipient_id': recipientId,
-          'medication_id': slot.medication.id,
-          'scheduled_at': slot.scheduledAt.toUtc().toIso8601String(),
-          'status': status.wire,
-        },
-        onConflict: 'medication_id,scheduled_at',
-      );
+  /// Insert-or-update of the status only (a plain upsert would also try to update
+  /// columns authenticated may not change).
+  Future<void> markDose(String recipientId, DoseSlot slot, DoseStatus status) => _client.rpc('mark_dose', params: {
+        'p_medication_id': slot.medication.id,
+        'p_scheduled_at': slot.scheduledAt.toUtc().toIso8601String(),
+        'p_status': status.wire,
+      });
 
   /// Saves the message, then asks the Edge Function for a proposal.
   Future<(CareMessage, Extraction)> sendMessage(String recipientId, String body, {bool voice = false}) async {
@@ -90,6 +88,47 @@ class CareRepository {
 
   Future<void> completeTask(String taskId) =>
       _client.from('tasks').update({'status': 'done'}).eq('id', taskId);
+
+  Future<void> addMedication(String recipientId, {
+    required String name,
+    String? doseText,
+    String? instructions,
+    required List<String> times,
+    required bool isCritical,
+  }) =>
+      _client.from('medications').insert({
+        'recipient_id': recipientId,
+        'name': name,
+        'dose_text': doseText,
+        'instructions': instructions,
+        'times': times,
+        'is_critical': isCritical,
+      });
+
+  Future<String> createInvite(String recipientId, MemberRole role, {bool professional = false}) async {
+    final code = await _client.rpc('create_invite', params: {
+      'p_recipient_id': recipientId,
+      'p_role': role.name,
+      'p_is_professional': professional,
+      'p_simple_mode': professional,
+    });
+    return code as String;
+  }
+
+  Future<List<Invite>> activeInvites(String recipientId) async {
+    final rows = await _client
+        .from('invites')
+        .select('id, code, role, is_professional')
+        .eq('recipient_id', recipientId)
+        .isFilter('used_at', null)
+        .isFilter('revoked_at', null)
+        .order('created_at', ascending: true);
+    return rows.map(Invite.fromJson).toList();
+  }
+
+  Future<void> revokeInvite(String inviteId) => _client.rpc('revoke_invite', params: {'p_invite_id': inviteId});
+
+  Future<void> redeemInvite(String code) => _client.rpc('redeem_invite', params: {'p_code': code});
 
   Future<CareMessage?> message(String id) async {
     final row = await _client.from('messages').select().eq('id', id).maybeSingle();
@@ -128,7 +167,11 @@ final doseLogsProvider = StreamProvider.family<List<DoseLog>, String>(
   (ref, recipientId) => ref.watch(careRepositoryProvider).doseLogs(recipientId),
 );
 
-final messageProvider = FutureProvider.family<CareMessage?, String>(
+final invitesProvider = FutureProvider.family<List<Invite>, String>(
+  (ref, recipientId) => ref.watch(careRepositoryProvider).activeInvites(recipientId),
+);
+
+final messageProvider =FutureProvider.family<CareMessage?, String>(
   (ref, id) => ref.watch(careRepositoryProvider).message(id),
 );
 

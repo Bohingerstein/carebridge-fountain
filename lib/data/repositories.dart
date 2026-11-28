@@ -16,6 +16,9 @@ class AuthRepository {
   Future<void> signIn({required String email, required String password}) =>
       _client.auth.signInWithPassword(email: email, password: password);
 
+  Future<void> signUp({required String email, required String password, required String fullName}) =>
+      _client.auth.signUp(email: email, password: password, data: {'full_name': fullName});
+
   Future<void> signOut() => _client.auth.signOut();
 }
 

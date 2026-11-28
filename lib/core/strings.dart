@@ -144,6 +144,58 @@ abstract final class S {
     return "$name'${_endsWithVowel(name) ? 'y' : ''}${back ? 'a' : 'e'}";
   }
 
+  // Sign up / invite
+  static const fullName = 'Adın';
+  static const signUp = 'Kayıt ol';
+  static const signUpTitle = 'Hesap oluştur';
+  static const haveNoAccount = 'Hesabın yok mu? Kayıt ol';
+  static const haveAccount = 'Hesabın var mı? Giriş yap';
+  static const signUpFailed = 'Kayıt olunamadı. Bilgileri kontrol eder misin?';
+  static const passwordTooShort = 'Şifre en az 8 karakter olmalı.';
+  static const inviteCode = 'Davet kodu';
+  static const join = 'Çembere katıl';
+  static const inviteInvalid = 'Kod geçersiz ya da daha önce kullanılmış.';
+
+  // Medications (mockup 6)
+  static const addMedication = 'İlaç ekle';
+  static String medsSubtitle(String relation, DateTime d) => '$relation · ${dayMonthWeekday(d)}';
+  static const todaysProgram = 'Bugünkü program';
+  static String doseCount(int n) => '$n doz';
+  static String enteredBy(String name) => '$name girdi';
+  static const medName = 'İlaç adı';
+  static const medDose = 'Doz (ör. 1 tablet)';
+  static const medInstructions = 'Kullanım (ör. tok karnına)';
+  static const medTimes = 'Saatler (ör. 08:00, 20:00)';
+  static const medCritical = 'Kritik ilaç (işaretlenmezse aileye bildirim gider)';
+  static const invalidTimes = 'Saatleri SS:DD biçiminde, virgülle ayırarak yaz.';
+  static const markDose = 'Dozu işaretle';
+
+  // Circle (mockup 7)
+  static const circleTitle = 'Bakım çemberi';
+  static const emergency = 'Acil';
+  static String ageLine(String relation, int age, String? blood) =>
+      [relation, '$age yaş', ?blood].join(' · ');
+  static String familyDoctor(String name) => 'Aile hekimi: $name';
+  static const avoid = 'Kaçınılacak';
+  static const allergy = 'Alerji';
+  static const noCombine = 'Birlikte verilmez';
+  static const otherNote = 'Diğer';
+  static const doctorNote = '(doktor notu)';
+  static const careSchedule = 'Bakım takvimi';
+  static String weekdaysWeekend(String weekdays, String weekend) => 'Hafta içi $weekdays · Hafta sonu $weekend';
+  static const weekdayShort = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  static const familyCircle = 'Aile çemberi';
+  static String people(int n) => '$n kişi';
+  static const roleOrganizer = 'Organizatör';
+  static const roleCaregiver = 'Bakım veren';
+  static const roleProfessional = 'Profesyonel bakıcı';
+  static const roleViewer = 'Görüntüleyici';
+  static const createInvite = 'Davet kodu oluştur';
+  static const activeInvites = 'Aktif davet kodları';
+  static const revoke = 'İptal et';
+  static const inviteRole = 'Hangi rolle davet edilsin?';
+  static String inviteCreated(String code) => 'Davet kodu: $code';
+
   // Simple mode
   static String goodMorning(String name) => 'Günaydın $name';
   static const attentionShort = 'Dikkat';

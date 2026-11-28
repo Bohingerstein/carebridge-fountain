@@ -21,6 +21,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _name = TextEditingController();
+  bool _signUp = false;
   bool _busy = false;
   String? _error;
 
@@ -28,6 +30,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -38,12 +41,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).signIn(
-            email: _email.text.trim(),
-            password: _password.text,
-          );
+      final auth = ref.read(authRepositoryProvider);
+      if (_signUp) {
+        await auth.signUp(email: _email.text.trim(), password: _password.text, fullName: _name.text.trim());
+      } else {
+        await auth.signIn(email: _email.text.trim(), password: _password.text);
+      }
     } on AuthException {
-      setState(() => _error = S.loginFailed);
+      setState(() => _error = _signUp ? S.signUpFailed : S.loginFailed);
     } catch (_) {
       setState(() => _error = S.genericError);
     } finally {
@@ -75,10 +80,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(S.loginTitle, style: AppText.title),
+                          Text(_signUp ? S.signUpTitle : S.loginTitle, style: AppText.title),
                           const SizedBox(height: AppSpacing.sm),
                           Text(S.loginSubtitle, style: AppText.meta),
                           const SizedBox(height: AppSpacing.xl),
+                          if (_signUp) ...[
+                            TextFormField(
+                              controller: _name,
+                              textCapitalization: TextCapitalization.words,
+                              autofillHints: const [AutofillHints.givenName],
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(labelText: S.fullName),
+                              validator: _required,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
                           TextFormField(
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
@@ -95,7 +111,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _submit(),
                             decoration: const InputDecoration(labelText: S.password),
-                            validator: _required,
+                            validator: (v) => _required(v) ?? (_signUp && v!.length < 8 ? S.passwordTooShort : null),
                           ),
                           if (_error != null) ...[
                             const SizedBox(height: AppSpacing.md),
@@ -112,7 +128,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       color: AppColors.onPrimary,
                                     ),
                                   )
-                                : const Text(S.loginButton),
+                                : Text(_signUp ? S.signUp : S.loginButton),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextButton(
+                            onPressed: _busy ? null : () => setState(() {
+                              _signUp = !_signUp;
+                              _error = null;
+                            }),
+                            child: Text(_signUp ? S.haveAccount : S.haveNoAccount),
                           ),
                         ],
                       ),
