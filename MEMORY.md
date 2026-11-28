@@ -17,8 +17,8 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 4 | CLAUDE | ✅ Tamam | [`CLAUDE.md`](CLAUDE.md) |
 | 5 | TRD | ✅ Tamam | [`TRD.md`](TRD.md) |
 | 6 | Roadmap | ✅ Tamam | [`ROADMAP.md`](ROADMAP.md) |
-| 7 | `.claude/rules` | ⏳ Sırada | ROADMAP blok 0 |
-| 8 | Geliştirme & demo | ⬜ Başlamadı | ROADMAP blok 1–11 · Teslim: **29 Kasım 2026, 14:00** · Sunum: 15:00–16:00 |
+| 7 | `.claude/rules` | ✅ Tamam | [`.claude/rules/`](.claude/rules/) |
+| 8 | Geliştirme & demo | 🟡 Sürüyor | ROADMAP blok 1–11 · Teslim: **29 Kasım 2026, 14:00** · Sunum: 15:00–16:00 |
 
 ## Yol günlüğü
 
@@ -41,6 +41,16 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - `.env` (yerel, git dışında) ve `.env.example` hazırlandı.
   - 5 kural dosyası yazıldı: `.claude/rules/` altında `flutter`, `supabase-db`, `edge-functions`, `docs`, `git`.
   - `flutter analyze` temiz. Cihaz bağlı değil; kapı USB ile bağlanacak Android telefonu bekliyor.
+  - İlk commit `e52d4da` GitHub'a gönderildi.
+  - Supabase CLI projeye bağlandı. Proje: `eu-west-1`, Postgres 17, `ACTIVE_HEALTHY`.
+  - **Sorun ve çözüm:** Kullanıcı ortamında eski ve geçersiz bir `SUPABASE_ACCESS_TOKEN` değişkeni vardı ve `supabase login`'i eziyordu. Ayrıca PowerShell 5.1 tarayıcıyla girişi gösteremedi. Çözüm: değişken oturum için kaldırıldı, `login --token` kullanıldı. Claude Code komutları `env -u SUPABASE_ACCESS_TOKEN` ile çalışır.
+  - Kapı geçti (00:40). Boş uygulama telefonda (M2007J3SG, Android 12) açıldı. İlk Gradle derlemesi 122 sn sürdü.
+- **Blok 1 (Veritabanı), 00:55'te bitti:**
+  - 4 migration gönderildi: şema, güvenlik, fonksiyonlar, fonksiyon izni düzeltmesi.
+  - Seed gönderildi: demo ailesi, 5 hesap, Dikkat Listesi, 4 ilaç, takvim.
+  - RLS kontrolleri: anonim kullanıcı okuyamıyor; görüntüleyici mesaj ve Dikkat maddesi yazamıyor (403) ve davet üretemiyor; organizatör davet üretip iptal edebiliyor; çember dışı kullanıcı 6 tabloda 0 satır görüyor (`supabase/tests/rls_outsider.sql`).
+  - **Sorun ve çözüm:** Güvenlik denetleyicisi, sonradan eklenen fonksiyonların `anon` ile çağrılabildiğini buldu. `alter default privileges` sahip rolü belirtilmeden yazıldığı için etkisiz kalmıştı. Düzeltme migration'ı `for role postgres` ile yazıldı; anon uyarıları sıfırlandı.
+  - Ortam notları: `db push`/`db query` komutları `--remote` ister; yazma yapan `db query` için kullanıcı onayıyla `--yes` gerekir.
 
 ## Karar defteri
 
@@ -87,10 +97,14 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 39 | 2026-11-29 | Geliştirme ve demo cihazı: **USB ile bağlı Android telefon** | Emülatör imajı indirmek geceden 15–30 dk götürürdü; demo videosu da telefondan çekilir |
 | 40 | 2026-11-29 | Tablo izinleri migration'da **açıkça** yazılır: `anon`'a hiçbir izin yok, yalnızca `authenticated`'a gereken izinler | Supabase'in otomatik izin ayarından bağımsız güvenli varsayılan; sağlık verisi |
 | 41 | 2026-11-29 | Yapılandırma `--dart-define-from-file=.env` ile verilir | `.env` git dışında kalır; tek dosyadan okunur |
+| 42 | 2026-11-29 | `care_schedule` satırları **geçiş** kaydıdır (gün + saat + yeni sorumlu); TRD FR-06 ve §4 güncellendi | "Cuma 18:30 Ayşe → Zeynep" gün başına tek satırla ifade edilemiyordu |
+| 43 | 2026-11-29 | Demo hesapları `@example.com` adresli, ortak şifre seed'de açık yazılı | Jüri demoya giriş yapabilsin. Veriler kurgusal; `example.com` e-posta gönderilemeyen ayrılmış bir alan |
+| 44 | 2026-11-29 | "Kim / ne zaman" alanları (`completed_by`, `marked_by`, `confirmed_by`, `accepted_at`) **sunucuda tetikleyiciyle** yazılır | İstemci başkası adına "verildi" ya da "onayladı" kaydı düşemez |
+| 45 | 2026-11-29 | Çembere katılma ve davet işlemleri `security definer` RPC'lerle yapılır; `circle_members` ve `invites` tablolarına doğrudan yazma izni yok | Henüz üye olmayan kullanıcı RLS'e takılmadan, kontrollü biçimde katılabilsin. Denetleyicideki 8 "authenticated" uyarısı bilinçli kabul |
 
 ## Sıradaki adım
 
-**Durak 7: `.claude/rules` + ROADMAP blok 0 (Kurulum).** Önce ROADMAP'teki "Ön koşullar" tamamlanmalı: GitHub repo URL'i, Supabase bulut projesi (URL, `anon` anahtarı, DB şifresi), Anthropic API anahtarı, `flutter devices` içinde görünen bir cihaz. Sonra blok 0'ın kapısı: `flutter run` boş uygulamayı açar ve ilk commit push edilir.
+**ROADMAP blok 2: Tema + iskelet (01:15–01:45).** DESIGN.md token'larından tema, strings dosyası, go_router + 4 sekmeli alt menü, giriş ekranı, role ve sade moda göre başlangıç rotası. Kapı: seed hesabıyla (ör. ayse@example.com) giriş yapılır ve panel iskeleti telefonda açılır. Sonra blok 3 (AI çıkarım); öncesinde kullanıcı `ANTHROPIC_API_KEY` secret'ını `--yes` ile kaydetmiş olmalı.
 
 **Bekleyen işler:**
 - [ ] Klasör henüz git deposu değil (ROADMAP blok 0)

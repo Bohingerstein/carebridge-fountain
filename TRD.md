@@ -45,7 +45,7 @@ Demo teslimi: **29 Kasım 2026, 14:00**. Tüm öncelikler bu tarihe göre belirl
 | FR-03 | Dikkat Listesi: kategori (kaçınılacak / alerji / birlikte verilmez / diğer), kaynak (aile / doktor) | P0 | Yalnızca organizatör düzenler; panel, devir, sade mod ve profilde en üstte görünür |
 | FR-04 | Davet kodu: organizatör rol seçip 6 haneli kod üretir. Kodun süresi dolmaz, tek kullanımlıktır; organizatör kullanılmamış kodu iptal edebilir | P0 | Kodla kayıt olan kişi doğru rolle çembere girer; iptal edilen ya da kullanılmış kod reddedilir |
 | FR-05 | Roller: organizatör, bakım veren, görüntüleyici; bakım verende `is_professional` ve `simple_mode` bayrakları | P0 | Yetkiler §5'teki matrise uyar |
-| FR-06 | Bakım takvimi: haftanın her günü için sorumlu üye ve geçiş saati | P0 | Çember ekranındaki 7 günlük şerit takvimden okunur |
+| FR-06 | Bakım takvimi: geçiş kayıtları ("hangi gün, saat kaçta, sorumluluk kime geçer"; ör. Pzt 08:00 → Ayşe, Cuma 18:30 → Zeynep) | P0 | Çember ekranındaki 7 günlük şerit geçiş kayıtlarından türetilir |
 | FR-07 | Metin mesajı ile bilgi ekleme | P0 | Mesaj `messages` tablosuna yazılır, ardından `extract-care-info` çağrılır |
 | FR-08 | AI çıkarımı: görev, randevu, temin, gözlem, ilaç notu, rapor/kontrol tarihi; sorumlu ve tarih | P0 | §6.1 sözleşmesine uyar; ≥ %85 alan doğruluğu (§10) |
 | FR-09 | Onay ekranı: her öneri tek tek düzenlenir/onaylanır ya da "Tümünü onayla" | P0 | Onaylanmayan öneri hiçbir kayıt tablosuna yazılmaz |
@@ -73,7 +73,7 @@ Tüm zamanlar `timestamptz`. İş kuralları `Europe/Istanbul` saat dilimine gö
 | `circle_members` | `recipient_id`, `user_id`, `role` (`organizer`/`caregiver`/`viewer`), `is_professional`, `simple_mode` | RLS'in temeli |
 | `invites` | `recipient_id`, `code` (6 hane, benzersiz), `role`, `used_by`, `used_at`, `revoked_at` | Süresiz. `redeem_invite(code)` ile kullanılır, `revoke_invite(id)` ile organizatör iptal eder |
 | `attention_items` | `recipient_id`, `category`, `text`, `source` (`family`/`doctor`), `sort_order` | AI yazamaz (§5) |
-| `care_schedule` | `recipient_id`, `weekday` (1–7), `member_id`, `handover_time` | Devir zamanlayıcısının girdisi |
+| `care_schedule` | `recipient_id`, `weekday` (1 = Pzt … 7 = Paz), `handover_time`, `member_id` | Her satır bir **geçiştir**: o gün o saatte sorumluluk `member_id`'ye geçer. `(recipient_id, weekday, handover_time)` benzersiz. Devir zamanlayıcısının girdisi |
 | `messages` | `recipient_id`, `author_id`, `input_type` (`text`/`voice`), `body` | Her kaydın kaynağı |
 | `ai_extractions` | `message_id`, `status` (`proposed`/`confirmed`/`discarded`), `proposal` (jsonb), `model`, `latency_ms`, `input_tokens`, `output_tokens` | Onay öncesi tek bekleme alanı |
 | `tasks` | `recipient_id`, `type` (`task`/`appointment`/`supply`/`report_deadline`), `title`, `due_at`, `assignee_id`, `status` (`pending`/`done`/`cancelled`), `source_message_id`, `ai_generated`, `confirmed_by`, `completed_by`, `completed_at`, `note` | — |
