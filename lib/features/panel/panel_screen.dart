@@ -11,6 +11,7 @@ import '../../core/widgets.dart';
 import '../../data/care_repository.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
+import '../notifications/notification_bell.dart';
 
 /// Mockup 1: attention first, today's timeline, open work, and the message bar.
 class PanelScreen extends ConsumerWidget {
@@ -56,7 +57,7 @@ class _Panel extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.lg, AppSpacing.gutter, AppSpacing.xxl * 3),
               children: [
-                _Header(membership: membership, relation: relation),
+                _Header(membership: membership, relation: relation, members: members),
                 const SizedBox(height: AppSpacing.xl),
                 _HandoffBanner(membership: membership, members: members),
                 AppCard(
@@ -177,10 +178,11 @@ class _HandoffBanner extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.membership, required this.relation});
+  const _Header({required this.membership, required this.relation, required this.members});
 
   final Membership membership;
   final String relation;
+  final List<Member> members;
 
   @override
   Widget build(BuildContext context) {
@@ -198,10 +200,7 @@ class _Header extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.md),
-        Container(
-          decoration: BoxDecoration(color: AppColors.headerButton, borderRadius: BorderRadius.circular(AppRadius.button)),
-          child: const IconButton(onPressed: null, icon: Icon(Icons.notifications_none, color: AppColors.onPrimary)),
-        ),
+        NotificationBell(members: members),
         const SizedBox(width: AppSpacing.sm),
         MemberAvatar(name: membership.profile.fullName, colorHex: membership.profile.color),
       ],

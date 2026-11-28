@@ -147,6 +147,19 @@ class CareRepository {
   Future<String> startHandoff(String recipientId, String toMember) async =>
       await _client.rpc('start_handoff', params: {'p_recipient_id': recipientId, 'p_to_member': toMember}) as String;
 
+  Stream<List<AppNotification>> notifications() => _client
+      .from('notifications')
+      .stream(primaryKey: ['id'])
+      .eq('user_id', _uid ?? '')
+      .order('created_at', ascending: false)
+      .map((rows) => rows.map(AppNotification.fromJson).toList());
+
+  Future<void> markNotificationsRead() => _client
+      .from('notifications')
+      .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+      .eq('user_id', _uid ?? '')
+      .isFilter('read_at', null);
+
   Future<CareMessage?> message(String id) async {
     final row = await _client.from('messages').select().eq('id', id).maybeSingle();
     return row == null ? null : CareMessage.fromJson(row);
@@ -188,7 +201,12 @@ final handoffsProvider = StreamProvider.family<List<Handoff>, String>(
   (ref, recipientId) => ref.watch(careRepositoryProvider).handoffs(recipientId),
 );
 
-final invitesProvider =FutureProvider.family<List<Invite>, String>(
+final notificationsProvider = StreamProvider<List<AppNotification>>((ref) {
+  ref.watch(authStateProvider);
+  return ref.watch(careRepositoryProvider).notifications();
+});
+
+final invitesProvider = FutureProvider.family<List<Invite>, String>(
   (ref, recipientId) => ref.watch(careRepositoryProvider).activeInvites(recipientId),
 );
 

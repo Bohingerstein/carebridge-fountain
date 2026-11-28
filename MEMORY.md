@@ -84,6 +84,11 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 - **Blok 6 (Bakım devri), 01:45'te bitti → P0 tamam:**
   - `latest_handover`, `create_due_handoffs` (pg_cron, 5 dk) ve `start_handoff` (organizatör) eklendi. Cron, mockuptaki Cuma 18:30 Ayşe → Zeynep devrini kendiliğinden oluşturdu.
   - `generate-handoff` yayında. Devir ekranı, paneldeki devir kartı ve Aile sekmesinde "Devri şimdi başlat" yapıldı. Sahne 3 kullanıcı tarafından doğrulandı.
+  - Blok 6 bitişi de ölçülmeden 01:45 yazılmıştı; doğrusu ~01:36.
+- **Blok 7 (P1), 01:45'de bitti:**
+  - PDF paylaş: `pdf` + `share_plus`; Plus Jakarta Sans sabit TTF'leri (OFL) `assets/fonts` içine gömüldü. Kaynak, Tokotype deposu. Google Fonts API eski tarayıcı kimliklerine EOT/WOFF döndürdüğü için oradan alınamadı.
+  - `deadline_reminder` cron'u kuruldu (günlük 09:00, 7 ve 1 gün kala, organizatöre); henüz tetiklenmedi.
+  - Bildirim zili + rozet + liste ve Takvim sekmesi (30 gün, gün gruplu) yapıldı. Takvimde DESIGN Ek E'deki 7 günlük şerit eklenmedi; yalnızca gün gruplu liste var.
   - **Düzeltme:** Blok 3–5 bitiş saatleri tahmin edilerek yazılmıştı ve yanlıştı. Gerçek saat 01:33'te ölçüldü; plandan yaklaşık 3 saat öndeyiz. Bundan sonra saatler `date` ile ölçülerek yazılır.
 
 ## Karar defteri

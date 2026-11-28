@@ -65,11 +65,11 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | 3 · AI çıkarım | ✅ | ~01:05* | Değerlendirme: 64/64 (%100), p95 3.0 sn; ara çalıştırmalar %84–94 |
 | 4 · Çekirdek ekranlar | ✅ | ~01:15* | Sahne 1–2 telefonda kullanıcı tarafından doğrulandı; veritabanı kontrolü geçti |
 | 5 · İlaçlar + çember | ✅ | ~01:25* | Doz işaretleme panel ile tutarlı (kullanıcı doğruladı); aile ekranı, davet, kayıt |
-| 6 · Bakım devri (P0 ✓) | ✅ | 01:45 | Sahne 3 telefonda kullanıcı tarafından doğrulandı → **P0 tamam** |
-| 7 · P1 | ⬜ | | |
+| 6 · Bakım devri (P0 ✓) | ✅ | ~01:36* | Sahne 3 telefonda kullanıcı tarafından doğrulandı → **P0 tamam** |
+| 7 · P1 | ✅ | 01:45 | PDF (Türkçe font gömülü) kullanıcı tarafından doğrulandı; bildirim zili, Takvim; 09:00 hatırlatma cron'u kuruldu, henüz tetiklenmedi |
 | 8 · P2 Sade mod | ⬜ | | |
 | 9 · P3 Sesli not | ⬜ | | |
 | 10 · P4 Kaçırılan doz | ⬜ | | |
 | 11 · Kapanış | ⬜ | | |
 
-* Blok 3–5 için önce tahmini saatler (01:35, 02:20, 02:55) yazılmıştı; gerçek saat ölçülünce (01:33) düzeltildi. Yıldızlı saatler yaklaşıktır.
+* Blok 3–5 için önce tahmini saatler (01:35, 02:20, 02:55) yazılmıştı; gerçek saat ölçülünce (01:33) düzeltildi. Blok 6 için de ölçmeden 01:45 yazılmıştı; doğrusu ~01:36. Yıldızlı saatler yaklaşıktır.

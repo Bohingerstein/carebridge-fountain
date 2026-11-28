@@ -11,6 +11,7 @@ import '../../core/widgets.dart';
 import '../../data/care_repository.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
+import 'handoff_pdf.dart';
 
 /// Mockup 5: Dikkat Listesi first, then completed, pending, notes; every line links to its source.
 class HandoffScreen extends ConsumerStatefulWidget {
@@ -36,6 +37,24 @@ class _HandoffScreenState extends ConsumerState<HandoffScreen> {
       await ref.read(careRepositoryProvider).generateHandoff(widget.handoffId);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _sharePdf(Handoff handoff, Membership m, List<Member> members, List<CareTask> tasks) async {
+    setState(() => _busy = true);
+    try {
+      final bytes = await HandoffPdf.build(
+        handoff: handoff,
+        summary: handoff.summary!,
+        recipient: m.recipient,
+        members: members,
+        tasks: tasks,
+      );
+      await HandoffPdf.share(bytes, handoff.summary!.headline);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(S.genericError)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -131,15 +150,28 @@ class _HandoffScreenState extends ConsumerState<HandoffScreen> {
                 if (summary != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.lg),
-                    child: handoff.status == HandoffStatus.accepted
-                        ? const Center(child: StatusPill(kind: PillKind.success, label: S.handoffAccepted))
-                        : isReceiver
-                            ? FilledButton.icon(
-                                onPressed: _busy ? null : _accept,
-                                icon: const Icon(Icons.check),
-                                label: const Text(S.acceptHandoff),
-                              )
-                            : const SizedBox.shrink(),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _busy ? null : () => _sharePdf(handoff, m, members, tasks),
+                            icon: const Icon(Icons.ios_share),
+                            label: const FittedBox(child: Text(S.shareAsPdf)),
+                          ),
+                        ),
+                        if (isReceiver || handoff.status == HandoffStatus.accepted) const SizedBox(width: AppSpacing.md),
+                        if (handoff.status == HandoffStatus.accepted)
+                          const Expanded(child: Center(child: StatusPill(kind: PillKind.success, label: S.handoffAccepted)))
+                        else if (isReceiver)
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: _busy ? null : _accept,
+                              icon: const Icon(Icons.check),
+                              label: const FittedBox(child: Text(S.acceptHandoff)),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
               ],
             ),

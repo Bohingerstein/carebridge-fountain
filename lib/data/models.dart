@@ -480,6 +480,24 @@ class Handoff {
       );
 }
 
+class AppNotification {
+  const AppNotification({required this.id, required this.type, required this.payload, required this.createdAt, this.readAt});
+
+  final String id;
+  final String type;
+  final Json payload;
+  final DateTime createdAt;
+  final DateTime? readAt;
+
+  factory AppNotification.fromJson(Json j) => AppNotification(
+        id: j['id']! as String,
+        type: j['type']! as String,
+        payload: (j['payload'] as Json?) ?? const {},
+        createdAt: _time(j['created_at'])!,
+        readAt: _time(j['read_at']),
+      );
+}
+
 class Invite {
   const Invite({required this.id, required this.code, required this.role, required this.isProfessional});
 

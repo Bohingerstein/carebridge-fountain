@@ -210,6 +210,7 @@ abstract final class S {
   static const startHandoff = 'Devri şimdi başlat';
   static const handoffTo = 'Bakımı kime devrediyorsun?';
   static const nothingToReport = 'Bu bölümde madde yok.';
+  static const pdfFooter = "CareBridge AI devir özeti. Doz, teşhis ya da tedavi önerisi içermez; acil durumda 112'yi arayın.";
 
   /// "Ayşe" → "Ayşe'den", "Mehmet" → "Mehmet'ten", "Can" → "Can'dan"
   static String ablative(String name) {
@@ -217,6 +218,20 @@ abstract final class S {
     final hard = RegExp(r'[çfhkpsştÇFHKPSŞT]$').hasMatch(name);
     return "$name'${hard ? 't' : 'd'}${back ? 'a' : 'e'}n";
   }
+
+  // Notifications
+  static const notifications = 'Bildirimler';
+  static const noNotifications = 'Yeni bildirim yok.';
+  static String notifClaimed(String name, String title) => '$name "$title" görevini üstlendi.';
+  static String notifDeadline(String title, int days) =>
+      days <= 1 ? '"$title" yarın.' : '"$title" için $days gün kaldı.';
+  static const notifHandoff = 'Devir özeti hazır. Bakımı devralmak için aç.';
+  static String notifMissedDose(String time, String med) => '$time $med 30 dakikadır işaretlenmedi.';
+  static const familyNotified = 'Aileye bildirim gitti';
+
+  // Calendar (FR-17)
+  static const upcoming = 'Yaklaşanlar';
+  static const nothingUpcoming = 'Önümüzdeki 30 günde kayıt yok.';
 
   // Simple mode
   static String goodMorning(String name) => 'Günaydın $name';
