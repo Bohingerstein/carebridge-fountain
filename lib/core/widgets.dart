@@ -185,6 +185,91 @@ class _Chip extends StatelessWidget {
   }
 }
 
+enum PillKind { success, pending, danger, neutral }
+
+/// Status pill: always icon + text, never color alone (DESIGN.md Ek D).
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.kind, required this.label});
+
+  final PillKind kind;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, icon) = switch (kind) {
+      PillKind.success => (AppColors.success, AppColors.successInk, Icons.check),
+      PillKind.pending => (AppColors.primarySoft, AppColors.primaryText, Icons.schedule),
+      PillKind.danger => (AppColors.danger, AppColors.dangerInk, Icons.close),
+      PillKind.neutral => (AppColors.neutralSoft, AppColors.neutralInk, Icons.skip_next),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: AppSpacing.lg, color: fg),
+          const SizedBox(width: AppSpacing.xs),
+          Text(label, style: AppText.label.copyWith(color: fg)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rounded tinted icon for a record type (mockup 2, 3).
+class RecordIcon extends StatelessWidget {
+  const RecordIcon({super.key, required this.type, this.assignee = false, this.size = AppSize.iconBadge});
+
+  final TaskType type;
+
+  /// The "Sorumlu" row under an appointment.
+  final bool assignee;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, icon) = assignee
+        ? (AppColors.success, AppColors.successInk, Icons.person_outline)
+        : switch (type) {
+            TaskType.appointment => (AppColors.primarySoft, AppColors.primaryText, Icons.calendar_today_outlined),
+            TaskType.supply => (AppColors.danger, AppColors.dangerInk, Icons.medication_outlined),
+            TaskType.observation => (AppColors.attention, AppColors.attentionInk, Icons.visibility_outlined),
+            TaskType.reportDeadline => (AppColors.ai, AppColors.aiInk, Icons.description_outlined),
+            TaskType.task => (AppColors.success, AppColors.successInk, Icons.check_circle_outline),
+          };
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.button)),
+      child: Icon(icon, color: fg, size: AppSize.icon),
+    );
+  }
+}
+
+/// "✦ AI önerisi" badge (DESIGN.md principle 2).
+class AiBadge extends StatelessWidget {
+  const AiBadge({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(color: AppColors.ai, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.auto_awesome, size: AppSpacing.lg, color: AppColors.aiInk),
+          const SizedBox(width: AppSpacing.xs),
+          Text(label, style: AppText.label.copyWith(color: AppColors.aiInk)),
+        ],
+      ),
+    );
+  }
+}
+
 /// Centered loader / error used while a provider resolves.
 class AsyncStateView extends StatelessWidget {
   const AsyncStateView.loading({super.key}) : onRetry = null, isError = false;

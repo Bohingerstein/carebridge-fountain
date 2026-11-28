@@ -72,6 +72,11 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
     - (2) Model gün adından tarih hesaplarken bir gün kayıyordu. Çözüm: prompt'a "bu hafta / gelecek hafta" etiketli 14 günlük hazır takvim eklendi.
     - (3) Model eksik bilgide kayıt üretmek yerine yalnızca soru soruyordu. Çözüm: "eksik bilgi kaydı engellemez" kuralı (kural 9).
     - (4) Edge çalışma ortamında `toLocaleLowerCase('tr-TR')` güvenilir değil; alıntı eşleştirmesi yerel ayardan bağımsız hale getirildi.
+- **Blok 4 (Çekirdek ekranlar), 02:20'de bitti:**
+  - Onay ekranı (mockup 2), panel zaman çizelgesi ve bekleyenler (mockup 1), görev detayı (mockup 3) yapıldı.
+  - Görev ve doz verisi Realtime ile güncelleniyor.
+  - Demo sahne 1–2 kullanıcı tarafından telefonda denendi. Veritabanında 1 onaylı öneri, 2 AI görevi, 1 gözlem, Mehmet'in üstlendiği "İlaç temini" ve 3 üstlenme bildirimi görüldü.
+  - `reset_demo_day()` eklendi: demo gününü bugüne göre yeniden kurar. Yalnızca veritabanı sahibi çalıştırabilir; kullanıcı onayıyla çalıştırıldı.
 
 ## Karar defteri
 
@@ -126,15 +131,18 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 47 | 2026-11-29 | Riverpod otomatik yeniden deneme **kapalı** | Hatalar "Tekrar dene" durumuna düşmeli, sonsuz yükleme göstermemeli |
 | 48 | 2026-11-29 | `extract-care-info` için yalnızca organizatöre açık **değerlendirme modu** (`eval`): veritabanına yazmaz, ham çıktıyı da döndürür | Test seti demo veritabanını kirletmeden ölçülebilsin; hatalar teşhis edilebilsin |
 | 49 | 2026-11-29 | Model zamanı yerel `YYYY-MM-DDTHH:MM` olarak verir; sunucu `+03:00` ekler; sadece gün belliyse saat 09:00 | Saat dilimi hesabı modele bırakılmaz (Türkiye UTC+3, yaz saati yok) |
+| 51 | 2026-11-29 | Bugünün doz satırları ilaç saatlerinden **istemcide türetilir**; doz işaretlenince `upsert` ile kayıt oluşur. `generate_dose_slots` cron işi kaldırıldı | Gece çalışmayan bir iş yüzünden ekranın boş kalma riski yok; daha az parça. Kaçırılan doz kontrolü (blok 10) aynı mantığı SQL'de kuracak |
+| 52 | 2026-11-29 | Görev üstlenilince sunucu tetikleyicisi, üstlenen kişi ve profesyonel bakıcılar dışındaki tüm üyelere bildirim yazar; ekrandaki "haber verilir" metni aynı kuralla hesaplanır | Mockup 3'teki söz gerçekten tutulsun; metin ile davranış ayrışmasın |
+| 53 | 2026-11-29 | Onay ekranında randevunun sorumlusu ayrı "Sorumlu" satırı olarak gösterilir; satırlar tek tek onaylanabilir, hepsi onaylanınca otomatik kaydedilir | Mockup 2'deki "4 kayıt" görünümü; veri modelinde sorumlu randevunun alanıdır |
 | 50 | 2026-11-29 | Alt ajan kullanılmaz; bloklar sırayla ilerler | Kullanıcının kullanım kotası kısıtlı (%41); alt ajanlar bağlamı yeniden okuyup maliyeti 2–3 katına çıkarır, aynı dosyalarda çakışır |
 
 ## Sıradaki adım
 
-**ROADMAP blok 4: Çekirdek ekranlar (planda 02:45–04:00; ~1 saat öndeyiz).**
-- Mockup 2: onay ekranı. Mesaj `messages` tablosuna yazılır, `extract-care-info` `message_id` ile çağrılır, öneriler kartlarda gösterilir; randevunun sorumlusu ayrı satırda. Onay `confirm_extraction` RPC'si ile yapılır.
-- Mockup 1: panelde bugünün zaman satırları (görevler + dozlar) ve Realtime.
-- Mockup 3: görev detayı. "Ben üstleniyorum", gelişmeler (`activity_log`) ve kaynak mesaj.
-- Kapı: demo sahne 1–2 uçtan uca çalışır. Telefondaki denemeleri kullanıcı yapar.
+**ROADMAP blok 5: İlaçlar + çember (planda 04:00–04:45; ~1.5 saat öndeyiz).**
+- Mockup 6: ilaç programı ekranı. Verildi / Verilmedi / Atlandı işaretleme; `markDose` ve `todayDosesProvider` hazır.
+- Mockup 7: çember ve profil ekranı. Dikkat Listesi tablosu, 7 günlük takvim şeridi (`care_schedule` geçişlerinden), Acil (`tel:`), aile çemberi listesi, davet kodu üret/iptal et (organizatör). Davet kodunu kullanma (`redeem_invite`) "çember yok" ekranına eklenir.
+- Kapı: paneldeki doz durumu ilaç ekranıyla aynı.
+- Not: Supabase'de e-posta onayı açık; yeni kayıt + davet kodu akışı demoda e-posta onayı gerektirir.
 
 **Bekleyen işler:**
 - [ ] Klasör henüz git deposu değil (ROADMAP blok 0)

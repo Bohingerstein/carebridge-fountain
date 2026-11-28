@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/router.dart';
 import '../../core/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/widgets.dart';
+import '../../data/care_repository.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
 
-/// Mockup 1 skeleton (ROADMAP block 2). Today's timeline and messaging arrive in block 4.
+/// Mockup 1: attention first, today's timeline, open work, and the message bar.
 class PanelScreen extends ConsumerWidget {
   const PanelScreen({super.key});
-
-  static const _headerHeight = 260.0;
-  static const _headerSolid = 150.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,145 +35,315 @@ class _Panel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recipient = membership.recipient;
+    final rid = recipient.id;
     final relation = recipient.relationLabel ?? recipient.name;
-    final attention = ref.watch(attentionItemsProvider(recipient.id));
+    final attention = ref.watch(attentionItemsProvider(rid));
+    final members = ref.watch(membersProvider(rid)).value ?? const <Member>[];
+    final schedule = ref.watch(scheduleProvider(rid)).value ?? const <Handover>[];
+    final responsible = responsibleNow(schedule, members, DateTime.now());
 
     return Stack(
       children: [
-        const GradientHeaderBackground(
-          height: PanelScreen._headerHeight,
-          solidHeight: PanelScreen._headerSolid,
-        ),
+        const GradientHeaderBackground(height: AppSize.header, solidHeight: AppSize.headerSolid),
         SafeArea(
           bottom: false,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.gutter,
-              AppSpacing.lg,
-              AppSpacing.gutter,
-              AppSpacing.xxl * 3,
-            ),
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          S.greeting(membership.profile.fullName),
-                          style: AppText.titleSm.copyWith(color: AppColors.onPrimary),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          S.panelSubtitle(relation),
-                          style: AppText.bodyRegular.copyWith(color: AppColors.onPrimary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.headerButton,
-                      borderRadius: BorderRadius.circular(AppRadius.button),
-                    ),
-                    child: IconButton(
-                      onPressed: null,
-                      icon: const Icon(Icons.notifications_none, color: AppColors.onPrimary),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  MemberAvatar(
-                    name: membership.profile.fullName,
-                    colorHex: membership.profile.color,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        MemberAvatar(
-                          name: recipient.name,
-                          color: AppColors.recipientAvatar,
-                          size: AppSize.avatarLarge,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            '$relation · ${recipient.name}',
-                            style: AppText.heading,
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(medicationsProvider(rid));
+              ref.invalidate(membersProvider(rid));
+              ref.invalidate(attentionItemsProvider(rid));
+            },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.lg, AppSpacing.gutter, AppSpacing.xxl * 3),
+              children: [
+                _Header(membership: membership, relation: relation),
+                const SizedBox(height: AppSpacing.xl),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          MemberAvatar(name: recipient.name, color: AppColors.recipientAvatar, size: AppSize.avatarLarge),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('$relation · ${recipient.name}', style: AppText.heading),
+                                if (responsible != null) ...[
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primarySoft,
+                                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                                    ),
+                                    child: Text(
+                                      S.thisWeek(responsible.name),
+                                      style: AppText.label.copyWith(color: AppColors.primaryText),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    attention.when(
-                      data: (items) => AttentionCard(items: items, compact: true),
-                      loading: () => const LinearProgressIndicator(),
-                      error: (_, _) => Text(S.genericError, style: AppText.meta),
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      attention.when(
+                        data: (items) => AttentionCard(items: items, compact: true),
+                        loading: () => const LinearProgressIndicator(),
+                        error: (_, _) => Text(S.genericError, style: AppText.meta),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(child: Text(S.today, style: AppText.heading)),
+                    Text(S.dayMonthWeekday(DateTime.now()), style: AppText.meta),
                   ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(child: Text(S.today, style: AppText.heading)),
-                  Text(S.dayMonthWeekday(DateTime.now()), style: AppText.meta),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppCard(child: Text(S.comingSoon, style: AppText.bodyRegular)),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                _Today(recipientId: rid, members: members),
+                const SizedBox(height: AppSpacing.xl),
+                Text(S.pending, style: AppText.heading),
+                const SizedBox(height: AppSpacing.md),
+                _Pending(recipientId: rid, members: members),
+              ],
+            ),
           ),
         ),
-        const Positioned(
+        Positioned(
           left: AppSpacing.gutter,
           right: AppSpacing.gutter,
           bottom: AppSpacing.md,
-          child: _MessageBar(),
+          child: membership.canWrite ? _MessageBar(onTap: () => context.push(Routes.addInfo)) : const SizedBox.shrink(),
         ),
       ],
     );
   }
 }
 
-/// Floating "Mesaj yaz ya da konuş" bar. Wired to AI extraction in ROADMAP block 4.
-class _MessageBar extends StatelessWidget {
-  const _MessageBar();
+class _Header extends StatelessWidget {
+  const _Header({required this.membership, required this.relation});
+
+  final Membership membership;
+  final String relation;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(S.greeting(membership.profile.fullName), style: AppText.titleSm.copyWith(color: AppColors.onPrimary)),
+              const SizedBox(height: AppSpacing.sm),
+              Text(S.panelSubtitle(relation), style: AppText.bodyRegular.copyWith(color: AppColors.onPrimary)),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Container(
+          decoration: BoxDecoration(color: AppColors.headerButton, borderRadius: BorderRadius.circular(AppRadius.button)),
+          child: const IconButton(onPressed: null, icon: Icon(Icons.notifications_none, color: AppColors.onPrimary)),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        MemberAvatar(name: membership.profile.fullName, colorHex: membership.profile.color),
+      ],
+    );
+  }
+}
+
+/// One row in the "Bugün" list: time, title, who/when, status.
+class _TimelineEntry {
+  const _TimelineEntry({required this.at, required this.title, required this.meta, required this.pill, this.taskId, this.metaDanger = false});
+
+  final DateTime at;
+  final String title;
+  final String meta;
+  final StatusPill pill;
+  final String? taskId;
+  final bool metaDanger;
+}
+
+class _Today extends ConsumerWidget {
+  const _Today({required this.recipientId, required this.members});
+
+  final String recipientId;
+  final List<Member> members;
+
+  String _byUser(String? userId) => members.where((m) => m.userId == userId).firstOrNull?.name ?? '—';
+  String _byMember(String? memberId) => members.where((m) => m.id == memberId).firstOrNull?.name ?? S.noAssignee;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doses = ref.watch(todayDosesProvider(recipientId));
+    final tasks = ref.watch(tasksProvider(recipientId));
+    if (doses.isLoading || tasks.isLoading) return const AppCard(child: LinearProgressIndicator());
+    if (doses.hasError || tasks.hasError) return AppCard(child: Text(S.genericError, style: AppText.meta));
+
+    final now = DateTime.now();
+    final entries = <_TimelineEntry>[
+      for (final d in doses.value!)
+        _TimelineEntry(
+          at: d.scheduledAt,
+          title: d.medication.name,
+          meta: d.log?.markedAt != null
+              ? S.byAt(_byUser(d.log!.markedBy), S.hhmm(d.log!.markedAt!))
+              : [d.medication.doseText, d.medication.instructions].whereType<String>().join(' · '),
+          pill: switch (d.status) {
+            DoseStatus.given => const StatusPill(kind: PillKind.success, label: S.statusGiven),
+            DoseStatus.notGiven => const StatusPill(kind: PillKind.danger, label: S.statusNotGiven),
+            DoseStatus.skipped => const StatusPill(kind: PillKind.neutral, label: S.statusSkipped),
+            null => const StatusPill(kind: PillKind.pending, label: S.statusPending),
+          },
+        ),
+      for (final t in tasks.value!)
+        if (t.dueAt != null && DateUtils.isSameDay(t.dueAt, now) && t.status != TaskStatus.cancelled)
+          _TimelineEntry(
+            at: t.dueAt!,
+            title: t.title,
+            taskId: t.id,
+            meta: t.status == TaskStatus.done && t.completedAt != null
+                ? S.byAt(_byUser(t.completedBy), S.hhmm(t.completedAt!))
+                : _byMember(t.assigneeId),
+            metaDanger: t.isPending && t.assigneeId == null,
+            pill: t.status == TaskStatus.done
+                ? const StatusPill(kind: PillKind.success, label: S.statusDone)
+                : const StatusPill(kind: PillKind.pending, label: S.statusPending),
+          ),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+
+    if (entries.isEmpty) return AppCard(child: Text(S.nothingToday, style: AppText.bodyRegular));
+    return _EntryList(entries: entries);
+  }
+}
+
+class _Pending extends ConsumerWidget {
+  const _Pending({required this.recipientId, required this.members});
+
+  final String recipientId;
+  final List<Member> members;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tasks = ref.watch(tasksProvider(recipientId)).value ?? const <CareTask>[];
+    final now = DateTime.now();
+    final open = tasks.where((t) => t.isPending && (t.dueAt == null || !DateUtils.isSameDay(t.dueAt, now))).toList()
+      ..sort((a, b) {
+        if ((a.assigneeId == null) != (b.assigneeId == null)) return a.assigneeId == null ? -1 : 1;
+        return (a.dueAt ?? DateTime(9999)).compareTo(b.dueAt ?? DateTime(9999));
+      });
+    if (open.isEmpty) return AppCard(child: Text(S.nothingPending, style: AppText.bodyRegular));
+
+    return _EntryList(
+      showTime: false,
+      entries: [
+        for (final t in open)
+          _TimelineEntry(
+            at: t.dueAt ?? t.createdAt,
+            title: t.title,
+            taskId: t.id,
+            meta: [
+              members.where((m) => m.id == t.assigneeId).firstOrNull?.name ?? S.noAssignee,
+              if (t.dueAt != null) S.relativeDayTime(t.dueAt!, now),
+            ].join(' · '),
+            metaDanger: t.assigneeId == null,
+            pill: const StatusPill(kind: PillKind.pending, label: S.statusPending),
+          ),
+      ],
+    );
+  }
+}
+
+class _EntryList extends StatelessWidget {
+  const _EntryList({required this.entries, this.showTime = true});
+
+  final List<_TimelineEntry> entries;
+  final bool showTime;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
+      child: Column(
         children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-              child: Text(S.messageHint, style: AppText.bodyRegular.copyWith(color: AppColors.inkMuted)),
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            InkWell(
+              onTap: entries[i].taskId == null ? null : () => context.push(Routes.task(entries[i].taskId!)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                child: Row(
+                  children: [
+                    if (showTime) ...[
+                      SizedBox(width: AppSize.buttonPrimary, child: Text(S.hhmm(entries[i].at), style: AppText.time)),
+                      const SizedBox(width: AppSpacing.md),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(entries[i].title, style: AppText.body),
+                          if (entries[i].meta.isNotEmpty)
+                            Text(
+                              entries[i].meta,
+                              style: entries[i].metaDanger ? AppText.meta.copyWith(color: AppColors.dangerInk) : AppText.meta,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    entries[i].pill,
+                  ],
+                ),
+              ),
             ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-            child: const IconButton(
-              onPressed: null,
-              icon: Icon(Icons.mic_none, color: AppColors.onPrimary),
-            ),
-          ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Floating "Mesaj yaz ya da konuş" bar; opens mockup 2. Voice arrives in ROADMAP block 9.
+class _MessageBar extends StatelessWidget {
+  const _MessageBar({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  child: Text(S.messageHint, style: AppText.bodyRegular.copyWith(color: AppColors.inkMuted)),
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                child: IconButton(onPressed: onTap, icon: const Icon(Icons.mic_none, color: AppColors.onPrimary)),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

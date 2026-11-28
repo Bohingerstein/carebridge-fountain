@@ -26,4 +26,11 @@ abstract final class AppSize {
   static const avatarLarge = 56.0;
   static const icon = 22.0;
   static const iconBadge = 40.0;
+  static const labelColumn = 96.0;
+
+  /// Gradient header heights; the gradient starts lightening below the solid part.
+  static const header = 260.0;
+  static const headerSolid = 150.0;
+  static const headerTall = 340.0;
+  static const headerTallSolid = 240.0;
 }

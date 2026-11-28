@@ -10,6 +10,16 @@ void main() {
       expect(S.panelSubtitle('Fatma Hanım'), 'Fatma Hanım bugünkü bakımı burada.');
     });
 
+    test('builds Turkish genitive and dative suffixes for names', () {
+      expect(S.genitive('Ayşe'), "Ayşe'nin");
+      expect(S.genitive('Mehmet'), "Mehmet'in");
+      expect(S.genitive('Can'), "Can'ın");
+      expect(S.dative('Zeynep'), "Zeynep'e");
+      expect(S.dative('Ayşe'), "Ayşe'ye");
+      expect(S.dative('Can'), "Can'a");
+      expect(S.claimNote(['Ayşe', 'Zeynep']), "Üstlendiğinde Ayşe ve Zeynep'e haber verilir.");
+    });
+
     test('formats day, month and weekday', () {
       expect(S.dayMonthWeekday(DateTime(2026, 11, 26)), '26 Kasım Perşembe');
     });

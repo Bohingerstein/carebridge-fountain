@@ -39,6 +39,111 @@ abstract final class S {
   static const today = 'Bugün';
   static const messageHint = 'Mesaj yaz ya da konuş';
 
+  static const pending = 'Bekleyenler';
+  static const nothingToday = 'Bugün için kayıt yok.';
+  static const nothingPending = 'Bekleyen iş yok.';
+  static const noAssignee = 'Sorumlu yok';
+  static String byAt(String name, String time) => '$name · $time';
+
+  // Status pills
+  static const statusGiven = 'Verildi';
+  static const statusNotGiven = 'Verilmedi';
+  static const statusSkipped = 'Atlandı';
+  static const statusPending = 'Bekliyor';
+  static const statusDone = 'Tamamlandı';
+
+  // Record types
+  static const typeAppointment = 'Randevu';
+  static const typeTask = 'Görev';
+  static const typeSupply = 'Temin';
+  static const typeObservation = 'Gözlem';
+  static const typeReport = 'Rapor tarihi';
+  static const typeAssignee = 'Sorumlu';
+  static const waiting = 'bekliyor';
+  static const todayLower = 'bugün';
+
+  // Add info (mockup 2)
+  static const addInfoTitle = 'Bilgi ekle';
+  static const send = 'Gönder';
+  static const aiSuggestion = 'AI önerisi';
+  static String prepared(int n) => '$n kayıt hazırladım';
+  static const confirm = 'Onayla';
+  static const confirmed = 'Onaylandı';
+  static const confirmAll = 'Tümünü onayla';
+  static const lockNote = 'Onaylamadığınız hiçbir şey kaydedilmez.';
+  static String saved(int n) => '$n kayıt kaydedildi.';
+  static const thinking = 'Mesajını okuyorum…';
+  static const slow = 'Biraz uzun sürüyor…';
+  static const aiFailed = 'Anlayamadım, tekrar yazar mısın?';
+  static const nothingFound = 'Bu mesajdan kayıt çıkmadı.';
+  static const writtenMessage = 'yazılı mesaj';
+  static const voiceNote = 'sesli not';
+  static String messageMeta(String name, bool voice, String time) =>
+      '$name · ${voice ? voiceNote : writtenMessage} · $time';
+  static const editRecord = 'Kaydı düzenle';
+  static const title = 'Başlık';
+  static const date = 'Tarih';
+  static const time = 'Saat';
+  static const noDate = 'Tarih yok';
+  static const save = 'Kaydet';
+  static const remove = 'Kaldır';
+  static const cancel = 'Vazgeç';
+
+  // Task detail (mockup 3)
+  static const taskTitle = 'Görev';
+  static const addedBy = 'Ekleyen';
+  static const when = 'Ne zaman';
+  static const how = 'Nasıl';
+  static String aiConfirmedBy(String name) => 'AI önerisi, $name onayladı';
+  static const manual = 'Elle eklendi';
+  static const sourceMessage = 'Kaynak mesaj';
+  static String sourceMeta(String name, bool voice, String time) =>
+      "${genitive(name)} ${voice ? 'sesli notu' : 'mesajı'} · $time";
+  static const updates = 'Gelişmeler';
+  static String eventAdded(String name) => '$name görevi ekledi';
+  static String eventClaimed(String name) => '$name üstlendi';
+  static String eventDone(String name) => '$name tamamladı';
+  static const pendingNoOwner = 'Bekliyor · henüz sorumlu yok';
+  static String pendingOwner(String name) => 'Bekliyor · $name üstlendi';
+  static const claim = 'Ben üstleniyorum';
+  static String claimNote(List<String> names) => names.isEmpty
+      ? 'Üstlendiğinde aileye haber verilir.'
+      : 'Üstlendiğinde ${_joinAnd(names.sublist(0, names.length - 1).followedBy([dative(names.last)]).toList())} haber verilir.';
+  static const complete = 'Tamamladım';
+  static const todayWord = 'Bugün';
+  static const yesterdayWord = 'Dün';
+  static const tomorrowWord = 'Yarın';
+
+  /// "Bugün, 14:05" / "Yarın, 10:00" / "30 Kasım Pazartesi, 10:00"
+  static String relativeDayTime(DateTime d, DateTime now) {
+    final day = DateTime(d.year, d.month, d.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = day.difference(today).inDays;
+    final label = switch (diff) { 0 => todayWord, -1 => yesterdayWord, 1 => tomorrowWord, _ => dayMonthWeekday(d) };
+    return '$label, ${hhmm(d)}';
+  }
+
+  static String hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  static String _joinAnd(List<String> parts) =>
+      parts.length <= 1 ? parts.join() : '${parts.sublist(0, parts.length - 1).join(', ')} ve ${parts.last}';
+
+  static bool _endsWithVowel(String s) => RegExp(r'[aeıioöuüAEIİOÖUÜ]$').hasMatch(s);
+  static String _lastVowel(String s) =>
+      RegExp(r'[aeıioöuü]').allMatches(s.toLowerCase()).lastOrNull?.group(0) ?? 'e';
+
+  /// "Ayşe" → "Ayşe'nin", "Mehmet" → "Mehmet'in", "Can" → "Can'ın"
+  static String genitive(String name) {
+    final v = switch (_lastVowel(name)) { 'a' || 'ı' => 'ı', 'e' || 'i' => 'i', 'o' || 'u' => 'u', _ => 'ü' };
+    return "$name'${_endsWithVowel(name) ? 'n' : ''}${v}n";
+  }
+
+  /// "Zeynep" → "Zeynep'e", "Ayşe" → "Ayşe'ye", "Can" → "Can'a"
+  static String dative(String name) {
+    final back = RegExp(r'[aıou]').hasMatch(_lastVowel(name));
+    return "$name'${_endsWithVowel(name) ? 'y' : ''}${back ? 'a' : 'e'}";
+  }
+
   // Simple mode
   static String goodMorning(String name) => 'Günaydın $name';
   static const attentionShort = 'Dikkat';

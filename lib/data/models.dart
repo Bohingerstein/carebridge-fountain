@@ -108,6 +108,297 @@ class Membership {
       );
 }
 
+DateTime? _time(Object? v) => v == null ? null : DateTime.parse(v as String).toLocal();
+
+class Member {
+  const Member({required this.id, required this.userId, required this.name, required this.role, this.color, this.isProfessional = false});
+
+  final String id;
+  final String userId;
+  final String name;
+  final MemberRole role;
+  final String? color;
+  final bool isProfessional;
+
+  factory Member.fromJson(Json j) {
+    final profile = j['profiles']! as Json;
+    return Member(
+      id: j['id']! as String,
+      userId: j['user_id']! as String,
+      name: profile['full_name']! as String,
+      color: profile['color'] as String?,
+      role: MemberRole.parse(j['role']),
+      isProfessional: j['is_professional'] as bool? ?? false,
+    );
+  }
+}
+
+/// One handover in the weekly schedule: from [weekday] [time], [memberId] is responsible.
+class Handover {
+  const Handover({required this.weekday, required this.minuteOfDay, required this.memberId});
+
+  final int weekday;
+  final int minuteOfDay;
+  final String memberId;
+
+  factory Handover.fromJson(Json j) {
+    final parts = (j['handover_time']! as String).split(':');
+    return Handover(
+      weekday: j['weekday']! as int,
+      minuteOfDay: int.parse(parts[0]) * 60 + int.parse(parts[1]),
+      memberId: j['member_id']! as String,
+    );
+  }
+
+  int get weekMinute => (weekday - 1) * 24 * 60 + minuteOfDay;
+}
+
+enum TaskType {
+  task,
+  appointment,
+  supply,
+  reportDeadline,
+  observation;
+
+  static TaskType parse(Object? v) => switch (v) {
+        'appointment' => appointment,
+        'supply' => supply,
+        'report_deadline' => reportDeadline,
+        'observation' => observation,
+        _ => task,
+      };
+
+  String get wire => this == reportDeadline ? 'report_deadline' : name;
+}
+
+enum TaskStatus {
+  pending,
+  done,
+  cancelled;
+
+  static TaskStatus parse(Object? v) =>
+      TaskStatus.values.firstWhere((s) => s.name == v, orElse: () => TaskStatus.pending);
+}
+
+class CareTask {
+  const CareTask({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.status,
+    required this.createdAt,
+    required this.aiGenerated,
+    this.dueAt,
+    this.assigneeId,
+    this.note,
+    this.sourceMessageId,
+    this.createdBy,
+    this.confirmedBy,
+    this.completedBy,
+    this.completedAt,
+  });
+
+  final String id;
+  final TaskType type;
+  final String title;
+  final TaskStatus status;
+  final DateTime createdAt;
+  final bool aiGenerated;
+  final DateTime? dueAt;
+  final String? assigneeId;
+  final String? note;
+  final String? sourceMessageId;
+  final String? createdBy;
+  final String? confirmedBy;
+  final String? completedBy;
+  final DateTime? completedAt;
+
+  bool get isPending => status == TaskStatus.pending;
+
+  factory CareTask.fromJson(Json j) => CareTask(
+        id: j['id']! as String,
+        type: TaskType.parse(j['type']),
+        title: j['title']! as String,
+        status: TaskStatus.parse(j['status']),
+        createdAt: _time(j['created_at'])!,
+        aiGenerated: j['ai_generated'] as bool? ?? false,
+        dueAt: _time(j['due_at']),
+        assigneeId: j['assignee_id'] as String?,
+        note: j['note'] as String?,
+        sourceMessageId: j['source_message_id'] as String?,
+        createdBy: j['created_by'] as String?,
+        confirmedBy: j['confirmed_by'] as String?,
+        completedBy: j['completed_by'] as String?,
+        completedAt: _time(j['completed_at']),
+      );
+}
+
+enum DoseStatus {
+  given,
+  notGiven,
+  skipped;
+
+  static DoseStatus? parse(Object? v) => switch (v) {
+        'given' => given,
+        'not_given' => notGiven,
+        'skipped' => skipped,
+        _ => null,
+      };
+
+  String get wire => switch (this) { given => 'given', notGiven => 'not_given', skipped => 'skipped' };
+}
+
+class Medication {
+  const Medication({
+    required this.id,
+    required this.name,
+    required this.times,
+    required this.isCritical,
+    this.doseText,
+    this.instructions,
+    this.createdBy,
+  });
+
+  final String id;
+  final String name;
+  final List<String> times;
+  final bool isCritical;
+  final String? doseText;
+  final String? instructions;
+  final String? createdBy;
+
+  factory Medication.fromJson(Json j) => Medication(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        times: ((j['times'] as List?) ?? const []).map((t) => (t as String).substring(0, 5)).toList(),
+        isCritical: j['is_critical'] as bool? ?? false,
+        doseText: j['dose_text'] as String?,
+        instructions: j['instructions'] as String?,
+        createdBy: j['created_by'] as String?,
+      );
+}
+
+class DoseLog {
+  const DoseLog({required this.id, required this.medicationId, required this.scheduledAt, this.status, this.markedBy, this.markedAt});
+
+  final String id;
+  final String medicationId;
+  final DateTime scheduledAt;
+  final DoseStatus? status;
+  final String? markedBy;
+  final DateTime? markedAt;
+
+  factory DoseLog.fromJson(Json j) => DoseLog(
+        id: j['id']! as String,
+        medicationId: j['medication_id']! as String,
+        scheduledAt: _time(j['scheduled_at'])!,
+        status: DoseStatus.parse(j['status']),
+        markedBy: j['marked_by'] as String?,
+        markedAt: _time(j['marked_at']),
+      );
+}
+
+/// A medication time today, with its log if one exists.
+class DoseSlot {
+  const DoseSlot({required this.medication, required this.scheduledAt, this.log});
+
+  final Medication medication;
+  final DateTime scheduledAt;
+  final DoseLog? log;
+
+  DoseStatus? get status => log?.status;
+}
+
+class CareMessage {
+  const CareMessage({required this.id, required this.authorId, required this.body, required this.isVoice, required this.createdAt});
+
+  final String id;
+  final String authorId;
+  final String body;
+  final bool isVoice;
+  final DateTime createdAt;
+
+  factory CareMessage.fromJson(Json j) => CareMessage(
+        id: j['id']! as String,
+        authorId: j['author_id']! as String,
+        body: j['body']! as String,
+        isVoice: j['input_type'] == 'voice',
+        createdAt: _time(j['created_at'])!,
+      );
+}
+
+class ActivityEntry {
+  const ActivityEntry({required this.action, required this.at, this.actorId, this.diff});
+
+  final String action;
+  final DateTime at;
+  final String? actorId;
+  final Json? diff;
+
+  factory ActivityEntry.fromJson(Json j) => ActivityEntry(
+        action: j['action']! as String,
+        at: _time(j['at'])!,
+        actorId: j['actor_id'] as String?,
+        diff: j['diff'] as Json?,
+      );
+
+  /// For updates, the new value of [field] if it changed.
+  Object? changed(String field) => ((diff?[field]) as Json?)?['new'];
+}
+
+/// One AI-proposed record (TRD §6.1), editable before confirmation.
+class ProposalItem {
+  const ProposalItem({required this.type, required this.title, this.dueAt, this.assigneeId, this.note});
+
+  final TaskType type;
+  final String title;
+  final DateTime? dueAt;
+  final String? assigneeId;
+  final String? note;
+
+  ProposalItem copyWith({String? title, DateTime? dueAt, String? assigneeId, bool clearAssignee = false, bool clearDue = false}) =>
+      ProposalItem(
+        type: type,
+        title: title ?? this.title,
+        dueAt: clearDue ? null : (dueAt ?? this.dueAt),
+        assigneeId: clearAssignee ? null : (assigneeId ?? this.assigneeId),
+        note: note,
+      );
+
+  factory ProposalItem.fromJson(Json j) => ProposalItem(
+        type: TaskType.parse(j['type']),
+        title: j['title']! as String,
+        dueAt: _time(j['due_at']),
+        assigneeId: j['assignee_member_id'] as String?,
+        note: j['note'] as String?,
+      );
+
+  Json toJson() => {
+        'type': type.wire,
+        'title': title,
+        'due_at': dueAt?.toUtc().toIso8601String(),
+        'assignee_member_id': assigneeId,
+        'note': note,
+      };
+}
+
+class Extraction {
+  const Extraction({required this.id, required this.items, required this.questions});
+
+  final String id;
+  final List<ProposalItem> items;
+  final List<String> questions;
+
+  factory Extraction.fromResponse(Json j) {
+    final proposal = j['proposal']! as Json;
+    return Extraction(
+      id: j['extraction_id']! as String,
+      items: (proposal['items']! as List).map((i) => ProposalItem.fromJson(i as Json)).toList(),
+      questions: (proposal['questions']! as List).cast<String>(),
+    );
+  }
+}
+
 class AttentionItem {
   const AttentionItem({
     required this.id,

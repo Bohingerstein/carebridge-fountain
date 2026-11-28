@@ -63,7 +63,7 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | 1 · Veritabanı | ✅ | 00:55 | 4 migration + seed; 9 RLS kontrolü geçti; güvenlik denetleyicisinde anon uyarısı yok |
 | 2 · Tema + iskelet | ✅ | 00:55 | Ayşe girişte panele düşüyor; Dikkat Listesi Supabase'den geliyor; 4 test geçiyor |
 | 3 · AI çıkarım | ✅ | 01:35 | Değerlendirme: 64/64 (%100), p95 3.0 sn; ara çalıştırmalar %84–94 |
-| 4 · Çekirdek ekranlar | ⬜ | | |
+| 4 · Çekirdek ekranlar | ✅ | 02:20 | Sahne 1–2 telefonda kullanıcı tarafından doğrulandı; veritabanı kontrolü geçti |
 | 5 · İlaçlar + çember | ⬜ | | |
 | 6 · Bakım devri (P0 ✓) | ⬜ | | |
 | 7 · P1 | ⬜ | | |

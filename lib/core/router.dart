@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/repositories.dart';
+import '../features/add_info/add_info_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/task/task_detail_screen.dart';
 import '../features/auth/start_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/caregiver/simple_mode_screen.dart';
@@ -24,6 +26,8 @@ abstract final class Routes {
   static const calendar = '/takvim';
   static const medications = '/ilaclar';
   static const circle = '/aile';
+  static const addInfo = '/bilgi-ekle';
+  static String task(String id) => '/gorev/$id';
 }
 
 /// Rebuilds router redirects when the Supabase session changes.
@@ -61,6 +65,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
       GoRoute(path: Routes.noCircle, builder: (_, _) => const NoCircleScreen()),
       GoRoute(path: Routes.simpleMode, builder: (_, _) => const SimpleModeScreen()),
+      GoRoute(path: Routes.addInfo, builder: (_, _) => const AddInfoScreen()),
+      GoRoute(path: '/gorev/:id', builder: (_, state) => TaskDetailScreen(taskId: state.pathParameters['id']!)),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
         branches: [
