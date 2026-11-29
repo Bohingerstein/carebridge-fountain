@@ -132,7 +132,8 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - Test sırasında Zeynep → Zeynep bir devir kaydı oluştu (`opened`), canlı veritabanında duruyor. Devir listesinde "Nöroloji randevusu" birden çok kez görünüyor: önceki denemelerden kalan görevler.
 - **Demo sıfırlama (12:50):** Kullanıcı onayıyla `reset_demo_day()` çalıştırıldı; test artıkları (Zeynep → Zeynep devri, tekrarlanan görevler) da bununla silindi. Doğrulama: 3 görev, 0 devir/mesaj/bildirim, 1 doz kaydı (07:30 verildi, 08:00 tansiyon işaretsiz), 4 etkin ilaç, Dikkat Listesi 4 madde (Pirinç dahil).
 - **Hesap değiştirme hatası (12:54–12:58):** Nermin'den çıkıp Ayşe ile girince "Henüz bir bakım çemberin yok" ekranı açıldı; veritabanında Ayşe organizatördü. Neden: çıkışta `membershipProvider` `null` olarak önbelleğe alınıyordu, başlangıç ekranı yeni oturumun verisi gelmeden bu değerle yönlendiriyordu. Düzeltme: üyelik kullanıcı kimliğine göre ayrı önbelleklenir (`membershipForUserProvider`), başlangıç ekranı kimliği yönlendiricinin kullandığı oturumdan okur. Soğuk açılışta Ayşe panele düştü; hesap değiştirme (Nermin → Ayşe) 13:00'te kullanıcı tarafından telefonda doğrulandı.
-- **Demo şifresi (13:01):** Kullanıcı isteğiyle 5 demo hesabın şifresi `123` yapıldı (Karar #69). Doğrulama: 5 hesap `123` ile 200, eski şifre 400.
+- **Demo şifresi (~12:58):** Kullanıcı isteğiyle 5 demo hesabın şifresi `123` yapıldı (Karar #69). Doğrulama: 5 hesap `123` ile 200, eski şifre 400.
+- **Slogan:** "Bakımın ortak dili" olarak güncellendi (Karar #70). APK telefona yeniden kuruldu.
 
 ## Karar defteri
 
@@ -207,6 +208,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 67 | 2026-11-29 | ↻ #65'i değiştirir: bakım alan kişinin fotoğrafı ekran görüntülerinde **görünür** (`docs/design/screenshots/` repoya girer). Fotoğraf dosyası yine yalnızca yerel derlemede kalır | Kullanıcı kararı (12:35); fotoğrafsız derleme ve bulanıklaştırma seçenekleri sunuldu, kullanıcı fotoğrafın görünmesini seçti. Sağlık verileri kurgusal kalır |
 | 68 | 2026-11-29 | Sade modda sistem yazı ölçeği **1.15x ile sınırlanır** (`AppSize.simpleModeMaxTextScale`). Dikkat kutucukları sabit ikili ızgara yerine içeriğe göre genişleyip sarılır; zaman satırında saat ayrı sütundadır; ikincil buton etiketleri ve rol hapları tek satırda kalır, gerekirse küçülür | Telefonda yazı 1.25x'ti; sade modun 20px yazısıyla birleşince normalin ~1,56 katına çıkıyordu ve kelimeler ortadan bölünüyordu ("Penisili/n"). Büyütme zaten tasarımda; Prensip 7 (metin kesilmez) korunur |
 | 69 | 2026-11-29 | ↻ #43'ün şifresini değiştirir: demo hesaplarının ortak şifresi **`123`**. Canlı veritabanında SQL ile güncellendi (Auth'un 6 karakter alt sınırı yalnızca API ile şifre koyarken geçerli); `seed.sql`, README ve değerlendirme betiği aynı şifreyi kullanır. Uygulamanın kayıt ekranındaki 8 karakter kuralı değişmedi | Kullanıcı isteği: demoda hesaplar arası hızlı geçiş. Hesaplar kurgusal ve şifre zaten herkese açık README'de; ek risk yok |
+| 70 | 2026-11-29 | Slogan **"Bakımın ortak dili"** olur (önceki: "Bakım paylaşılır. Bilgi kaybolmaz."). README, CLAUDE.md ve giriş ekranı (`S.slogan`) güncellendi; günlükteki eski geçişler tarihî kayıt olarak kalır | Kullanıcı kararı (12:59) |
 
 ## Sıradaki adım
 

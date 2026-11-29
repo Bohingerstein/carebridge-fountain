@@ -1,6 +1,6 @@
 # CareBridge AI
 
-**Bakım paylaşılır. Bilgi kaybolmaz.**
+**Bakımın ortak dili**
 
 Bir yakının bakımını paylaşan aileler için AI destekli bakım koordinasyonu. Aile doğal dille yazar ya da konuşur, AI bunu onaylı bakım kaydına dönüştürür, bakımı devralan kişi kaynağı belli bir devir özeti alır.
 

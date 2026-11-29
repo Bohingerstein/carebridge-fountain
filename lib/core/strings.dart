@@ -1,7 +1,7 @@
 /// Every user-facing Turkish string lives here (CLAUDE.md).
 abstract final class S {
   static const appName = 'CareBridge AI';
-  static const slogan = 'Bakım paylaşılır. Bilgi kaybolmaz.';
+  static const slogan = 'Bakımın ortak dili';
 
   // Auth
   static const loginTitle = 'Giriş yap';

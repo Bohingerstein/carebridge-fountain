@@ -2,7 +2,7 @@
 
 ## Proje
 
-CareBridge AI: bir yakının bakımını paylaşan aileler için AI destekli bakım koordinasyonu uygulaması. Aile doğal dille yazar ya da konuşur, AI bunu onaylı bakım kaydına dönüştürür, bakımı devralan kişi kaynağı belli bir devir özeti alır. Slogan: *Bakım paylaşılır. Bilgi kaybolmaz.*
+CareBridge AI: bir yakının bakımını paylaşan aileler için AI destekli bakım koordinasyonu uygulaması. Aile doğal dille yazar ya da konuşur, AI bunu onaylı bakım kaydına dönüştürür, bakımı devralan kişi kaynağı belli bir devir özeti alır. Slogan: *Bakımın ortak dili*
 
 Fountain Hackathon 2026 MVP'si. Demo teslimi **29 Kasım 2026, 14:00**. Kodu jüri GitHub'da inceleyecek.
 
