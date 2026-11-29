@@ -23,11 +23,14 @@ class NotificationBell extends ConsumerWidget {
     return Badge(
       isLabelVisible: unread > 0,
       label: Text('$unread'),
-      backgroundColor: AppColors.dangerInk,
+      backgroundColor: AppColors.dangerSolid,
       child: Container(
-        decoration: BoxDecoration(color: AppColors.headerButton, borderRadius: BorderRadius.circular(AppRadius.button)),
+        width: AppSize.buttonInline,
+        height: AppSize.buttonInline,
+        decoration: BoxDecoration(color: AppColors.headerButton, borderRadius: BorderRadius.circular(AppRadius.inner)),
         child: IconButton(
           onPressed: () => _open(context, ref, all),
+          tooltip: S.notifications,
           icon: const Icon(Icons.notifications_none, color: AppColors.onPrimary),
         ),
       ),

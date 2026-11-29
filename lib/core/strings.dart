@@ -34,6 +34,25 @@ abstract final class S {
   static String greeting(String name) => 'Merhaba $name';
   static String panelSubtitle(String relation) => '${_possessive(relation)} bugünkü bakımı burada.';
   static String thisWeek(String name) => 'Bu hafta: $name';
+  static String thisWeekAt(String name) => "Bu hafta ${_locative(name)}";
+  static const todaysPlan = 'Bugünün planı';
+  static const open = 'Aç';
+  static const close = 'Kapat';
+  static const closeDrawer = 'Çekmeceyi kapat';
+  static const nextUp = 'Sıradaki';
+  static const later = 'SONRA';
+  static const claimShort = 'Üstlen';
+  static const talkOrWrite = 'Konuş ya da yaz';
+  static String willDo(String name) => '$name yapacak';
+  static String did(String name) => '$name yaptı';
+  static String todaySummary(int done, int total) => 'Bugün $total işten $done tanesi tamam';
+
+  /// "Ayşe" → "Ayşe'de", "Mehmet" → "Mehmet'te"
+  static String _locative(String name) {
+    final back = RegExp(r'[aıou]').hasMatch(_lastVowel(name));
+    final hard = RegExp(r'[çfhkpsştÇFHKPSŞT]$').hasMatch(name);
+    return "$name'${hard ? 't' : 'd'}${back ? 'a' : 'e'}";
+  }
   static const attentionList = 'Dikkat Listesi';
   static const attentionEmpty = 'Dikkat Listesi boş';
   static const back = 'Geri';
