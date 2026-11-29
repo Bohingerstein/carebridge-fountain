@@ -131,7 +131,8 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - **Sade mod boyutları** (Karar #68), kullanıcının "kocaman olmuş" geri bildirimiyle.
   - Test sırasında Zeynep → Zeynep bir devir kaydı oluştu (`opened`), canlı veritabanında duruyor. Devir listesinde "Nöroloji randevusu" birden çok kez görünüyor: önceki denemelerden kalan görevler.
 - **Demo sıfırlama (12:50):** Kullanıcı onayıyla `reset_demo_day()` çalıştırıldı; test artıkları (Zeynep → Zeynep devri, tekrarlanan görevler) da bununla silindi. Doğrulama: 3 görev, 0 devir/mesaj/bildirim, 1 doz kaydı (07:30 verildi, 08:00 tansiyon işaretsiz), 4 etkin ilaç, Dikkat Listesi 4 madde (Pirinç dahil).
-- **Hesap değiştirme hatası (12:54–12:58):** Nermin'den çıkıp Ayşe ile girince "Henüz bir bakım çemberin yok" ekranı açıldı; veritabanında Ayşe organizatördü. Neden: çıkışta `membershipProvider` `null` olarak önbelleğe alınıyordu, başlangıç ekranı yeni oturumun verisi gelmeden bu değerle yönlendiriyordu. Düzeltme: üyelik kullanıcı kimliğine göre ayrı önbelleklenir (`membershipForUserProvider`), başlangıç ekranı kimliği yönlendiricinin kullandığı oturumdan okur. Soğuk açılışta Ayşe panele düştü; hesap değiştirme senaryosu kullanıcı denemesini bekliyor.
+- **Hesap değiştirme hatası (12:54–12:58):** Nermin'den çıkıp Ayşe ile girince "Henüz bir bakım çemberin yok" ekranı açıldı; veritabanında Ayşe organizatördü. Neden: çıkışta `membershipProvider` `null` olarak önbelleğe alınıyordu, başlangıç ekranı yeni oturumun verisi gelmeden bu değerle yönlendiriyordu. Düzeltme: üyelik kullanıcı kimliğine göre ayrı önbelleklenir (`membershipForUserProvider`), başlangıç ekranı kimliği yönlendiricinin kullandığı oturumdan okur. Soğuk açılışta Ayşe panele düştü; hesap değiştirme (Nermin → Ayşe) 13:00'te kullanıcı tarafından telefonda doğrulandı.
+- **Demo şifresi (13:01):** Kullanıcı isteğiyle 5 demo hesabın şifresi `123` yapıldı (Karar #69). Doğrulama: 5 hesap `123` ile 200, eski şifre 400.
 
 ## Karar defteri
 
@@ -205,6 +206,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 66 | 2026-11-29 | Repo düzeni: v1 PNG mockupları `docs/design/mockups/v1/` altına arşivlenir, DESIGN.md Ek E tablosu v2 (`sade/*.html`) dosyalarını gösterir. Yerelde kalan kaynaklara (pitch planı, akış diyagramı) yapılan atıflar "yerel, repoda yok" diye işaretlenir. `widget_test.dart` → `strings_models_test.dart` | Kullanıcı isteği: repo jüri için düzenli ve anlaşılır olsun. İki mockup seti yan yana durunca hangisinin geçerli olduğu belli değildi; repoda olmayan dosyaya atıf okuyanı yarı yolda bırakıyordu |
 | 67 | 2026-11-29 | ↻ #65'i değiştirir: bakım alan kişinin fotoğrafı ekran görüntülerinde **görünür** (`docs/design/screenshots/` repoya girer). Fotoğraf dosyası yine yalnızca yerel derlemede kalır | Kullanıcı kararı (12:35); fotoğrafsız derleme ve bulanıklaştırma seçenekleri sunuldu, kullanıcı fotoğrafın görünmesini seçti. Sağlık verileri kurgusal kalır |
 | 68 | 2026-11-29 | Sade modda sistem yazı ölçeği **1.15x ile sınırlanır** (`AppSize.simpleModeMaxTextScale`). Dikkat kutucukları sabit ikili ızgara yerine içeriğe göre genişleyip sarılır; zaman satırında saat ayrı sütundadır; ikincil buton etiketleri ve rol hapları tek satırda kalır, gerekirse küçülür | Telefonda yazı 1.25x'ti; sade modun 20px yazısıyla birleşince normalin ~1,56 katına çıkıyordu ve kelimeler ortadan bölünüyordu ("Penisili/n"). Büyütme zaten tasarımda; Prensip 7 (metin kesilmez) korunur |
+| 69 | 2026-11-29 | ↻ #43'ün şifresini değiştirir: demo hesaplarının ortak şifresi **`123`**. Canlı veritabanında SQL ile güncellendi (Auth'un 6 karakter alt sınırı yalnızca API ile şifre koyarken geçerli); `seed.sql`, README ve değerlendirme betiği aynı şifreyi kullanır. Uygulamanın kayıt ekranındaki 8 karakter kuralı değişmedi | Kullanıcı isteği: demoda hesaplar arası hızlı geçiş. Hesaplar kurgusal ve şifre zaten herkese açık README'de; ek risk yok |
 
 ## Sıradaki adım
 
@@ -217,7 +219,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 - Yazma yapan `db query` için kullanıcı onayı ve `--yes` gerekir. Edge Function dağıtımı `functions deploy <ad> --use-api --yes` ile yapılır.
 - Telefon: M2007J3SG (Android 12, id `22f71afb`). Kurulum `adb install -r` ile yapılır (oturum korunur). MIUI `adb input`'u engelliyor, dokunma testlerini kullanıcı yapıyor; ekran görüntüsü `adb exec-out screencap -p` ile alınabiliyor.
 - API testlerinde Git Bash `curl` Türkçeyi bozuyor; Node `fetch` ya da Dart kullan.
-- Demo hesapları: `ayse|mehmet|zeynep|nermin|viewer@example.com`, şifre `CareBridge2026!`.
+- Demo hesapları: `ayse|mehmet|zeynep|nermin|viewer@example.com`, şifre `123` (Karar #69).
 - Saatleri her zaman `date` ile ölçerek yaz (Blok 3–6'da tahmin yazılıp düzeltildi).
 - Kullanım kotası kısıtlı: alt ajan yok, kısa adımlar, ekran görüntüsü yalnızca kapılarda.
 

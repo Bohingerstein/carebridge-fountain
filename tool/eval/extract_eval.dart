@@ -16,7 +16,7 @@ Future<void> main() async {
   final url = env['SUPABASE_URL']!;
   final key = env['SUPABASE_ANON_KEY']!;
   final email = Platform.environment['EVAL_EMAIL'] ?? 'ayse@example.com';
-  final password = Platform.environment['EVAL_PASSWORD'] ?? 'CareBridge2026!';
+  final password = Platform.environment['EVAL_PASSWORD'] ?? '123';
 
   final dataset = jsonDecode(File('tool/eval/messages.json').readAsStringSync()) as Map<String, Object?>;
   final now = dataset['now']! as String;

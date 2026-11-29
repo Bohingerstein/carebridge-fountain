@@ -25,7 +25,7 @@ Fountain Hackathon 2026 · Fountain of Life
 
 ## Demo hesapları
 
-Kurgusal demo ailesi (Fatma Hanım'ın bakımı). Tüm hesapların şifresi `CareBridge2026!`.
+Kurgusal demo ailesi (Fatma Hanım'ın bakımı). Tüm hesapların şifresi `123`.
 
 | E-posta | Kişi | Rol |
 | --- | --- | --- |

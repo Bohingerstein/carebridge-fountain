@@ -1,5 +1,5 @@
 -- CareBridge AI demo seed (fictional family only). Idempotent: safe to re-run.
--- Demo accounts (password for all: CareBridge2026!)
+-- Demo accounts (password for all: 123)
 --   ayse@example.com    organizer, weekday care
 --   mehmet@example.com  caregiver, doctor visits
 --   zeynep@example.com  caregiver, weekend care
@@ -24,7 +24,7 @@ begin
       confirmation_token, recovery_token, email_change_token_new, email_change
     ) values (
       '00000000-0000-0000-0000-000000000000', (u ->> 'id')::uuid, 'authenticated', 'authenticated',
-      u ->> 'email', extensions.crypt('CareBridge2026!', extensions.gen_salt('bf')), now(),
+      u ->> 'email', extensions.crypt('123', extensions.gen_salt('bf')), now(),
       '{"provider":"email","providers":["email"]}',
       jsonb_build_object('full_name', u ->> 'full_name', 'color', u ->> 'color'),
       now(), now(), '', '', '', ''
