@@ -20,7 +20,11 @@ class StartScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final membership = ref.watch(membershipProvider);
+    // Read the user from the session the router just redirected on, not from the
+    // auth stream, which may not have delivered the new sign-in yet.
+    final userId = ref.watch(authRepositoryProvider).session?.user.id;
+    if (userId == null) return const Scaffold(body: AsyncStateView.loading());
+    final membership = ref.watch(membershipForUserProvider(userId));
     return Scaffold(
       body: membership.when(
         data: (value) {
@@ -30,7 +34,7 @@ class StartScreen extends ConsumerWidget {
           return const AsyncStateView.loading();
         },
         loading: () => const AsyncStateView.loading(),
-        error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(membershipProvider)),
+        error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(membershipForUserProvider(userId))),
       ),
     );
   }

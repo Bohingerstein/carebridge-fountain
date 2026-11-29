@@ -63,10 +63,18 @@ class CircleRepository {
 final circleRepositoryProvider =
     Provider<CircleRepository>((ref) => CircleRepository(ref.watch(supabaseProvider)));
 
-/// Re-evaluated whenever the auth state changes.
+/// Membership of one signed-in user. Keyed by user id so a new sign-in never sees the
+/// previous session's cached value (e.g. `null` from signing out).
+final membershipForUserProvider = FutureProvider.family<Membership?, String>(
+  (ref, userId) => ref.watch(circleRepositoryProvider).currentMembership(),
+);
+
+/// Membership of whoever is signed in now; re-evaluated whenever the auth state changes.
 final membershipProvider = FutureProvider<Membership?>((ref) async {
   ref.watch(authStateProvider);
-  return ref.watch(circleRepositoryProvider).currentMembership();
+  final userId = ref.watch(authRepositoryProvider).session?.user.id;
+  if (userId == null) return null;
+  return ref.watch(membershipForUserProvider(userId).future);
 });
 
 final attentionItemsProvider = FutureProvider.family<List<AttentionItem>, String>(

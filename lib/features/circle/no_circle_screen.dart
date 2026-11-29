@@ -39,7 +39,7 @@ class _NoCircleScreenState extends ConsumerState<NoCircleScreen> {
     });
     try {
       await ref.read(careRepositoryProvider).redeemInvite(_code.text);
-      ref.invalidate(membershipProvider);
+      ref.invalidate(membershipForUserProvider);
       if (mounted) context.go(Routes.start);
     } catch (_) {
       setState(() => _error = S.inviteInvalid);

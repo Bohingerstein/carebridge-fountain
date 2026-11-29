@@ -131,6 +131,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - **Sade mod boyutları** (Karar #68), kullanıcının "kocaman olmuş" geri bildirimiyle.
   - Test sırasında Zeynep → Zeynep bir devir kaydı oluştu (`opened`), canlı veritabanında duruyor. Devir listesinde "Nöroloji randevusu" birden çok kez görünüyor: önceki denemelerden kalan görevler.
 - **Demo sıfırlama (12:50):** Kullanıcı onayıyla `reset_demo_day()` çalıştırıldı; test artıkları (Zeynep → Zeynep devri, tekrarlanan görevler) da bununla silindi. Doğrulama: 3 görev, 0 devir/mesaj/bildirim, 1 doz kaydı (07:30 verildi, 08:00 tansiyon işaretsiz), 4 etkin ilaç, Dikkat Listesi 4 madde (Pirinç dahil).
+- **Hesap değiştirme hatası (12:54–12:58):** Nermin'den çıkıp Ayşe ile girince "Henüz bir bakım çemberin yok" ekranı açıldı; veritabanında Ayşe organizatördü. Neden: çıkışta `membershipProvider` `null` olarak önbelleğe alınıyordu, başlangıç ekranı yeni oturumun verisi gelmeden bu değerle yönlendiriyordu. Düzeltme: üyelik kullanıcı kimliğine göre ayrı önbelleklenir (`membershipForUserProvider`), başlangıç ekranı kimliği yönlendiricinin kullandığı oturumdan okur. Soğuk açılışta Ayşe panele düştü; hesap değiştirme senaryosu kullanıcı denemesini bekliyor.
 
 ## Karar defteri
 

@@ -22,7 +22,7 @@ class SimpleModeScreen extends ConsumerWidget {
       body: SafeArea(
         child: membership.when(
           loading: () => const AsyncStateView.loading(),
-          error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(membershipProvider)),
+          error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(membershipForUserProvider)),
           data: (m) => m == null ? const AsyncStateView.loading() : _SimpleMode(membership: m),
         ),
       ),

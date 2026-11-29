@@ -23,7 +23,7 @@ class PanelScreen extends ConsumerWidget {
     final membership = ref.watch(membershipProvider);
     return membership.when(
       loading: () => const AsyncStateView.loading(),
-      error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(membershipProvider)),
+      error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(membershipForUserProvider)),
       data: (m) => m == null ? const AsyncStateView.loading() : _Panel(membership: m),
     );
   }
