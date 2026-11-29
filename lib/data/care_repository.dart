@@ -225,6 +225,24 @@ final activityProvider = FutureProvider.family<List<ActivityEntry>, String>(
   (ref, entityId) => ref.watch(careRepositoryProvider).activity(entityId),
 );
 
+/// Ticks every minute so time-based states (missed doses) appear without a refresh.
+final minuteClockProvider = StreamProvider<DateTime>(
+  (ref) => Stream.periodic(const Duration(minutes: 1), (_) => DateTime.now()),
+);
+
+/// Critical doses still unmarked 30 minutes after their time (FR-20). The server
+/// cron `missed_dose_check` applies the same rule and notifies the family.
+const missedDoseGrace = Duration(minutes: 30);
+
+List<DoseSlot> missedCriticalDoses(List<DoseSlot> slots, DateTime now) => [
+      for (final s in slots)
+        if (s.medication.isCritical &&
+            s.status == null &&
+            !now.isBefore(s.scheduledAt.add(missedDoseGrace)) &&
+            !s.scheduledAt.isBefore(s.medication.createdAt ?? s.scheduledAt))
+          s,
+    ];
+
 /// Today's dose slots, derived from medication times and joined with logs (no cron needed).
 final todayDosesProvider = Provider.family<AsyncValue<List<DoseSlot>>, String>((ref, recipientId) {
   final meds = ref.watch(medicationsProvider(recipientId));

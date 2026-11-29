@@ -23,6 +23,8 @@ class MedicationsScreen extends ConsumerWidget {
     if (m == null) return const AsyncStateView.loading();
     final rid = m.recipient.id;
     final doses = ref.watch(todayDosesProvider(rid));
+    ref.watch(minuteClockProvider);
+    final missed = missedCriticalDoses(doses.value ?? const [], DateTime.now());
     final members = ref.watch(membersProvider(rid)).value ?? const <Member>[];
     String nameOf(String? userId) => members.where((x) => x.userId == userId).firstOrNull?.name ?? '—';
 
@@ -54,6 +56,11 @@ class MedicationsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
+            for (final slot in missed) ...[
+              _MissedDoseBanner(slot: slot),
+              const SizedBox(height: AppSpacing.cardGap),
+            ],
+            if (missed.isNotEmpty) const SizedBox(height: AppSpacing.md),
             doses.when(
               loading: () => const AppCard(child: LinearProgressIndicator()),
               error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(medicationsProvider(rid))),
@@ -113,6 +120,46 @@ class MedicationsScreen extends ConsumerWidget {
       builder: (_) => _AddMedicationSheet(recipientId: rid),
     );
     if (added == true) ref.invalidate(medicationsProvider(rid));
+  }
+}
+
+/// Mockup 6: calm, non-blaming notice for a critical dose not yet marked (FR-20).
+class _MissedDoseBanner extends StatelessWidget {
+  const _MissedDoseBanner({required this.slot});
+
+  final DoseSlot slot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(AppRadius.card)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: AppSize.iconBadge,
+            height: AppSize.iconBadge,
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.button)),
+            child: const Icon(Icons.notifications_none, color: AppColors.dangerInk),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(S.missedDoseBanner(S.hhmm(slot.scheduledAt), slot.medication.name), style: AppText.heading),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${S.familyNotified} · ${S.hhmm(slot.scheduledAt.add(missedDoseGrace))}',
+                  style: AppText.meta.copyWith(color: AppColors.dangerInk),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -257,12 +257,14 @@ class Medication {
     this.doseText,
     this.instructions,
     this.createdBy,
+    this.createdAt,
   });
 
   final String id;
   final String name;
   final List<String> times;
   final bool isCritical;
+  final DateTime? createdAt;
   final String? doseText;
   final String? instructions;
   final String? createdBy;
@@ -275,6 +277,7 @@ class Medication {
         doseText: j['dose_text'] as String?,
         instructions: j['instructions'] as String?,
         createdBy: j['created_by'] as String?,
+        createdAt: _time(j['created_at']),
       );
 }
 

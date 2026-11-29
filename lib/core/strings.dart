@@ -228,6 +228,15 @@ abstract final class S {
   static const notifHandoff = 'Devir özeti hazır. Bakımı devralmak için aç.';
   static String notifMissedDose(String time, String med) => '$time $med 30 dakikadır işaretlenmedi.';
   static const familyNotified = 'Aileye bildirim gitti';
+  static String missedDoseBanner(String time, String med) => '$time ${_lowerFirst(med)} 30 dakikadır işaretlenmedi';
+  static String _lowerFirst(String s) => s.isEmpty
+      ? s
+      : switch (s[0]) {
+            'I' => 'ı',
+            'İ' => 'i',
+            final c => c.toLowerCase(),
+          } +
+          s.substring(1);
 
   // Calendar (FR-17)
   static const upcoming = 'Yaklaşanlar';
