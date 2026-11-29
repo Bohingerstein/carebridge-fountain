@@ -242,6 +242,9 @@ abstract final class S {
   static const roleProfessional = 'Profesyonel bakıcı';
   static const roleViewer = 'Görüntüleyici';
   static const createInvite = 'Davet kodu oluştur';
+  static const inviteMember = 'Aile üyesi davet et';
+  static String ageShort(int age) => '$age yaş';
+  static const emergencyInfo = 'Acil durum: ara';
   static const activeInvites = 'Aktif davet kodları';
   static const revoke = 'İptal et';
   static const inviteRole = 'Hangi rolle davet edilsin?';
