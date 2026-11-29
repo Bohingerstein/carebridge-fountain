@@ -46,7 +46,11 @@ class CircleScreen extends ConsumerWidget {
                 _InvitesList(recipientId: rid),
                 const SizedBox(height: AppSpacing.md),
                 OutlinedButton.icon(
-                  onPressed: () => _startHandoff(context, ref, rid, members.where((x) => x.id != m.memberId).toList()),
+                  // The server hands over from whoever is responsible now, so they can't be the receiver.
+                  onPressed: () {
+                    final giver = responsibleNow(schedule, members, DateTime.now());
+                    _startHandoff(context, ref, rid, members.where((x) => x.id != giver?.id).toList());
+                  },
                   icon: const Icon(Icons.swap_horiz),
                   label: const Text(S.startHandoff),
                 ),
@@ -458,10 +462,14 @@ class _MembersGrid extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
                           decoration: BoxDecoration(color: _roleColors(m).$1, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                          child: Text(
-                            _roleLabel(m),
-                            textAlign: TextAlign.center,
-                            style: AppText.label.copyWith(color: _roleColors(m).$2, fontWeight: FontWeight.w700),
+                          // One line: shrink a long role ("Organizatör") instead of breaking mid-word.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _roleLabel(m),
+                              maxLines: 1,
+                              style: AppText.label.copyWith(color: _roleColors(m).$2, fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ),
                       ],

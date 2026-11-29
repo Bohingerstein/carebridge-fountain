@@ -203,13 +203,16 @@ class _HandoffScreenState extends ConsumerState<HandoffScreen> {
       return [?due, ?owner].join(' · ').ifEmpty(S.statusPending);
     }
 
+    // Work lines carry the due time in their text (for the PDF); on screen it is already in the meta line.
+    String workTitle(SummaryLine line) => taskFor(line)?.title ?? line.text;
+
     final rows = <_FlowItem>[
       for (final line in s.pending)
         _FlowItem(
           kind: DotKind.next,
           icon: Icons.schedule,
           meta: pendingMeta(taskFor(line)),
-          text: line.text,
+          text: workTitle(line),
           task: taskFor(line),
         ),
       for (final line in s.notes)
