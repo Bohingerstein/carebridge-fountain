@@ -7,7 +7,7 @@
 
 ## İlerleme
 
-Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge AI — Ortak Plan ve Pitch Yapısı.md`.
+Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge AI — Ortak Plan ve Pitch Yapısı.md`. İkisi de ekibin yerel dosyası, repoda yok (Karar #66).
 
 | # | Durak | Durum | Çıktı |
 | --- | --- | --- | --- |
@@ -119,6 +119,11 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - APK telefona kuruldu (`adb install -r`). Ekran kapalı olduğu için görsel kontrol kullanıcıyı bekliyor; MIUI `input keyevent`'i de engelliyor.
 - **AI → Dikkat Listesi (Karar #63):** Migration `20261129002200_ai_attention_items.sql` uzak veritabanına gönderildi. `extract-care-info` yeniden dağıtıldı. Test seti 25 mesaja çıktı: 79/80 = %98,8, p95 3,4 sn (tek hata: reçete tarihinin saati null). Örnek: "Doktor, greyfurt yemesini yasakladı ya da az yemesi gerekiyor" → "Greyfurt: az yenmeli · Kaçınılacak · doktor". Onay ekranında amber kalkanlı satır olarak görünür; onaylanınca panel Dikkat şeridi yenilenir.
 - **Dikkat Listesi güncelle/kaldır + bakım veren (Karar #64, ~11:30):** Kullanıcı denemesinde "artık greyfurt yiyebilir Doktor söyledi" yanlışlıkla "Greyfurt yiyebilir" (kaçınılacak) maddesi olmuştu; satır kullanıcı onayıyla silindi. Migration `20261129002300_attention_caregivers_and_removal.sql` gönderildi, `extract-care-info` yeniden dağıtıldı (model artık listeyi id'leriyle görüyor). Test seti 28 mesaj: 85/87 = %97,7, p95 5,6 sn (tek hata: "çarşamba 10'da kontrol" randevu yerine rapor tarihi). Eski Dikkat vakaları seed listesiyle çakışmasın diye kahve / aspirin / şeker örnekleriyle değiştirildi.
+- **Blok 11 · Kapanış (12:13–12:25):**
+  - Repo düzeni (Karar #66): v1 mockuplar `v1/` altına, Ek E tablosu v2'ye, yerel dosya atıfları işaretlendi, test dosyası yeniden adlandırıldı. Karar defterini bölen boş satır kaldırıldı (GitHub'da #61–65 tablo dışında görünüyordu), #62 sırasına alındı; içerik değişmedi.
+  - README yeniden yazıldı: ne yaptığı, demo hesapları, uygulama + backend kurulumu, doğrulama komutları, repo yapısı.
+  - `flutter analyze` temiz, 8 test geçiyor. Değerlendirme: 79/87 = %90,8 (eşik %85), p95 3,0 sn. 11:29'daki %97,7'den düşüş prompt'tan değil: test seti canlı Dikkat Listesi'ni görüyor ve liste değişti (greyfurt maddesi yok, 11:36'da "Pirinç" eklendi). Hatalar: `attention-lift-partial` 0/3 (kaldırılacak greyfurt yok), `attention-allergy` 0/3 (aspirin önerisi gelmedi, nedeni bilinmiyor), `attention-and-appointment` 5/6, `vague-weekend` 2/3.
+  - Canlı cron kontrolü: `missed_dose` 08:30'da 2 bildirim üretti. `deadline-reminder` 09:00'da başarıyla çalıştı, yaklaşan tarih olmadığı için bildirim yok.
 
 ## Karar defteri
 
@@ -184,23 +189,19 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 58 | 2026-11-29 | İlaçlar sekmesinde **"Günlük program" / "İlaçlar"** seçicisi; `medications.purpose` alanı eklendi. Demo ilaçları: Pantoprazol 40 mg 07:30 · Amlodipin 5 mg 08:00 (kritik) · Asetilsalisilik asit 100 mg 13:30 (kritik) · Atorvastatin 20 mg 22:00 | Kullanıcı kararı. Saatler kullanım tarifine göre seçildi; programda kısa ad, listede ne ilacı olduğu ve kullanımı görünür. İlaç adları mockup 1, 4 ve 6'dan bilinçli olarak ayrılır. Veri ailenin girdiği örnektir; AI doz ya da ilaç üretmez |
 | 59 | 2026-11-29 | "Bugün" tek kaynaktan gelir: `todayProvider` (dakikalık saatten türetilir, yalnızca gün değişince haber verir). İlaçlar, Takvim, Panel, Aile ve sade mod onu izler; paneldeki "şu an sorumlu" dakikada bir yenilenir | Uygulama gece açık kalınca ekranlar dünün tarihinde kalıyor, bugünün doz kayıtları eşleşmiyordu. Kullanıcı: "takvim her gün yenilenmeli" |
 | 60 | 2026-11-29 | ↻ #15 ve #16'yı değiştirir: **"Sade yön · Günün zaman çizelgesi"** tasarımına tam geçiş (Claude Design canvas, 7 ekran, `docs/design/mockups/sade/`). Palet ve font aynı kalır; yerleşim, halka özeti, dikey zaman çizelgesi, 22–28 yarıçap ve yumuşak gölge gelir. Header gradyanı zemine erir ama beyaz metnin arkası yine `headerTextFloor`'dan açık olmaz. Veri modelinde karşılığı olmayan öğeler (ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları, "Acil" butonu) **eklenmez** | Kullanıcı kararı (10:39, teslimden 3 saat 20 dk önce). Kapsam intent'te kalır; AA kontrastı korunur |
-
 | 61 | 2026-11-29 | ↻ #53'ü değiştirir: AI öneri satırlarında randevunun sorumlusu ayrı satır değil, başlığın yanında **kişi çipi**. Satırlardaki daireler yalnızca seçim yapar; kayıt alttaki "Hepsini onayla / Seçilen N kaydı onayla" ile yazılır (hepsi seçilince otomatik kayıt yok) | Mockup sade/02. Mesaj → onay yine ≤ 3 dokunuş (gönder → Hepsini onayla); kayıt anı tek ve açık |
+| 62 | 2026-11-29 | v2'de mockuptan bilinçli sapmalar: (1) Devir ekranında Dikkat şeridi özet sayılarının **üstünde** (Prensip 1). (2) "Acil" butonu `emergencyPhone` zaten olduğu için kaldı; Karar #60'taki "eklenmez" listesinden çıkar. (3) Ses dalgası yerine mesaj metni gösterilir (ses saklanmaz). (4) Panel çizelgesinde gözlemler yok (istemcide gözlem sağlayıcısı yok) | Güvenlik prensibi mockuptan önce gelir; veri modelinde olmayan öğe uydurulmaz |
 | 63 | 2026-11-29 | ↻ CLAUDE.md "Dikkat Listesi'ne AI içerik yazmasın" kuralını ve TRD §5'i değiştirir: AI, mesajda kural olarak söylenen kısıt/alerjiyi (`type: attention`, kategori + kaynak) **taslak** olarak önerir; organizatör onaylayınca `confirm_extraction` ile `attention_items`'a yazılır (`ai_generated`, `source_message_id`, `confirmed_by` yeni alanlar). Sunucu başlığın kelimelerini mesajda arar, bulamazsa atar; doktor geçmiyorsa kaynak `family`. Organizatör olmayanın önerisi gösterilmez, iletmesi istenir | Kullanıcı kararı: "AI sesle ya da yazıyla nasıl görev anlıyorsa Dikkat Listesi'ne de ekleme yapabilmeli". Güvence: onaysız kayıt yok, AI kendi bilgisinden madde/etkileşim üretemez. Test seti 25 mesaja çıktı (5 Dikkat vakası, 2'si tuzak): %98,8 |
 | 64 | 2026-11-29 | ↻ #63'ü genişletir: (1) Dikkat Listesi'ni **bakım veren** de düzenler (RLS `attention_write` → `can_write_care`); görüntüleyici yazamaz. (2) AI listedeki maddeyi **günceller** (`attention_update`, ör. "Tuz, greyfurt" → "Tuz") ya da **kaldırır** (`attention_remove`); listede olanı tekrar eklemez. İzin veren cümle ("artık yiyebilir") asla yeni madde olmaz. Sunucu `attention_id`'nin listede olduğunu ve maddenin mesajda anıldığını kontrol eder | Kullanıcı kararı: "dikkat listesinde olan ve söylediğim bir şey ise kaldırması gerekir" ve "bakım veren rolüne de tanımlanmalı". Tetikleyen hata: "artık greyfurt yiyebilir Doktor söyledi" mesajı "Greyfurt yiyebilir" adlı bir kaçınılacak maddesine dönüşmüştü (satır silindi) |
 | 65 | 2026-11-29 | Bakım alan kişinin profil fotoğrafı **yalnızca yerel demo derlemesinde**: `assets/local/recipient_photo.jpg` (300 px kare, EXIF'siz), `.git/info/exclude` ile dışlanır; repoda yalnızca `assets/local/.gitkeep` var. `RecipientAvatar` fotoğraf yoksa baş harfe düşer | Kullanıcı kararı. Foto gerçek bir aile üyesine ait; CLAUDE.md "gerçek kişisel veri kullanma" kuralı ve herkese açık repo nedeniyle kurgusal sağlık verisiyle birlikte GitHub'a girmez. Temiz klondan derleme yine çalışır |
-| 62 | 2026-11-29 | v2'de mockuptan bilinçli sapmalar: (1) Devir ekranında Dikkat şeridi özet sayılarının **üstünde** (Prensip 1). (2) "Acil" butonu `emergencyPhone` zaten olduğu için kaldı; Karar #60'taki "eklenmez" listesinden çıkar. (3) Ses dalgası yerine mesaj metni gösterilir (ses saklanmaz). (4) Panel çizelgesinde gözlemler yok (istemcide gözlem sağlayıcısı yok) | Güvenlik prensibi mockuptan önce gelir; veri modelinde olmayan öğe uydurulmaz |
+| 66 | 2026-11-29 | Repo düzeni: v1 PNG mockupları `docs/design/mockups/v1/` altına arşivlenir, DESIGN.md Ek E tablosu v2 (`sade/*.html`) dosyalarını gösterir. Yerelde kalan kaynaklara (pitch planı, akış diyagramı) yapılan atıflar "yerel, repoda yok" diye işaretlenir. `widget_test.dart` → `strings_models_test.dart` | Kullanıcı isteği: repo jüri için düzenli ve anlaşılır olsun. İki mockup seti yan yana durunca hangisinin geçerli olduğu belli değildi; repoda olmayan dosyaya atıf okuyanı yarı yolda bırakıyordu |
 
 ## Sıradaki adım
 
-**Yeni oturum buradan başlar.** Saat 07:35 itibarıyla P0–P4'ün hepsi tamam. Demo teslimi **29 Kasım 14:00**.
+**Yeni oturum buradan başlar.** 12:25 itibarıyla P0–P4 ve Blok 11'in ekran görüntüleri dışındaki her şey tamam, push yapıldı. Demo teslimi **29 Kasım 14:00**, sunum 15:00–16:00.
 
-1. **08:30'dan sonra canlı kontrol:** İlaçlar ekranında "08:00 tansiyon ilacı 30 dakikadır işaretlenmedi" bandı görünmeli. 08:35'e kadar Ayşe'nin zilinde `missed_dose` bildirimi olmalı (`--read-only` sorguyla da bakılabilir).
-2. **Blok 11 · Kapanış:**
-   - `flutter analyze`, `flutter test` ve `dart run tool/eval/extract_eval.dart` çalıştırılır.
-   - 7 ekranın görüntüsü `docs/design/screenshots/` altına konur; `adb exec-out screencap -p` ile alınır, ekranlara kullanıcı geçer.
-   - README'ye kurulum ve demo hesapları eklenir, `MEMORY.md` güncellenir, push yapılır ⬆.
-3. **Demo öncesi:** Kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). Bant, 08:30'dan sonra yapılan reset'te hemen görünür; bildirim ise 5 dakika içinde gelir.
+1. **Ekran görüntüleri:** 7 ekranın görüntüsü `docs/design/screenshots/` altına konur. Görüntü `adb exec-out screencap -p` ile alınır, ekranlar arasında kullanıcı geçer. Sonra README'ye eklenir ve push yapılır ⬆.
+2. **Demo öncesi:** Kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). 08:30'dan sonra yapılan reset'te bant hemen görünür, bildirim 5 dakika içinde gelir. "Pirinç" Dikkat maddesi kullanıcı denemesinden geldi. Reset Dikkat Listesi'ne dokunmadığı için demoda görünür; istenmiyorsa kullanıcı onayıyla silinir.
 
 **Ortam ve çalışma notları (yeni oturum için):**
 - Supabase CLI komutları `env -u SUPABASE_ACCESS_TOKEN npx supabase … --remote` ile çalışır. Kullanıcı ortamındaki eski token girişi eziyor.
@@ -215,7 +216,8 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 - [x] Blok 8 kapısının kullanıcı tarafından teyidi (07:35)
 - [ ] `docs/design/screenshots/` (blok 11)
 - [x] TRD §13: `speech_to_text` Türkçe doğruluğu (blok 9, kullanıcı doğruladı)
-- [ ] `deadline_reminder` henüz hiç tetiklenmedi; 09:00'da ilk çalışma kontrol edilebilir
+- [x] `deadline_reminder` 09:00'da çalıştı (bildirim yok, yaklaşan tarih yok); `missed_dose` 08:30'da bildirim üretti
 - [ ] Takvim sekmesinde DESIGN Ek E'deki 7 günlük şerit eklenmedi (yalnızca gün gruplu liste)
 - [ ] Doğrulama kuralları için kalıcı birim testi yok (TRD §11; yerelde Deno yok)
+- [ ] AI test seti canlı Dikkat Listesi'ne bağlı, sonuç listenin durumuyla değişiyor. Liste, test sırasında sabit bir listeyle verilmeli
 - [ ] Plandan açık sorular: %72,3 verisinin kaynak linki · görüşülen aile sayısı ve 3 bulgu · problem slaytındaki hikâye · ekip isimleri ve rolleri · metindeki 11–12. bölümlerin eksikliği
