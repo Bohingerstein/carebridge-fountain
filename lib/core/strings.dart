@@ -111,6 +111,12 @@ abstract final class S {
   static String eventClaimed(String name) => '$name üstlendi';
   static String eventDone(String name) => '$name tamamladı';
   static const pendingNoOwner = 'Bekliyor · henüz sorumlu yok';
+  static const noOwner = 'Sahibi yok';
+  static String ownerClaimed(String name) => '$name üstlendi';
+  static String addedByName(String name) => '$name ekledi';
+  static const aiApproved = 'AI · onaylı';
+  static const source = 'Kaynak';
+  static String viewingAs(String name) => '$name olarak görüntüleniyor';
   static String pendingOwner(String name) => 'Bekliyor · $name üstlendi';
   static const claim = 'Ben üstleniyorum';
   static String claimNote(List<String> names) => names.isEmpty

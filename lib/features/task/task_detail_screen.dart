@@ -71,11 +71,8 @@ class _TaskDetailState extends ConsumerState<_TaskDetail> {
         .map((m) => m.name)
         .toList();
 
-    final (pillKind, pillText) = switch (task.status) {
-      TaskStatus.done => (PillKind.success, S.statusDone),
-      _ when assignee == null => (PillKind.danger, S.pendingNoOwner),
-      _ => (PillKind.pending, S.pendingOwner(assignee.name)),
-    };
+    final done = task.status == TaskStatus.done;
+    final owned = assignee != null || done;
 
     return Stack(
       children: [
@@ -85,91 +82,72 @@ class _TaskDetailState extends ConsumerState<_TaskDetail> {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.all(AppSpacing.gutter),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.md, AppSpacing.gutter, AppSpacing.xl),
                   children: [
                     Row(
                       children: [
-                        Material(
-                          color: AppColors.headerButton,
-                          borderRadius: BorderRadius.circular(AppRadius.button),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(AppRadius.button),
-                            onTap: () => context.pop(),
-                            child: const SizedBox.square(
-                              dimension: AppSize.buttonInline,
-                              child: Icon(Icons.arrow_back, color: AppColors.onPrimary),
-                            ),
-                          ),
+                        HeaderIconButton(icon: Icons.arrow_back, tooltip: S.back, onPressed: () => context.pop()),
+                        const Spacer(),
+                        Semantics(
+                          label: S.viewingAs(me.profile.fullName),
+                          child: MemberAvatar(name: me.profile.fullName, colorHex: me.profile.color, ring: true),
                         ),
-                        Expanded(
-                          child: Text(
-                            S.taskTitle,
-                            textAlign: TextAlign.center,
-                            style: AppText.body.copyWith(color: AppColors.onPrimary),
-                          ),
-                        ),
-                        MemberAvatar(name: me.profile.fullName, colorHex: me.profile.color),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Align(alignment: Alignment.centerLeft, child: RecordIcon(type: task.type, size: AppSize.avatarLarge)),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(task.title, style: AppText.display.copyWith(color: AppColors.onPrimary)),
                     const SizedBox(height: AppSpacing.md),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                        ),
-                        child: StatusPill(kind: pillKind, label: pillText),
+                    Center(child: _HeroIcon(type: task.type, owned: owned)),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(task.title, textAlign: TextAlign.center, style: AppText.display.copyWith(color: AppColors.onPrimary)),
+                    if (task.dueAt != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        S.relativeDayTime(task.dueAt!, DateTime.now()),
+                        textAlign: TextAlign.center,
+                        style: AppText.caption.copyWith(color: AppColors.headerSubtle),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    Center(
+                      child: _OwnerPill(
+                        done: done,
+                        assignee: assignee?.name,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _InfoRow(
-                            label: S.addedBy,
-                            child: Row(
-                              children: [
-                                MemberAvatar(name: creator?.name ?? '?', colorHex: creator?.color, size: AppSize.icon + AppSpacing.sm),
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(creator?.name ?? '—', style: AppText.body),
-                              ],
+                    const SizedBox(height: AppSpacing.xl),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: InfoTile(
+                            leading: MemberAvatar(name: creator?.name ?? '?', colorHex: creator?.color, size: AppSize.avatarMedium),
+                            label: Text(S.addedByName(creator?.name ?? '—')),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md - 2),
+                        Expanded(
+                          child: InfoTile(
+                            leading: const IconCircle(icon: Icons.schedule, bg: AppColors.primarySoft, fg: AppColors.primaryText),
+                            label: Text(S.relativeDayTime(task.createdAt, DateTime.now()).replaceFirst(', ', ' ')),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md - 2),
+                        Expanded(
+                          child: InfoTile(
+                            leading: task.aiGenerated
+                                ? const IconCircle(icon: Icons.auto_awesome, bg: AppColors.ai, fg: AppColors.aiInk)
+                                : const IconCircle(icon: Icons.edit_outlined, bg: AppColors.neutralSoft, fg: AppColors.neutralInk),
+                            label: Semantics(
+                              label: task.aiGenerated ? S.aiConfirmedBy(_nameOfUser(task.confirmedBy)) : S.manual,
+                              child: ExcludeSemantics(child: Text(task.aiGenerated ? S.aiApproved : S.manual)),
                             ),
                           ),
-                          const Divider(height: AppSpacing.xl),
-                          _InfoRow(
-                            label: S.when,
-                            child: Text(S.relativeDayTime(task.createdAt, DateTime.now()), style: AppText.body),
-                          ),
-                          const Divider(height: AppSpacing.xl),
-                          _InfoRow(
-                            label: S.how,
-                            child: task.aiGenerated
-                                ? Row(
-                                    children: [
-                                      const Icon(Icons.auto_awesome, size: AppSpacing.lg, color: AppColors.aiInk),
-                                      const SizedBox(width: AppSpacing.xs),
-                                      Flexible(child: Text(S.aiConfirmedBy(_nameOfUser(task.confirmedBy)), style: AppText.body)),
-                                    ],
-                                  )
-                                : Text(S.manual, style: AppText.body),
-                          ),
-                          if (task.dueAt != null) ...[
-                            const Divider(height: AppSpacing.xl),
-                            _InfoRow(label: S.date, child: Text(S.relativeDayTime(task.dueAt!, DateTime.now()), style: AppText.body)),
-                          ],
-                          if (task.note != null) ...[
-                            const Divider(height: AppSpacing.xl),
-                            Text(task.note!, style: AppText.bodyRegular),
-                          ],
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
+                    if (task.note != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      AppCard(radius: AppRadius.tile, child: Text(task.note!, style: AppText.bodyRegular)),
+                    ],
                     if (task.sourceMessageId != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       _SourceMessage(
@@ -181,31 +159,36 @@ class _TaskDetailState extends ConsumerState<_TaskDetail> {
                     ],
                     const SizedBox(height: AppSpacing.xl),
                     Text(S.updates, style: AppText.heading),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.sm),
                     _History(taskId: task.id, nameOfUser: _nameOfUser),
                   ],
                 ),
               ),
               if (me.canWrite && task.isPending)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.lg),
+                FooterBar(
                   child: assignee == null
                       ? Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            FilledButton.icon(
-                              onPressed: _busy ? null : () => _run((r) => r.claimTask(task.id, me.memberId)),
-                              icon: const Icon(Icons.favorite_border),
-                              label: const Text(S.claim),
+                            RaisedPrimaryButton(
+                              label: S.claim,
+                              icon: Icons.favorite_border,
+                              height: AppSize.buttonSimpleMode,
+                              radius: AppRadius.buttonLarge,
+                              busy: _busy,
+                              onPressed: () => _run((r) => r.claimTask(task.id, me.memberId)),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(S.claimNote(notified), style: AppText.meta, textAlign: TextAlign.center),
                           ],
                         )
-                      : FilledButton.icon(
-                          onPressed: _busy ? null : () => _run((r) => r.completeTask(task.id)),
-                          icon: const Icon(Icons.check),
-                          label: const Text(S.complete),
+                      : RaisedPrimaryButton(
+                          label: S.complete,
+                          icon: Icons.check_rounded,
+                          height: AppSize.buttonSimpleMode,
+                          radius: AppRadius.buttonLarge,
+                          busy: _busy,
+                          onPressed: () => _run((r) => r.completeTask(task.id)),
                         ),
                 ),
             ],
@@ -216,19 +199,90 @@ class _TaskDetailState extends ConsumerState<_TaskDetail> {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.child});
+/// Large task icon: a tinted tile on a translucent disc, or a green check in a
+/// lime ring once someone owns the task (mockup 03).
+class _HeroIcon extends StatelessWidget {
+  const _HeroIcon({required this.type, required this.owned});
 
-  final String label;
-  final Widget child;
+  final TaskType type;
+  final bool owned;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(width: AppSize.labelColumn, child: Text(label, style: AppText.meta)),
-        Expanded(child: child),
-      ],
+    const outer = AppSize.ring;
+    const inner = AppSize.ring * 0.75;
+    if (owned) {
+      return Container(
+        width: outer,
+        height: outer,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.ringStart, width: AppSpacing.sm)),
+        child: const IconCircle(icon: Icons.check_rounded, bg: AppColors.successSolid, fg: AppColors.onPrimary, size: inner),
+      );
+    }
+    return Container(
+      width: outer,
+      height: outer,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: AppColors.headerChip, shape: BoxShape.circle),
+      child: Container(
+        width: inner,
+        height: inner,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.doneStart, AppColors.doneEnd],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(AppRadius.cardLarge),
+        ),
+        child: Icon(_iconFor(type), color: AppColors.successInk, size: inner * 0.48),
+      ),
+    );
+  }
+
+  static IconData _iconFor(TaskType type) => switch (type) {
+        TaskType.appointment => Icons.calendar_today_outlined,
+        TaskType.supply => Icons.medication_outlined,
+        TaskType.observation => Icons.visibility_outlined,
+        TaskType.reportDeadline => Icons.description_outlined,
+        TaskType.task => Icons.check_circle_outline,
+      };
+}
+
+/// White pill under the title: "Sahibi yok" with a dashed ring, or who owns it.
+class _OwnerPill extends StatelessWidget {
+  const _OwnerPill({required this.done, required this.assignee});
+
+  final bool done;
+  final String? assignee;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Widget mark, String text, Color fg) = done
+        ? (const Icon(Icons.check_rounded, size: AppSize.iconSmall, color: AppColors.successInk), S.statusDone, AppColors.successInk)
+        : assignee == null
+            ? (const DashedRing(size: AppSpacing.md), S.noOwner, AppColors.dangerInk)
+            : (
+                Container(
+                  width: AppSpacing.md,
+                  height: AppSpacing.md,
+                  decoration: const BoxDecoration(color: AppColors.successSolid, shape: BoxShape.circle),
+                ),
+                S.ownerClaimed(assignee!),
+                AppColors.successInk,
+              );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mdl, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          mark,
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(child: Text(text, style: AppText.bodySm.copyWith(color: fg, fontWeight: FontWeight.w800))),
+        ],
+      ),
     );
   }
 }
@@ -245,39 +299,41 @@ class _SourceMessage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final message = ref.watch(messageProvider(messageId)).value;
     return AppCard(
+      radius: AppRadius.tile,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mdl, vertical: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           InkWell(
             onTap: onToggle,
-            child: Row(
-              children: [
-                const RecordIcon(type: TaskType.appointment),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(S.sourceMessage, style: AppText.body),
-                      if (message != null)
-                        Text(
-                          S.sourceMeta(nameOfUser(message.authorId), message.isVoice, S.hhmm(message.createdAt)),
-                          style: AppText.meta,
-                        ),
-                    ],
+            borderRadius: BorderRadius.circular(AppRadius.inner),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSize.buttonInline),
+              child: Row(
+                children: [
+                  IconCircle(
+                    icon: message?.isVoice ?? false ? Icons.mic_none : Icons.chat_bubble_outline,
+                    bg: AppColors.primarySoft,
+                    fg: AppColors.primaryText,
                   ),
-                ),
-                Icon(open ? Icons.expand_less : Icons.expand_more, color: AppColors.inkMuted),
-              ],
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: message == null
+                        ? const SizedBox.shrink()
+                        : Text(
+                            S.sourceMeta(nameOfUser(message.authorId), message.isVoice, S.hhmm(message.createdAt)),
+                            style: AppText.bodySm,
+                          ),
+                  ),
+                  Text(S.source, style: AppText.caption.copyWith(color: AppColors.inkMuted, fontWeight: FontWeight.w700)),
+                  Icon(open ? Icons.expand_less : Icons.expand_more, color: AppColors.inkMuted),
+                ],
+              ),
             ),
           ),
           if (open && message != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.inner)),
-              child: Text(message.body, style: AppText.bodyRegular),
-            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(message.body, style: AppText.bodyRegular),
           ],
         ],
       ),
@@ -303,15 +359,21 @@ class _History extends ConsumerWidget {
     }
     return Column(
       children: [
-        for (final (text, at) in lines)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        for (var i = 0; i < lines.length; i++)
+          TimelineRow(
+            isFirst: i == 0,
+            isLast: i == lines.length - 1,
+            dotSize: AppSize.dotStrip - AppSpacing.md,
+            minHeight: AppSize.buttonInline - AppSpacing.sm,
+            dot: Container(
+              width: AppSpacing.md,
+              height: AppSpacing.md,
+              decoration: const BoxDecoration(color: AppColors.handle, shape: BoxShape.circle),
+            ),
             child: Row(
               children: [
-                const Icon(Icons.circle, size: AppSpacing.sm, color: AppColors.inkMuted),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(child: Text(text, style: AppText.bodyRegular)),
-                Text(S.hhmm(at), style: AppText.meta),
+                Expanded(child: Text(lines[i].$1, style: AppText.bodyRegular)),
+                Text(S.hhmm(lines[i].$2), style: AppText.timeMeta),
               ],
             ),
           ),
