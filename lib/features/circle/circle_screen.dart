@@ -23,6 +23,7 @@ class CircleScreen extends ConsumerWidget {
     final m = ref.watch(membershipProvider).value;
     if (m == null) return const AsyncStateView.loading();
     final rid = m.recipient.id;
+    ref.watch(todayProvider);
     final members = ref.watch(membersProvider(rid)).value ?? const <Member>[];
     final schedule = ref.watch(scheduleProvider(rid)).value ?? const <Handover>[];
     final attention = ref.watch(attentionItemsProvider(rid)).value ?? const <AttentionItem>[];

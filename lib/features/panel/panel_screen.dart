@@ -41,7 +41,8 @@ class _Panel extends ConsumerWidget {
     final attention = ref.watch(attentionItemsProvider(rid));
     final members = ref.watch(membersProvider(rid)).value ?? const <Member>[];
     final schedule = ref.watch(scheduleProvider(rid)).value ?? const <Handover>[];
-    final responsible = responsibleNow(schedule, members, DateTime.now());
+    // Re-evaluated every minute: the responsible member changes at handover times.
+    final responsible = responsibleNow(schedule, members, ref.watch(minuteClockProvider).value ?? DateTime.now());
 
     return Stack(
       children: [
@@ -285,6 +286,7 @@ class _Pending extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tasks = ref.watch(tasksProvider(recipientId)).value ?? const <CareTask>[];
+    ref.watch(todayProvider);
     final now = DateTime.now();
     final open = tasks.where((t) => t.isPending && (t.dueAt == null || !DateUtils.isSameDay(t.dueAt, now))).toList()
       ..sort((a, b) {

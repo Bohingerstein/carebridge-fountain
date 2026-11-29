@@ -109,6 +109,8 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - `reset_demo_day()` yeni migration'la güncellendi ve 07:32'de kullanıcı onayıyla çalıştırıldı (Karar #57). 08:00 tansiyon dozu işaretlenmemiş bekliyor.
   - **Ortam notu:** `db query --remote --yes` ajan modunda onay istiyor. Okuma sorguları `--read-only` ile çalışır.
   - Commit'ler: `86aef39` (blok 9), `2e9a9ac` (blok 10). Push blok 11'de yapılacak.
+- **Ek istek · İlaçlar (07:48–07:52):** "Günlük program / İlaçlar" seçicisi, `purpose` alanı, 4 örnek ilaç ve organizatör için ilaç kaldırma (`active = false`) eklendi (Karar #58). Reset artık demo ilaçlarını geri getiriyor. Kullanıcı telefonda doğruladı. Commit: `da606b0`.
+- **Gün geçişi düzeltmesi (07:59):** `todayProvider` eklendi (Karar #59). Reset kullanıcı isteğiyle tekrar çalıştırıldı: 4 etkin ilaç, 3 görev, 1 doz kaydı.
 
 ## Karar defteri
 
@@ -172,6 +174,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 56 | 2026-11-29 | Sesli not: paneldeki mikrofon "Bilgi ekle"yi **dinleme açık** başlatır; sade modda "Not" ve "Sesli not" yan yana (mockup 4). Tanıyıcıya demo ailesinin adları ipucu verilir | Mesaj → onay ≤ 3 dokunuş korunur; adlar ("Zeynep", "Nermin") yanlış yazılmasın. Ses saklanmaz, yalnızca metin gelir (FR-19) |
 | 57 | 2026-11-29 | `reset_demo_day()` sabah 08:00 **tansiyon dozunu işaretlenmemiş bırakır** (yeni migration ile) | Kullanıcı kararı. Mockup 6'daki kaçırılan doz bandı ve bildirimi demoda görünsün. Yan etki: sade modda şu anki iş kartı Öğle yemeği yerine Tansiyon ilacı olur; Nermin işaretleyince bant kaybolur |
 | 58 | 2026-11-29 | İlaçlar sekmesinde **"Günlük program" / "İlaçlar"** seçicisi; `medications.purpose` alanı eklendi. Demo ilaçları: Pantoprazol 40 mg 07:30 · Amlodipin 5 mg 08:00 (kritik) · Asetilsalisilik asit 100 mg 13:30 (kritik) · Atorvastatin 20 mg 22:00 | Kullanıcı kararı. Saatler kullanım tarifine göre seçildi; programda kısa ad, listede ne ilacı olduğu ve kullanımı görünür. İlaç adları mockup 1, 4 ve 6'dan bilinçli olarak ayrılır. Veri ailenin girdiği örnektir; AI doz ya da ilaç üretmez |
+| 59 | 2026-11-29 | "Bugün" tek kaynaktan gelir: `todayProvider` (dakikalık saatten türetilir, yalnızca gün değişince haber verir). İlaçlar, Takvim, Panel, Aile ve sade mod onu izler; paneldeki "şu an sorumlu" dakikada bir yenilenir | Uygulama gece açık kalınca ekranlar dünün tarihinde kalıyor, bugünün doz kayıtları eşleşmiyordu. Kullanıcı: "takvim her gün yenilenmeli" |
 
 ## Sıradaki adım
 

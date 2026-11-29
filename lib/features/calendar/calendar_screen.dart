@@ -26,6 +26,7 @@ class CalendarScreen extends ConsumerWidget {
     final rid = m.recipient.id;
     final tasks = ref.watch(tasksProvider(rid));
     final members = ref.watch(membersProvider(rid)).value ?? const <Member>[];
+    ref.watch(todayProvider);
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);

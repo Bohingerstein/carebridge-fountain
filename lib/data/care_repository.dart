@@ -236,6 +236,13 @@ final minuteClockProvider = StreamProvider<DateTime>(
   (ref) => Stream.periodic(const Duration(minutes: 1), (_) => DateTime.now()),
 );
 
+/// Today's date (midnight, local). Changes only when the day rolls over, so screens
+/// that watch it move to the new day without a restart; same-day ticks are filtered by ==.
+final todayProvider = Provider<DateTime>((ref) {
+  final now = ref.watch(minuteClockProvider).value ?? DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+});
+
 /// Critical doses still unmarked 30 minutes after their time (FR-20). The server
 /// cron `missed_dose_check` applies the same rule and notifies the family.
 const missedDoseGrace = Duration(minutes: 30);
@@ -258,7 +265,7 @@ final todayDosesProvider = Provider.family<AsyncValue<List<DoseSlot>>, String>((
     if (logs.hasError) return AsyncError(logs.error!, logs.stackTrace!);
     return const AsyncLoading();
   }
-  final now = DateTime.now();
+  final now = ref.watch(todayProvider);
   final slots = <DoseSlot>[];
   for (final med in meds.value) {
     for (final t in med.times) {
