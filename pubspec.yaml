@@ -67,6 +67,8 @@ flutter:
 
   # Plus Jakarta Sans (OFL) embedded in PDF exports (FR-21)
   assets:
+    # Local-only demo photo, never committed (Karar #65); the app falls back to initials.
+    - assets/local/
     - assets/fonts/PlusJakartaSans-Regular.ttf
     - assets/fonts/PlusJakartaSans-Bold.ttf
 

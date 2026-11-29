@@ -698,6 +698,41 @@ class MemberAvatar extends StatelessWidget {
   }
 }
 
+/// Care recipient photo. The image lives only in the local demo build
+/// (assets/local, excluded from git, Karar #65); without it the initial shows.
+class RecipientAvatar extends StatelessWidget {
+  const RecipientAvatar({super.key, required this.name, required this.size, this.textStyle});
+
+  static const _photo = 'assets/local/recipient_photo.jpg';
+
+  final String name;
+  final double size;
+  final TextStyle? textStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = MemberAvatar(name: name, color: AppColors.recipientAvatar, size: size, textStyle: textStyle);
+    return Semantics(
+      label: name,
+      image: true,
+      child: ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: const BoxDecoration(color: AppColors.recipientAvatar, shape: BoxShape.circle),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            _photo,
+            fit: BoxFit.cover,
+            cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+            errorBuilder: (_, _, _) => fallback,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Dikkat Listesi card: always first, always amber, collapsible but never hidden.
 class AttentionCard extends StatefulWidget {
   const AttentionCard({super.key, required this.items, this.compact = false});

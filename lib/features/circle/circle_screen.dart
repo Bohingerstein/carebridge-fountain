@@ -152,12 +152,7 @@ class _ProfileHeader extends StatelessWidget {
         );
     return Row(
       children: [
-        MemberAvatar(
-          name: recipient.name,
-          color: AppColors.recipientAvatar,
-          size: AppSize.ring * 0.64,
-          textStyle: AppText.title,
-        ),
+        RecipientAvatar(name: recipient.name, size: AppSize.ring * 0.64, textStyle: AppText.title),
         const SizedBox(width: AppSpacing.mdl),
         Expanded(
           child: Column(

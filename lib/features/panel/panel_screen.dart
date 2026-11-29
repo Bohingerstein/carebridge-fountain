@@ -290,7 +290,7 @@ class _Header extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: AppSize.buttonPrimary - 4),
       child: Row(
         children: [
-          MemberAvatar(name: recipient.name, color: AppColors.recipientAvatar, size: AppSize.avatarLarge - 4),
+          RecipientAvatar(name: recipient.name, size: AppSize.avatarLarge - 4),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
