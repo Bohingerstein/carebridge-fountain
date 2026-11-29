@@ -111,6 +111,12 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - Commit'ler: `86aef39` (blok 9), `2e9a9ac` (blok 10). Push blok 11'de yapılacak.
 - **Ek istek · İlaçlar (07:48–07:52):** "Günlük program / İlaçlar" seçicisi, `purpose` alanı, 4 örnek ilaç ve organizatör için ilaç kaldırma (`active = false`) eklendi (Karar #58). Reset artık demo ilaçlarını geri getiriyor. Kullanıcı telefonda doğruladı. Commit: `da606b0`.
 - **Gün geçişi düzeltmesi (07:59):** `todayProvider` eklendi (Karar #59). Reset kullanıcı isteğiyle tekrar çalıştırıldı: 4 etkin ilaç, 3 görev, 1 doz kaydı.
+- **Tasarım v2 · Sade yön (10:39–11:00):** Kullanıcı Claude Design canvas'ını paylaştı ve tam yeniden tasarım istedi (Karar #60–62).
+  - Mockuplar `docs/design/mockups/sade/*.html` altına kopyalandı. `DESIGN.md` v2 token'larıyla güncellendi.
+  - Ortak bileşenler (`lib/core/widgets.dart`): `TimelineRow`/`TimelineDot`/`TimelineText`, `ProgressRing`/`RingCount`, `AttentionStrip`, `InfoTile`, `IconCircle`, `CheckCircleButton`, `RaisedPrimaryButton`, `DoneBanner`, `FooterBar`, `HeaderIconButton`/`PlainIconButton`, `DashedRing`.
+  - Ekranlar sırayla yeniden kuruldu: AI ile ekle, Görev, Sade mod, Devir, Panel (halka + "Bugünün planı" çekmecesi), İlaçlar (doz halkası + çizelge + ilaç kartları), Aile, Takvim (Ek E'den türetildi), alt menü.
+  - `flutter analyze` temiz, 8 test geçiyor. Commit'ler `90b9670` → `d414be6`.
+  - APK telefona kuruldu (`adb install -r`). Ekran kapalı olduğu için görsel kontrol kullanıcıyı bekliyor; MIUI `input keyevent`'i de engelliyor.
 
 ## Karar defteri
 
@@ -176,6 +182,9 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 58 | 2026-11-29 | İlaçlar sekmesinde **"Günlük program" / "İlaçlar"** seçicisi; `medications.purpose` alanı eklendi. Demo ilaçları: Pantoprazol 40 mg 07:30 · Amlodipin 5 mg 08:00 (kritik) · Asetilsalisilik asit 100 mg 13:30 (kritik) · Atorvastatin 20 mg 22:00 | Kullanıcı kararı. Saatler kullanım tarifine göre seçildi; programda kısa ad, listede ne ilacı olduğu ve kullanımı görünür. İlaç adları mockup 1, 4 ve 6'dan bilinçli olarak ayrılır. Veri ailenin girdiği örnektir; AI doz ya da ilaç üretmez |
 | 59 | 2026-11-29 | "Bugün" tek kaynaktan gelir: `todayProvider` (dakikalık saatten türetilir, yalnızca gün değişince haber verir). İlaçlar, Takvim, Panel, Aile ve sade mod onu izler; paneldeki "şu an sorumlu" dakikada bir yenilenir | Uygulama gece açık kalınca ekranlar dünün tarihinde kalıyor, bugünün doz kayıtları eşleşmiyordu. Kullanıcı: "takvim her gün yenilenmeli" |
 | 60 | 2026-11-29 | ↻ #15 ve #16'yı değiştirir: **"Sade yön · Günün zaman çizelgesi"** tasarımına tam geçiş (Claude Design canvas, 7 ekran, `docs/design/mockups/sade/`). Palet ve font aynı kalır; yerleşim, halka özeti, dikey zaman çizelgesi, 22–28 yarıçap ve yumuşak gölge gelir. Header gradyanı zemine erir ama beyaz metnin arkası yine `headerTextFloor`'dan açık olmaz. Veri modelinde karşılığı olmayan öğeler (ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları, "Acil" butonu) **eklenmez** | Kullanıcı kararı (10:39, teslimden 3 saat 20 dk önce). Kapsam intent'te kalır; AA kontrastı korunur |
+
+| 61 | 2026-11-29 | ↻ #53'ü değiştirir: AI öneri satırlarında randevunun sorumlusu ayrı satır değil, başlığın yanında **kişi çipi**. Satırlardaki daireler yalnızca seçim yapar; kayıt alttaki "Hepsini onayla / Seçilen N kaydı onayla" ile yazılır (hepsi seçilince otomatik kayıt yok) | Mockup sade/02. Mesaj → onay yine ≤ 3 dokunuş (gönder → Hepsini onayla); kayıt anı tek ve açık |
+| 62 | 2026-11-29 | v2'de mockuptan bilinçli sapmalar: (1) Devir ekranında Dikkat şeridi özet sayılarının **üstünde** (Prensip 1). (2) "Acil" butonu `emergencyPhone` zaten olduğu için kaldı; Karar #60'taki "eklenmez" listesinden çıkar. (3) Ses dalgası yerine mesaj metni gösterilir (ses saklanmaz). (4) Panel çizelgesinde gözlemler yok (istemcide gözlem sağlayıcısı yok) | Güvenlik prensibi mockuptan önce gelir; veri modelinde olmayan öğe uydurulmaz |
 
 ## Sıradaki adım
 

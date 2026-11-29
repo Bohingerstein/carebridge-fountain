@@ -163,7 +163,7 @@ Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakam
 | 6 | İlaç programı | `06-ilac-programi.png` |
 | 7 | Bakım çemberi ve profil | `07-bakim-cemberi.png` |
 
-**(v2) Geçerli mockuplar** `docs/design/mockups/sade/`: `01-panel.html` · `02-ai-ekle.html` · `03-gorev.html` · `04-bakici.html` · `05-devir.html` · `06-ilac.html` · `07-aile.html`. Veri modelinde karşılığı olmayan öğeler uygulanmaz: ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları (AI soruları metin olarak kalır), "Acil" butonu, ses dalgası/oynatma (ses saklanmaz, FR-19; yerine metin).
+**(v2) Geçerli mockuplar** `docs/design/mockups/sade/`: `01-panel.html` · `02-ai-ekle.html` · `03-gorev.html` · `04-bakici.html` · `05-devir.html` · `06-ilac.html` · `07-aile.html`. Veri modelinde karşılığı olmayan öğeler uygulanmaz: ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları (AI soruları metin olarak kalır), ses dalgası/oynatma (ses saklanmaz, FR-19; yerine metin). "Acil" butonu, acil telefon kayıtlıysa görünür. Devir ekranında Dikkat şeridi özet sayılarının üstündedir (Prensip 1).
 
 **Mockupta olmayanlar (Prensip 8):**
 - **Takvim sekmesi:** İlaçlar ekranının iskeleti. Başlık + tarih, gün gruplu zaman satırları (randevu, tetkik, rapor/kontrol tarihi), durum hapları. Üstte çember ekranındaki 7 günlük şerit ile gün seçimi.
