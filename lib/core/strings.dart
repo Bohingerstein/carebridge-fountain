@@ -93,6 +93,9 @@ abstract final class S {
   static const confirmAll = 'Tümünü onayla';
   static const lockNote = 'Onaylamadığın hiçbir şey kaydedilmez';
   static const tapToEdit = 'Düzenlemek için satıra dokun';
+  static String attentionMeta(String category, bool doctor) =>
+      '$attentionList · $category${doctor ? ' · doktor' : ''}';
+  static const attentionOrganizerOnly = "Dikkat Listesi'ne eklemeyi organizatör onaylar. Bu bilgiyi ona iletir misin?";
   static const confirmEverything = 'Hepsini onayla';
   static String confirmSelected(int n) => 'Seçilen $n kaydı onayla';
   static String approveRow(String title) => 'Onayla: $title';

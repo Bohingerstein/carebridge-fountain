@@ -31,6 +31,7 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
   CareMessage? _message;
   Extraction? _extraction;
   List<ProposalItem> _items = [];
+  List<String> _questions = [];
   final Set<int> _accepted = {};
   bool _busy = false;
   bool _slow = false;
@@ -61,7 +62,10 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
       setState(() {
         _message = message;
         _extraction = extraction;
-        _items = extraction.items;
+        // Only organizers write the Dikkat Listesi; others are asked to pass it on.
+        final blocked = !m.isOrganizer && extraction.items.any((i) => i.isAttention);
+        _items = [for (final i in extraction.items) if (m.isOrganizer || !i.isAttention) i];
+        _questions = [...extraction.questions, if (blocked) S.attentionOrganizerOnly];
         _accepted.clear();
         _input.clear();
         _voice = false;
@@ -88,6 +92,7 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
         await repo.discardExtraction(extraction.id);
       } else {
         await repo.confirmExtraction(extraction.id, chosen);
+        if (chosen.any((i) => i.isAttention)) ref.invalidate(attentionItemsProvider(ref.read(membershipProvider).value!.recipient.id));
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.saved(chosen.length))));
@@ -159,7 +164,7 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
                       onEdit: (i) => _edit(i, members),
                     ),
                   if (_extraction != null)
-                    for (final q in _extraction!.questions) _Question(text: q),
+                    for (final q in _questions) _Question(text: q),
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.md),
@@ -280,8 +285,17 @@ class _ProposalCard extends StatelessWidget {
   final ValueChanged<int> onToggle;
   final ValueChanged<int> onEdit;
 
+  static String _categoryLabel(AttentionCategory c) => switch (c) {
+        AttentionCategory.avoid => S.avoid,
+        AttentionCategory.allergy => S.allergy,
+        AttentionCategory.noCombine => S.noCombine,
+        AttentionCategory.other => S.otherNote,
+      };
+
   /// Small line above the title: when for appointments, type and state otherwise.
-  (String, Color?) _meta(ProposalItem item) => switch (item.type) {
+  (String, Color?) _meta(ProposalItem item) => item.isAttention
+      ? (S.attentionMeta(_categoryLabel(item.attentionCategory!), item.attentionSource == AttentionSource.doctor), AppColors.attentionInk)
+      : switch (item.type) {
         TaskType.appointment => (
             item.dueAt == null ? S.typeAppointment : S.relativeDayTime(item.dueAt!, DateTime.now()).replaceFirst(', ', ' '),
             null,
@@ -315,7 +329,7 @@ class _ProposalCard extends StatelessWidget {
             _Row(
               item: items[i],
               meta: _meta(items[i]),
-              assignee: items[i].type == TaskType.observation
+              assignee: items[i].type == TaskType.observation || items[i].isAttention
                   ? null
                   : members.where((m) => m.id == items[i].assigneeId).firstOrNull,
               isFirst: i == 0,
@@ -366,7 +380,9 @@ class _Row extends StatelessWidget {
         isFirst: isFirst,
         isLast: isLast,
         minHeight: AppSize.buttonSimpleMode,
-        dot: RecordIcon(type: item.type),
+        dot: item.isAttention
+            ? const IconCircle(icon: Icons.shield_outlined, bg: AppColors.attention, fg: AppColors.attentionInk)
+            : RecordIcon(type: item.type),
         child: Row(
           children: [
             Expanded(
@@ -570,7 +586,7 @@ class _EditSheetState extends State<_EditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isObservation = widget.item.type == TaskType.observation;
+    final isObservation = widget.item.type == TaskType.observation || widget.item.isAttention;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,

@@ -13,6 +13,7 @@ Kayıt türleri:
 - supply: alınması/temin edilmesi gereken malzeme ya da ilaç (bez, mama, ilaç temini).
 - observation: bakım alan kişinin durumu hakkında gözlem (iştah, uyku, ruh hali, ölçüm sonucu).
 - report_deadline: ilaç raporu bitişi, reçete yenileme ya da kontrol için son tarih.
+- attention: Dikkat Listesi maddesi. Bakım alan kişi için kalıcı bir kısıt ya da uyarı: kaçınılacak ya da azaltılacak yiyecek/içecek (avoid), alerji (allergy), birlikte verilmemesi söylenen ilaçlar (no_combine), diğer kalıcı uyarılar (other).
 
 Kurallar:
 1. Yalnızca mesajda açıkça geçen bilgiyi kullan. Tahmin etme, bilgi uydurma.
@@ -24,7 +25,9 @@ Kurallar:
 7. Asla ilaç dozu, tedavi, teşhis ya da ilaç etkileşimi yorumu yapma ve bunları öneri olarak üretme. Böyle bir soru sorulursa kayıt üretme; questions listesine "Bu konuda doktorunuza danışın." yaz. Mesajda bir ölçüm ya da belirti varsa yalnızca observation olarak kaydet.
 8. title kısa ve Türkçe olsun (ör. "Doktor randevusu", "İlaç temini", "İştah azalması").
 9. Eksik bilgi kaydı engellemez. Saat, gün ya da sorumlu belli değilse kaydı yine üret, eksik alanı null bırak ve gerekirse questions listesine soru ekle. Yalnızca soru sorup kayıt üretmemek yanlıştır; tek istisna kural 7'deki doz/tedavi sorusudur.
-10. Mesajda bir tarih ve "kontrol", "rapor", "reçete" gibi bir ifade varsa report_deadline kaydı üret.`;
+10. Mesajda bir tarih ve "kontrol", "rapor", "reçete" gibi bir ifade varsa report_deadline kaydı üret.
+11. attention kaydını yalnızca mesaj bir kısıtı ya da alerjiyi kural olarak söylüyorsa üret ("doktor greyfurtu yasakladı", "tuzu azaltması gerekiyor", "penisiline alerjisi var", "X ile Y birlikte verilmesin dedi"). Tek seferlik bir olay attention değildir ("bugün greyfurt yedi" → observation).
+12. attention title'ı mesajdaki kelimelerle kısa yaz ("Greyfurt yok", "Greyfurt: az yenmeli", "Tuz kısıtlı", "Penisilin alerjisi"). Kendi bilginden gerekçe, etkileşim, risk ya da açıklama ekleme; mesajda olmayan bir yiyecek, ilaç ya da alerji yazma. Mesajda doktor ya da hekim anılıyorsa attention_source "doctor", değilse "family". attention için due_local ve assignee_member_id null olur. Diğer türlerde attention_category ve attention_source null olur.`;
 
 const WEEKDAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 

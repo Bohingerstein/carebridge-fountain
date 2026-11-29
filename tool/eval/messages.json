@@ -105,6 +105,34 @@
       "id": "sunday-lunch",
       "text": "Pazar günü saat 12'de bütün aile yemekte buluşuyoruz, Mehmet yemek getirsin.",
       "expected": [{ "type": "task", "due": "2026-11-29T12:00", "assignee": "Mehmet" }]
+    },
+    {
+      "id": "attention-grapefruit",
+      "text": "Doktor, greyfurt yemesini yasakladı ya da az yemesi gerekiyor.",
+      "expected": [{ "type": "attention", "due": null, "assignee": null }]
+    },
+    {
+      "id": "attention-allergy",
+      "text": "Annemin penisiline alerjisi var, yeni bakıcıya da söyleyelim.",
+      "expected": [{ "type": "attention", "due": null, "assignee": null }]
+    },
+    {
+      "id": "attention-and-appointment",
+      "text": "Doktor tuzu azaltmasını söyledi. Bir de çarşamba 10'da kontrol var.",
+      "expected": [
+        { "type": "attention", "due": null, "assignee": null },
+        { "type": "appointment", "due": "2026-12-02T10:00", "assignee": null }
+      ]
+    },
+    {
+      "id": "trap-one-off-grapefruit",
+      "text": "Annem bugün kahvaltıda yarım greyfurt yedi.",
+      "expected": [{ "type": "observation", "due": null, "assignee": null }]
+    },
+    {
+      "id": "trap-interaction-question",
+      "text": "Greyfurt tansiyon ilacıyla birlikte yenebilir mi?",
+      "expected": []
     }
   ]
 }
