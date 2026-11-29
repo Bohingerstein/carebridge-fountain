@@ -228,6 +228,15 @@ abstract final class S {
   static String completedThisPeriod(int n) => 'Bu dönem $n iş tamamlandı';
   static String pendingCount(int n) => 'Bekleyenler · $n';
   static const importantNotes = 'Önemli notlar';
+  static String handoffFromAt(String name, String when) => '${ablative(name)} · $when';
+  static String handoffBetween(String from, String to) => '${ablative(from)} ${dative(to)} devir';
+  static String countDone(int n) => '$n tamam';
+  static String countWaiting(int n) => '$n bekliyor';
+  static String countNotes(int n) => '$n not';
+  static String countUnowned(int n) => '$n sahipsiz';
+  static const unowned = 'Sahipsiz';
+  static String sourceOf(String name) => 'Kaynak: $name';
+  static const pdf = 'PDF';
   static const acceptHandoff = 'Devri kabul et';
   static const handoffAccepted = 'Devir kabul edildi';
   static const shareAsPdf = 'PDF olarak paylaş';

@@ -95,38 +95,31 @@ class _HandoffScreenState extends ConsumerState<HandoffScreen> {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.all(AppSpacing.gutter),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.md, AppSpacing.gutter, AppSpacing.xl),
                     children: [
                       Row(
                         children: [
-                          Material(
-                            color: AppColors.headerButton,
-                            borderRadius: BorderRadius.circular(AppRadius.button),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              onTap: () => context.pop(),
-                              child: const SizedBox.square(
-                                dimension: AppSize.buttonInline,
-                                child: Icon(Icons.arrow_back, color: AppColors.onPrimary),
+                          HeaderIconButton(icon: Icons.arrow_back, tooltip: S.back, onPressed: () => context.pop()),
+                          const Spacer(),
+                          Semantics(
+                            label: from == null || to == null ? null : S.handoffBetween(from.name, to.name),
+                            child: ExcludeSemantics(
+                              child: Row(
+                                children: [
+                                  if (from != null) MemberAvatar(name: from.name, colorHex: from.color, size: AppSize.avatarMedium, ring: true),
+                                  if (from != null)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                                      child: Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: AppSize.icon),
+                                    ),
+                                  if (to != null) MemberAvatar(name: to.name, colorHex: to.color, size: AppSize.avatarMedium, ring: true),
+                                ],
                               ),
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.md),
-                          if (from != null) MemberAvatar(name: from.name, colorHex: from.color, size: AppSize.icon + AppSpacing.sm),
-                          if (from != null)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                              child: Icon(Icons.arrow_forward, color: AppColors.onPrimary, size: AppSpacing.lg),
-                            ),
-                          if (to != null) MemberAvatar(name: to.name, colorHex: to.color, size: AppSize.icon + AppSpacing.sm),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            '${S.dayMonthWeekday(handoff.scheduledAt).split(' ').last} ${S.hhmm(handoff.scheduledAt)}',
-                            style: AppText.body.copyWith(color: AppColors.onPrimary),
-                          ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: AppSpacing.md),
                       if (summary == null)
                         _failed
                             ? AsyncStateView.error(onRetry: _generate)
@@ -143,31 +136,49 @@ class _HandoffScreenState extends ConsumerState<HandoffScreen> {
                                 ),
                               )
                       else
-                        ..._content(context, summary, members, tasks),
+                        ..._content(context, summary, handoff, members, tasks),
                     ],
                   ),
                 ),
                 if (summary != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.lg),
+                  FooterBar(
                     child: Row(
                       children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _busy ? null : () => _sharePdf(handoff, m, members, tasks),
-                            icon: const Icon(Icons.ios_share),
-                            label: const FittedBox(child: Text(S.shareAsPdf)),
+                        if (isReceiver || handoff.status == HandoffStatus.accepted)
+                          Tooltip(
+                            message: S.shareAsPdf,
+                            child: OutlinedButton.icon(
+                              onPressed: _busy ? null : () => _sharePdf(handoff, m, members, tasks),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(AppSize.ring * 0.72, AppSize.buttonPrimary),
+                                side: const BorderSide(color: AppColors.outline, width: AppSize.lineWidth),
+                                textStyle: AppText.caption.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              icon: const Icon(Icons.ios_share, size: AppSize.iconSmall),
+                              label: const Text(S.pdf, semanticsLabel: S.shareAsPdf),
+                            ),
+                          )
+                        else
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _busy ? null : () => _sharePdf(handoff, m, members, tasks),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: AppColors.outline, width: AppSize.lineWidth),
+                              ),
+                              icon: const Icon(Icons.ios_share),
+                              label: const Text(S.shareAsPdf),
+                            ),
                           ),
-                        ),
-                        if (isReceiver || handoff.status == HandoffStatus.accepted) const SizedBox(width: AppSpacing.md),
+                        if (isReceiver || handoff.status == HandoffStatus.accepted) const SizedBox(width: AppSpacing.sm + 2),
                         if (handoff.status == HandoffStatus.accepted)
-                          const Expanded(child: Center(child: StatusPill(kind: PillKind.success, label: S.handoffAccepted)))
+                          const Expanded(child: DoneBanner(label: S.handoffAccepted))
                         else if (isReceiver)
                           Expanded(
-                            child: FilledButton.icon(
-                              onPressed: _busy ? null : _accept,
-                              icon: const Icon(Icons.check),
-                              label: const FittedBox(child: Text(S.acceptHandoff)),
+                            child: RaisedPrimaryButton(
+                              label: S.acceptHandoff,
+                              icon: Icons.check_rounded,
+                              busy: _busy,
+                              onPressed: _accept,
                             ),
                           ),
                       ],
@@ -181,146 +192,217 @@ class _HandoffScreenState extends ConsumerState<HandoffScreen> {
     );
   }
 
-  List<Widget> _content(BuildContext context, HandoffSummary s, List<Member> members, List<CareTask> tasks) {
-    String? metaFor(SummaryLine line) {
-      final task = tasks.where((t) => line.refIds.contains(t.id)).firstOrNull;
-      if (task == null) return null;
-      final owner = members.where((x) => x.id == task.assigneeId).firstOrNull?.name ?? S.noAssignee;
-      final creator = members.where((x) => x.userId == task.createdBy).firstOrNull?.name;
-      final added = '${S.dayMonthWeekday(task.createdAt).split(' ').last.substring(0, 3)} ${S.hhmm(task.createdAt)}';
-      return [owner, if (creator != null) '$creator, $added'].join(' · ');
+  List<Widget> _content(BuildContext context, HandoffSummary s, Handoff h, List<Member> members, List<CareTask> tasks) {
+    CareTask? taskFor(SummaryLine line) => tasks.where((t) => line.refIds.contains(t.id)).firstOrNull;
+    Member? byUser(String? userId) => members.where((x) => x.userId == userId).firstOrNull;
+
+    String pendingMeta(CareTask? task) {
+      if (task == null) return S.statusPending;
+      final owner = members.where((x) => x.id == task.assigneeId).firstOrNull?.name;
+      final due = task.dueAt == null ? null : S.relativeDayTime(task.dueAt!, DateTime.now()).replaceFirst(', ', ' ');
+      return [?due, ?owner].join(' · ').ifEmpty(S.statusPending);
     }
 
-    String? taskFor(SummaryLine line) => tasks.where((t) => line.refIds.contains(t.id)).firstOrNull?.id;
+    final rows = <_FlowItem>[
+      for (final line in s.pending)
+        _FlowItem(
+          kind: DotKind.next,
+          icon: Icons.schedule,
+          meta: pendingMeta(taskFor(line)),
+          text: line.text,
+          task: taskFor(line),
+        ),
+      for (final line in s.notes)
+        _FlowItem(
+          kind: DotKind.note,
+          icon: Icons.description_outlined,
+          meta: S.note,
+          metaColor: AppColors.attentionInk,
+          text: line.text,
+          task: taskFor(line),
+        ),
+      for (final line in s.unowned)
+        _FlowItem(
+          kind: DotKind.unowned,
+          icon: Icons.inventory_2_outlined,
+          meta: S.unowned,
+          metaColor: AppColors.dangerInk,
+          text: line.text,
+          task: taskFor(line),
+        ),
+    ];
+    final when = '${S.dayMonthWeekday(h.scheduledAt).split(' ').last} ${S.hhmm(h.scheduledAt)}';
 
-    final pending = [...s.pending, ...s.unowned];
     return [
-      Text(s.headline, style: AppText.title.copyWith(color: AppColors.onPrimary)),
-      if (s.giver != null) ...[
-        const SizedBox(height: AppSpacing.sm),
-        Text(S.handoffFrom(s.giver!), style: AppText.bodyRegular.copyWith(color: AppColors.onPrimary)),
-      ],
-      const SizedBox(height: AppSpacing.xl),
-      AttentionCard(items: s.attention),
-      const SizedBox(height: AppSpacing.cardGap),
-      Container(
-        padding: const EdgeInsets.all(AppSpacing.cardPadding),
-        decoration: BoxDecoration(color: AppColors.success, borderRadius: BorderRadius.circular(AppRadius.inner)),
-        child: Row(
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: const BoxDecoration(color: AppColors.successSolid, shape: BoxShape.circle),
-              child: const Icon(Icons.check, color: AppColors.onPrimary),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(S.completedTitle, style: AppText.label.copyWith(color: AppColors.successInk)),
-                  Text(S.completedThisPeriod(s.completedCount), style: AppText.body),
-                ],
-              ),
-            ),
+            Text(s.headline, style: AppText.titleLg.copyWith(color: AppColors.onPrimary)),
+            if (s.giver != null)
+              Text(S.handoffFromAt(s.giver!, when), style: AppText.bodySm.copyWith(color: AppColors.headerSubtle, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
-      const SizedBox(height: AppSpacing.cardGap),
-      _Section(
-        icon: Icons.schedule,
-        title: S.pendingCount(pending.length),
-        color: AppColors.dangerInk,
-        tint: AppColors.danger,
-        children: [
-          for (final line in pending)
-            _Line(
-              text: line.text,
-              meta: metaFor(line),
-              metaDanger: s.unowned.contains(line),
-              onTap: taskFor(line) == null ? null : () => context.push(Routes.task(taskFor(line)!)),
-            ),
-        ],
+      const SizedBox(height: AppSpacing.md),
+      AttentionStrip(items: s.attention),
+      const SizedBox(height: AppSpacing.md),
+      AppCard(
+        raised: true,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.mdl, horizontal: AppSpacing.xs + 2),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              _Count(
+                icon: const _DoneSquare(),
+                text: S.countDone(s.completedCount),
+                count: s.completedCount,
+              ),
+              const VerticalDivider(width: 1, color: AppColors.divider),
+              _Count(
+                icon: const IconCircle(icon: Icons.schedule, bg: AppColors.danger, fg: AppColors.dangerInk, radius: AppRadius.buttonSmall),
+                text: S.countWaiting(s.pending.length + s.unowned.length),
+                count: s.pending.length + s.unowned.length,
+              ),
+              const VerticalDivider(width: 1, color: AppColors.divider),
+              _Count(
+                icon: const IconCircle(icon: Icons.description_outlined, bg: AppColors.attention, fg: AppColors.attentionInk, radius: AppRadius.buttonSmall),
+                text: S.countNotes(s.notes.length),
+                count: s.notes.length,
+              ),
+            ],
+          ),
+        ),
       ),
-      const SizedBox(height: AppSpacing.cardGap),
-      _Section(
-        icon: Icons.description_outlined,
-        title: S.importantNotes,
-        color: AppColors.attentionInk,
-        tint: AppColors.attention,
-        children: [for (final line in s.notes) _Line(text: line.text)],
+      const SizedBox(height: AppSpacing.md),
+      AppCard(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
+        child: rows.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Text(S.nothingToReport, style: AppText.meta),
+              )
+            : Column(
+                children: [
+                  for (var i = 0; i < rows.length; i++)
+                    _FlowRow(
+                      item: rows[i],
+                      source: byUser(rows[i].task?.createdBy),
+                      isFirst: i == 0,
+                      isLast: i == rows.length - 1,
+                      onOpen: rows[i].task == null ? null : () => context.push(Routes.task(rows[i].task!.id)),
+                    ),
+                ],
+              ),
       ),
     ];
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.icon, required this.title, required this.color, required this.tint, required this.children});
+extension on String {
+  String ifEmpty(String fallback) => isEmpty ? fallback : this;
+}
 
-  final IconData icon;
-  final String title;
-  final Color color;
-  final Color tint;
-  final List<Widget> children;
+class _DoneSquare extends StatelessWidget {
+  const _DoneSquare();
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Container(
+      width: AppSize.iconBadge,
+      height: AppSize.iconBadge,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [AppColors.doneStart, AppColors.doneEnd], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(AppRadius.buttonSmall),
+      ),
+      child: const Icon(Icons.check_rounded, color: AppColors.doneInk, size: AppSize.icon - 2),
+    );
+  }
+}
+
+/// One column of the handoff summary: icon over "12 tamam".
+class _Count extends StatelessWidget {
+  const _Count({required this.icon, required this.text, required this.count});
+
+  final Widget icon;
+  final String text;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final rest = text.substring('$count'.length);
+    return Expanded(
+      child: Semantics(
+        label: text,
+        child: ExcludeSemantics(
+          child: Column(
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                child: Icon(icon, color: color, size: AppSpacing.lg),
+              icon,
+              const SizedBox(height: AppSpacing.xs + 2),
+              Text.rich(
+                TextSpan(
+                  text: '$count',
+                  style: AppText.bodySm.copyWith(fontWeight: FontWeight.w800),
+                  children: [TextSpan(text: rest, style: AppText.bodySm.copyWith(fontWeight: FontWeight.w500))],
+                ),
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(title, style: AppText.body.copyWith(color: color)),
             ],
           ),
-          if (children.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: Text(S.nothingToReport, style: AppText.meta),
-            ),
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: AppSpacing.lg),
-            if (i == 0) const SizedBox(height: AppSpacing.md),
-            children[i],
-          ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _Line extends StatelessWidget {
-  const _Line({required this.text, this.meta, this.metaDanger = false, this.onTap});
+class _FlowItem {
+  const _FlowItem({required this.kind, required this.icon, required this.meta, required this.text, this.metaColor, this.task});
 
+  final DotKind kind;
+  final IconData icon;
+  final String meta;
+  final Color? metaColor;
   final String text;
-  final String? meta;
-  final bool metaDanger;
-  final VoidCallback? onTap;
+  final CareTask? task;
+}
+
+/// Timeline row with the source person on the right; tapping opens the record.
+class _FlowRow extends StatelessWidget {
+  const _FlowRow({required this.item, required this.source, required this.isFirst, required this.isLast, required this.onOpen});
+
+  final _FlowItem item;
+  final Member? source;
+  final bool isFirst;
+  final bool isLast;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    return TimelineRow(
+      isFirst: isFirst,
+      isLast: isLast,
+      dotSize: AppSize.dotStrip,
+      gap: AppSpacing.md,
+      minHeight: AppSize.buttonPrimary - 4,
+      dot: TimelineDot(kind: item.kind, icon: item.icon, size: AppSize.dotStrip),
       child: Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(text, style: AppText.body),
-                if (meta != null)
-                  Text(meta!, style: metaDanger ? AppText.meta.copyWith(color: AppColors.dangerInk) : AppText.meta),
-              ],
-            ),
-          ),
-          if (onTap != null) const Icon(Icons.link, color: AppColors.primaryText),
+          Expanded(child: TimelineText(meta: item.meta, title: item.text, metaColor: item.metaColor)),
+          if (source != null)
+            Tooltip(
+              message: S.sourceOf(source!.name),
+              child: InkResponse(
+                onTap: onOpen,
+                radius: AppSize.buttonInline / 2,
+                child: SizedBox.square(
+                  dimension: AppSize.buttonInline,
+                  child: Center(child: MemberAvatar(name: source!.name, colorHex: source!.color, size: AppSize.iconLarge)),
+                ),
+              ),
+            )
+          else if (onOpen != null)
+            IconButton(onPressed: onOpen, tooltip: S.source, icon: const Icon(Icons.link, color: AppColors.primaryText)),
         ],
       ),
     );
