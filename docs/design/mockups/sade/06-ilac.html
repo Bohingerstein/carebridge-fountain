@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İlaç programı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+a{color:#2552C4}a:hover{color:#1B3F9C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #F2F5FA; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #16213A">
+  <main style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <header style="display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 800">İlaçlar</h1>
+        <span style="font-size: 14px; color: #5A6478; font-weight: 600">Annem · bugün 08:30</span>
+      </div>
+      <button type="button" aria-label="İlaç ekle" style="width: 48px; height: 48px; border: none; border-radius: 16px; background: #FFFFFF; color: #2552C4; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </header>
+
+    <div role="tablist" aria-label="İlaç görünümü" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: #E4E9F2">
+      <sc-if value="{{ onProgram }}" hint-placeholder-val="{{ true }}">
+        <button type="button" role="tab" aria-selected="true" style="height: 48px; border: none; border-radius: 14px; background: #FFFFFF; color: #2552C4; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(22,33,58,0.08)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Günlük Program</button>
+        <button type="button" role="tab" aria-selected="false" onClick="{{ showMeds }}" style="height: 48px; border: none; border-radius: 14px; background: transparent; color: #46506A; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg>İlaçlar<span aria-label="2 uyarı" style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #B23F25; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span></button>
+      </sc-if>
+      <sc-if value="{{ onMeds }}" hint-placeholder-val="{{ false }}">
+        <button type="button" role="tab" aria-selected="false" onClick="{{ showProgram }}" style="height: 48px; border: none; border-radius: 14px; background: transparent; color: #46506A; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Günlük Program</button>
+        <button type="button" role="tab" aria-selected="true" style="height: 48px; border: none; border-radius: 14px; background: #FFFFFF; color: #2552C4; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(22,33,58,0.08)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg>İlaçlar</button>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ onProgram }}" hint-placeholder-val="{{ true }}">
+      <div role="tabpanel" aria-label="Günlük Program" style="display: flex; flex-direction: column; gap: 12px">
+        <section aria-label="Günün dozları" style="display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 12px 30px rgba(22,33,58,0.06)">
+          <div style="position: relative; width: 112px; height: 112px; flex: none">
+            <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+              <circle cx="56" cy="56" r="46" fill="none" stroke="{{ seg1 }}" stroke-width="12" stroke-linecap="round" stroke-dasharray="58 231" stroke-dashoffset="-7" transform="rotate(-90 56 56)"></circle>
+              <circle cx="56" cy="56" r="46" fill="none" stroke="#4FC3A1" stroke-width="12" stroke-linecap="round" stroke-dasharray="58 231" stroke-dashoffset="-79.25" transform="rotate(-90 56 56)"></circle>
+              <circle cx="56" cy="56" r="46" fill="none" stroke="#E3E8F0" stroke-width="12" stroke-linecap="round" stroke-dasharray="58 231" stroke-dashoffset="-151.5" transform="rotate(-90 56 56)"></circle>
+              <circle cx="56" cy="56" r="46" fill="none" stroke="#E3E8F0" stroke-width="12" stroke-linecap="round" stroke-dasharray="58 231" stroke-dashoffset="-223.75" transform="rotate(-90 56 56)"></circle>
+            </svg>
+            <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 28px; font-weight: 800; line-height: 1">{{ given }}<span style="font-size: 16px; color: #5A6478">/4</span></span><span style="font-size: 13px; color: #5A6478; font-weight: 600; margin-top: 4px">verildi</span></span>
+          </div>
+          <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+            <div role="status" style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+              <span style="width: 40px; height: 40px; border-radius: 14px; background: #FDEBE5; color: #A63D24; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg></span>
+              <span style="font-size: 16px; font-weight: 800">Tansiyon ilacı</span>
+              <span style="font-size: 14px; color: #A63D24; font-weight: 700">30 dk işaretlenmedi · aileye bildirildi</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ marked }}" hint-placeholder-val="{{ false }}">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 15px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 999px; background: #4FC3A1"></span>Verildi</span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 15px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 999px; background: #E3E8F0"></span>Sırada</span>
+            </div>
+          </sc-if>
+        </section>
+
+        <section aria-label="Dozlar" style="position: relative; background: #FFFFFF; border-radius: 24px; padding: 8px 14px 8px 16px">
+          <div aria-hidden="true" style="position: absolute; left: 35px; top: 28px; bottom: 28px; width: 2px; background: #E3E8F0"></div>
+          <ol style="position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <li style="display: flex; flex-direction: column; gap: 10px; padding: 8px 0">
+              <div style="display: flex; align-items: center; gap: 14px">
+                <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: #B23F25; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 5px #FDEBE5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg></span></sc-if>
+                <sc-if value="{{ isV }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: linear-gradient(145deg, #D9F7B8, #8EDDBE); color: #145A3A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+                <sc-if value="{{ isN }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: #FDEBE5; color: #A63D24; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"></path></svg></span></sc-if>
+                <sc-if value="{{ isA }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: #EEF0F4; color: #46506A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l8 6-8 6zM17 6v12"></path></svg></span></sc-if>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: #5A6478; font-weight: 600">08:00 · 1 tablet</span><span style="font-size: 16px; font-weight: 800">Tansiyon ilacı</span></span>
+                <sc-if value="{{ marked }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #46506A">{{ markLabel }}</span><button type="button" onClick="{{ reset }}" aria-label="İşareti değiştir" style="width: 48px; height: 48px; border: none; border-radius: 14px; background: transparent; color: #2552C4; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></span></sc-if>
+              </div>
+              <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+                <div role="group" aria-label="Bu dozu işaretle" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-left: 54px">
+                  <button type="button" onClick="{{ markV }}" style="height: 64px; border: none; border-radius: 16px; background: #E3F6EC; color: #1C6E48; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Verildi</button>
+                  <button type="button" onClick="{{ markN }}" style="height: 64px; border: none; border-radius: 16px; background: #FDEBE5; color: #A63D24; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg>Verilmedi</button>
+                  <button type="button" onClick="{{ markA }}" style="height: 64px; border: none; border-radius: 16px; background: #EEF0F4; color: #46506A; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l8 6-8 6zM17 6v12"></path></svg>Atlandı</button>
+                </div>
+              </sc-if>
+            </li>
+            <li style="display: flex; align-items: center; gap: 14px; min-height: 56px">
+              <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: linear-gradient(145deg, #D9F7B8, #8EDDBE); color: #145A3A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: #5A6478; font-weight: 600">08:00 · 1 tablet</span><span style="font-size: 16px; font-weight: 700">Mide koruyucu</span></span>
+              <span role="img" aria-label="Nermin verdi" style="width: 30px; height: 30px; border-radius: 999px; background: #E4DBFF; color: #4A2F9E; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">N</span>
+            </li>
+            <li style="display: flex; align-items: center; gap: 14px; min-height: 56px">
+              <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; box-sizing: border-box; border-radius: 999px; background: #FFFFFF; border: 2.5px solid #DCE2EC; color: #8A93A6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: #5A6478; font-weight: 600">13:00 · yemekle</span><span style="font-size: 16px; font-weight: 700">Kalsiyum + D</span></span>
+            </li>
+            <li style="display: flex; align-items: center; gap: 14px; min-height: 56px">
+              <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; box-sizing: border-box; border-radius: 999px; background: #FFFFFF; border: 2.5px solid #DCE2EC; color: #8A93A6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg></span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: #5A6478; font-weight: 600">19:00 · akşam dozu</span><span style="font-size: 16px; font-weight: 700">Tansiyon ilacı</span></span>
+            </li>
+          </ol>
+        </section>
+
+        <span style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #5A6478"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>Dozları aile ya da doktor girer</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ onMeds }}" hint-placeholder-val="{{ false }}">
+      <div role="tabpanel" aria-label="İlaçlar" style="display: flex; flex-direction: column; gap: 10px">
+        <section aria-label="Dikkat" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px; background: #FFF4E2; color: #7A4A00; font-size: 15px; font-weight: 700">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="M12 8v5M12 16v.5"></path></svg>Penisilin alerjisi · Greyfurt yok
+        </section>
+
+        <article aria-label="Tansiyon ilacı" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 8px 14px 16px; border-radius: 24px; background: #FFFFFF">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: linear-gradient(145deg, #DCE6FB, #A9C2F5); color: #1B3F9C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg></span>
+            <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 800">Tansiyon ilacı</span><span style="font-size: 14px; color: #5A6478">1 tablet · tok karnına</span></span>
+            <button type="button" aria-label="Tansiyon ilacı ayrıntıları" style="width: 48px; height: 48px; border: none; border-radius: 14px; background: transparent; color: #8A93A6; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; padding-right: 8px">
+            <span style="padding: 4px 10px; border-radius: 999px; background: #EAF0FD; color: #2552C4; font-size: 13px; font-weight: 800">08:00</span>
+            <span style="padding: 4px 10px; border-radius: 999px; background: #EAF0FD; color: #2552C4; font-size: 13px; font-weight: 800">19:00</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 13px; color: #A63D24; font-weight: 800">Rapor 15 gün</span>
+          </div>
+          <span role="img" aria-label="Rapor süresinin yüzde 83'ü doldu" style="height: 8px; margin-right: 8px; border-radius: 999px; background: #EDF1F7; overflow: hidden; display: flex"><span style="width: 83%; background: #E28A73; border-radius: 999px"></span></span>
+        </article>
+
+        <article aria-label="Mide koruyucu" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 8px 14px 16px; border-radius: 24px; background: #FFFFFF">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: linear-gradient(145deg, #E2F8C9, #9FE3C6); color: #145A3A; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg></span>
+            <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 800">Mide koruyucu</span><span style="font-size: 14px; color: #5A6478">1 tablet · aç karnına</span></span>
+            <button type="button" aria-label="Mide koruyucu ayrıntıları" style="width: 48px; height: 48px; border: none; border-radius: 14px; background: transparent; color: #8A93A6; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; padding-right: 8px">
+            <span style="padding: 4px 10px; border-radius: 999px; background: #EAF0FD; color: #2552C4; font-size: 13px; font-weight: 800">08:00</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 13px; color: #A63D24; font-weight: 800">Kutu 3 gün</span>
+          </div>
+          <span role="img" aria-label="Kutuda 3 günlük ilaç kaldı" style="height: 8px; margin-right: 8px; border-radius: 999px; background: #EDF1F7; overflow: hidden; display: flex"><span style="width: 10%; background: #E28A73; border-radius: 999px"></span></span>
+          <a href="SadeGorev.dc.html" style="align-self: flex-start; height: 40px; padding: 0 12px; border-radius: 12px; background: #F2F5FA; color: #2552C4; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"></path></svg>İlaç temini görevi açık</a>
+        </article>
+
+        <article aria-label="Kalsiyum ve D vitamini" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 8px 14px 16px; border-radius: 24px; background: #FFFFFF">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: linear-gradient(145deg, #FFF1D6, #FAD7A0); color: #7A4A00; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"></circle><path d="M8 12h8"></path></svg></span>
+            <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 800">Kalsiyum + D</span><span style="font-size: 14px; color: #5A6478">1 tablet · yemekle</span></span>
+            <button type="button" aria-label="Kalsiyum ve D vitamini ayrıntıları" style="width: 48px; height: 48px; border: none; border-radius: 14px; background: transparent; color: #8A93A6; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; padding-right: 8px">
+            <span style="padding: 4px 10px; border-radius: 999px; background: #EAF0FD; color: #2552C4; font-size: 13px; font-weight: 800">13:00</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 13px; color: #1C6E48; font-weight: 800">Kutu 24 gün</span>
+          </div>
+          <span role="img" aria-label="Kutuda 24 günlük ilaç kaldı" style="height: 8px; margin-right: 8px; border-radius: 999px; background: #EDF1F7; overflow: hidden; display: flex"><span style="width: 80%; background: #4FC3A1; border-radius: 999px"></span></span>
+        </article>
+
+        <span style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #5A6478"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>İlaç ve dozları aile ya da doktor girer</span>
+      </div>
+    </sc-if>
+  </main>
+
+  <nav aria-label="Ana menü" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; padding: 6px 8px 10px; background: #FFFFFF; border-top: 1px solid #E6EAF2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="SadePanelCekmece.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6478; font-size: 13px; font-weight: 600"><span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg></span>Panel</a>
+    <a href="SadeDevir.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6478; font-size: 13px; font-weight: 600"><span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span>Takvim</a>
+    <a href="SadeIlac.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #2552C4; font-size: 13px; font-weight: 800"><span style="width: 56px; height: 30px; border-radius: 999px; background: #EAF0FD; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg></span>İlaçlar</a>
+    <a href="SadeAile.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6478; font-size: 13px; font-weight: 600"><span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"></path></svg></span>Aile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sekme":{"editor":"enum","options":["Günlük Program","İlaçlar"],"default":"Günlük Program"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const m = s.m || '';
+    const tab = s.tab !== undefined ? s.tab : (this.props.sekme === 'İlaçlar' ? 'meds' : 'program');
+    const colors = { '': '#B23F25', v: '#4FC3A1', n: '#E9A28F', a: '#A9B3C6' };
+    const labels = { v: 'Verildi', n: 'Verilmedi', a: 'Atlandı' };
+    return {
+      onProgram: tab === 'program',
+      onMeds: tab === 'meds',
+      showProgram: () => this.setState({ tab: 'program' }),
+      showMeds: () => this.setState({ tab: 'meds' }),
+      pending: m === '',
+      marked: m !== '',
+      isV: m === 'v',
+      isN: m === 'n',
+      isA: m === 'a',
+      seg1: colors[m],
+      given: m === 'v' ? '2' : '1',
+      markLabel: labels[m] || '',
+      markV: () => this.setState({ m: 'v' }),
+      markN: () => this.setState({ m: 'n' }),
+      markA: () => this.setState({ m: 'a' }),
+      reset: () => this.setState({ m: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

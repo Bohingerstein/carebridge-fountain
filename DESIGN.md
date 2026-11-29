@@ -1,7 +1,9 @@
 # DESIGN.md — CareBridge AI
 
 > Ürünün tasarım sözleşmesi. Bu dosya ile CLAUDE.md ya da kod arasında çelişki olursa **DESIGN.md kazanır.**
-> Niyet: [`docs/intent/mvp.md`](docs/intent/mvp.md) · Mockuplar: [`docs/design/mockups/`](docs/design/mockups/)
+> Niyet: [`docs/intent/mvp.md`](docs/intent/mvp.md) · Mockuplar: [`docs/design/mockups/sade/`](docs/design/mockups/sade/) (geçerli, "Sade yön · Günün zaman çizelgesi", Claude Design canvas) · eski PNG set [`docs/design/mockups/`](docs/design/mockups/) yalnızca arşiv
+>
+> **v2 (29 Kasım, Karar #60):** Palet ve font değişmedi. Yerleşim sade yöne geçti: halka özeti, dikey zaman çizelgesi, zemine eriyen header, 22–28 yarıçap, yumuşak gölge. Aşağıdaki eklerde v2 ile gelen satırlar **(v2)** etiketlidir.
 
 ## Problem
 
@@ -74,6 +76,15 @@ Tüm değerler mockuplardan piksel olarak okundu.
 | `neutralSoft` / `neutralInk` | `#F0F3F8` / `#46506A` | Atlandı | Ne iyi ne kötü bir durum, nötr gri |
 | `ai` / `aiInk` | `#EEEFFF` / `#4044B8` | "✦ AI önerisi" rozeti, "Nasıl: AI önerisi" satırı | AI içeriği, kullanıcı içeriğinden renkle ayrışır (Prensip 2) |
 | `headerGradient` | `#2C5BD0` → `#8ABAE0` | Panel, görev, devir, çember ekranlarının üst alanı | **Bilinçli sapma:** mockupta alt yazılar `#5285E6–#5F92E5` zemine düşüyor (beyazla 3.2–3.6:1, AA altı). Gradyanın açılması alt yazının **altından**, kartın arkasında başlar. Metnin arkası en açık `#3C6DDA` olur (4.78:1) |
+| `headerGradient` **(v2)** | `#2C5BD0` → `#3C6DDA` → `#4F82E6` → `#A9D9E0` → `background` | Aynı ekranlar | Header zemine erir, ayrı bir bant gibi durmaz. Metnin bittiği yere kadar `#2C5BD0 → #3C6DDA` düz kalır; `#4F82E6` (beyazla 3.4:1) ve sonrası yalnızca kartların arkasına düşer. Alt yazı `headerSubtle #EEF3FF` |
+| `dangerSolid` **(v2)** | `#B23F25` | "Üstlen" butonu, sahipsiz işin kesik halkası, sayı rozeti | Beyaz metinle 5.78:1. Sahipsiz iş dolu kırmızı değil, kesik çizgiyle gösterilir: "henüz kimse almadı", suçlama yok |
+| `ringStart` / `ringEnd` / `ringTrack` **(v2)** | `#C8F08F` → `#4FC3A1` / `#EDF1F7` | Günün ilerleme halkası (panel 3/5, sade mod 2/4, ilaç 1/4) | Taze, olumlu bir yeşil. Halkanın ortasındaki sayı `ink`; renk tek başına anlam taşımaz |
+| `doneStart` / `doneEnd` / `doneInk` **(v2)** | `#D9F7B8` → `#8EDDBE` / `#145A3A` | Zaman çizelgesinde tamamlanan noktası (✓) | Yapılanlar sakin bir yeşil daireyle geçmişe çekilir |
+| `line` / `outline` / `divider` / `handle` **(v2)** | `#E3E8F0` / `#DCE2EC` / `#EEF1F6` / `#CBD3E1` | Çizelge çizgisi · ikincil buton kenarı ve gelecek noktası · ayraç · çekmece tutamağı | Hepsi dekoratif; metin taşımaz |
+| `upcomingInk` **(v2)** | `#8A93A6` | Gelecek noktasındaki ikon | Yalnızca ikon (3:1 yeterli) |
+| `primaryHalo` **(v2)** | `#DCE6FB` | "Şimdi" noktasının ve mikrofonun çevresindeki hale | Odak noktası renk + şekille vurgulanır |
+| `segmentTrack` **(v2)** | `#E4E9F2` | İki parçalı seçicinin zemini; seçili parça beyaz | — |
+| `shadow` **(v2)** | `ink` %6–8 · `primary` %28 | Kartlar (0 12 30) · birincil buton (0 10 24) | Ek C'deki "gölge yok" kuralını değiştirir: kart zeminden yine renkle ayrışır, gölge yalnızca derinlik verir |
 
 **Üye renkleri** (avatar zemini, takvim günü): Ayşe `#FFD9C2` · Mehmet `#D7ECFF` · Zeynep `#D3F1DF` · Nermin `#E4DBFF`. Bugünün günü `#FFD9C2` + `#7A3A16` metin. Avatar harfi her zaman `ink` ya da üyenin koyu tonudur (ör. Nermin `#4A2F9E`).
 
@@ -93,6 +104,11 @@ Tüm değerler mockuplardan piksel olarak okundu.
 | `bodyRegular` | 16 / 400 | Mesaj balonu, açıklama |
 | `meta` | 13 / 500 | `Kişi · zaman`, alt satırlar |
 | `label` | 12 / 600 | Alt menü etiketi, rozet |
+| `display` **(v2)** | 30 / 800 | Görev başlığı (28'in yerine) |
+| `titleLg` **(v2)** | 26 / 800 | "Hafta sonu sende", "Günaydın Nermin" |
+| `bodyLg` **(v2)** | 20 / 700–800 | Sade mod satırları ve saatleri |
+| `bodySm` **(v2)** | 15 / 700 | Kutucuk metni, Dikkat şeridi, ikincil buton |
+| `caption` **(v2)** | 14 / 600 | Header alt yazısı, "Aç / Kapat" |
 
 Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakamlarıyla (`FontFeature.tabularFigures`) yazılır. Böylece alt alta hizalanır.
 
@@ -109,6 +125,11 @@ Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakam
 | Satır içi buton | 48 yükseklik | "Onayla", düzenle ✎ |
 | Sade mod "Yapıldı" | 64 yükseklik | Sade mod aktif kart |
 | Gölge | Yok ya da çok hafif | Kartlar zeminden renkle ayrışır |
+| **(v2)** Büyük kart / çekmece yarıçapı | 28 | Panel özet kartı, AI öneri kartı, alt çekmece |
+| **(v2)** Kutucuk yarıçapı | 22 | Bilgi kutucukları, çember üye kartları |
+| **(v2)** Buton yarıçapı | 18 (56'lık) · 22 (64'lük) · 14 (48'lik) | "Devri kabul et" · "Ben üstleniyorum" · "Üstlen" |
+| **(v2)** Çizelge noktası | 40 (sade mod 56, özet şeridi 36) | Dikey çizgi noktaların merkezinden geçer |
+| **(v2)** İlerleme halkası | 112 çap, 12 kalınlık (sade mod 88 / 10) | Panel, İlaçlar, sade mod |
 
 ## Ek D — Bileşenler
 
@@ -123,6 +144,12 @@ Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakam
 - **Bölüm kartı (devir):** başlık ikonu + renkli başlık + sayı ("Bekleyenler · 2"), satırlarda 🔗 kaynak linki.
 - **Avatar:** daire, üye rengi zemin, baş harf. Devir başlığında `A → Z` geçişi.
 - **Header:** `headerGradient` üzerinde beyaz başlık ve alt yazı, sağda yarı saydam beyaz ikon butonu. Kart, header'ın üstüne biner.
+- **(v2) Zaman çizelgesi:** dikey `line` çizgisi üzerinde durum noktaları: tamamlandı (`done` gradyanı + ✓), şimdi/sıradaki (`primary` kenar ya da dolu + `primaryHalo` hale), gelecek (beyaz + `outline` kenar), gözlem/not (`attention`), sahipsiz (`danger` + `dangerSolid` kesik kenar). Satırda üstte `meta` (saat · tür), altta ad; sağda kişi avatarı ya da eylem. Panelde "Şimdi" çizgisi.
+- **(v2) İlerleme halkası:** `ringTrack` üzerinde `ring` gradyanı, ortada "3/5" ve altında "bugün". Yanında ikon + sayı + kelime lejantı (tamam · bekliyor · sahipsiz).
+- **(v2) Alt çekmece (panel):** kapalıyken "Bugünün planı" + yatay 5 noktalı özet; açılınca çizelgenin tamamı ve "YARIN" satırı.
+- **(v2) Bilgi kutucukları:** 3'lü ızgara, ikon dairesi + kısa metin ("Ayşe ekledi · Bugün 14:05 · AI · onaylı"; devirde "12 tamam · 2 bekliyor · 2 not").
+- **(v2) Dikkat şeridi:** tek satırlık `attention` şerit, kalkan ikonu + "Tuz · Penisilin" + ›. Dikkat kartının kompakt hali; dokununca açılır. Prensip 1 geçerli.
+- **(v2) Onay dairesi:** AI öneri satırının sağında 48'lik daire; boşken `outline` kenar, onaylıyken `successSolid` dolu + ✓.
 
 ## Ek E — Ekranlar ve türetme kuralları
 
@@ -135,6 +162,8 @@ Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakam
 | 5 | Bakım devri | `05-bakim-devri.png` |
 | 6 | İlaç programı | `06-ilac-programi.png` |
 | 7 | Bakım çemberi ve profil | `07-bakim-cemberi.png` |
+
+**(v2) Geçerli mockuplar** `docs/design/mockups/sade/`: `01-panel.html` · `02-ai-ekle.html` · `03-gorev.html` · `04-bakici.html` · `05-devir.html` · `06-ilac.html` · `07-aile.html`. Veri modelinde karşılığı olmayan öğeler uygulanmaz: ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları (AI soruları metin olarak kalır), "Acil" butonu, ses dalgası/oynatma (ses saklanmaz, FR-19; yerine metin).
 
 **Mockupta olmayanlar (Prensip 8):**
 - **Takvim sekmesi:** İlaçlar ekranının iskeleti. Başlık + tarih, gün gruplu zaman satırları (randevu, tetkik, rapor/kontrol tarihi), durum hapları. Üstte çember ekranındaki 7 günlük şerit ile gün seçimi.

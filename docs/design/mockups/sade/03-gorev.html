@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Görev ve üstlenme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+a{color:#2552C4}a:hover{color:#1B3F9C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #F2F5FA; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #16213A">
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; height: 400px; background: linear-gradient(170deg, #2C5BD0 0%, #4F82E6 45%, #A9D9E0 80%, #F2F5FA 100%)"></div>
+
+  <main style="position: relative; padding: 12px 20px 0; display: flex; flex-direction: column; gap: 18px">
+    <header style="display: flex; align-items: center; gap: 8px">
+      <a href="SadePanelCekmece.dc.html" aria-label="Geri" style="width: 48px; height: 48px; border-radius: 16px; background: rgba(255,255,255,0.18); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+      <span style="flex: 1"></span>
+      <span role="img" aria-label="Mehmet olarak görüntüleniyor" style="width: 44px; height: 44px; margin: 2px; flex: none; border-radius: 999px; background: #D7ECFF; color: #1D4F86; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF; box-sizing: border-box">M</span>
+    </header>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 8px">
+      <sc-if value="{{ unclaimed }}" hint-placeholder-val="{{ true }}">
+        <span style="position: relative; width: 112px; height: 112px; border-radius: 999px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center">
+          <span style="width: 84px; height: 84px; border-radius: 28px; background: linear-gradient(145deg, #E2F8C9, #9FE3C6); color: #1C6E48; display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"></rect><path d="M9.5 9.5l5 5"></path></svg></span>
+        </span>
+      </sc-if>
+      <sc-if value="{{ claimed }}" hint-placeholder-val="{{ false }}">
+        <span style="position: relative; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center">
+          <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true" style="position: absolute; inset: 0"><circle cx="56" cy="56" r="50" fill="none" stroke="#C8F08F" stroke-width="8"></circle></svg>
+          <span style="width: 84px; height: 84px; border-radius: 999px; background: #2FA36B; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        </span>
+      </sc-if>
+      <h1 style="margin: 0; font-size: 30px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.01em">İlaç temini</h1>
+      <sc-if value="{{ unclaimed }}" hint-placeholder-val="{{ true }}">
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF; color: #A63D24; font-size: 15px; font-weight: 800"><span aria-hidden="true" style="width: 12px; height: 12px; box-sizing: border-box; border-radius: 999px; border: 3px dashed #B23F25"></span>Sahibi yok</span>
+      </sc-if>
+      <sc-if value="{{ claimed }}" hint-placeholder-val="{{ false }}">
+        <span role="status" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF; color: #1C6E48; font-size: 15px; font-weight: 800"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 999px; background: #2FA36B"></span>Mehmet üstlendi</span>
+      </sc-if>
+    </div>
+
+    <section aria-label="Görev bilgisi" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(22,33,58,0.06)">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; background: #FFD9C2; color: #7A3A16; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center">A</span>
+        <span style="font-size: 15px; font-weight: 700">Ayşe ekledi</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(22,33,58,0.06)">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; background: #EAF0FD; color: #2552C4; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+        <span style="font-size: 15px; font-weight: 700">Bugün 14:05</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(22,33,58,0.06)">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; background: #EEEFFF; color: #4044B8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg></span>
+        <span style="font-size: 15px; font-weight: 700">AI · onaylı</span>
+      </div>
+    </section>
+
+    <section aria-label="Kaynak" style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 22px; background: #FFFFFF">
+      <button type="button" onClick="{{ toggle }}" aria-expanded="{{ openAria }}" aria-label="Kaynak: Ayşe'nin sesli notu" style="width: 100%; min-height: 48px; border: none; background: transparent; padding: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; color: #16213A">
+        <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: #EAF0FD; color: #2552C4; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
+        <svg width="150" height="26" viewBox="0 0 150 26" aria-hidden="true"><g fill="#9DB3E6"><rect x="0" y="10" width="4" height="6" rx="2"></rect><rect x="8" y="6" width="4" height="14" rx="2"></rect><rect x="16" y="2" width="4" height="22" rx="2"></rect><rect x="24" y="8" width="4" height="10" rx="2"></rect><rect x="32" y="4" width="4" height="18" rx="2"></rect><rect x="40" y="9" width="4" height="8" rx="2"></rect><rect x="48" y="1" width="4" height="24" rx="2"></rect><rect x="56" y="6" width="4" height="14" rx="2"></rect><rect x="64" y="9" width="4" height="8" rx="2"></rect><rect x="72" y="4" width="4" height="18" rx="2"></rect><rect x="80" y="8" width="4" height="10" rx="2"></rect><rect x="88" y="5" width="4" height="16" rx="2"></rect><rect x="96" y="10" width="4" height="6" rx="2"></rect><rect x="104" y="3" width="4" height="20" rx="2"></rect><rect x="112" y="7" width="4" height="12" rx="2"></rect><rect x="120" y="10" width="4" height="6" rx="2"></rect><rect x="128" y="8" width="4" height="10" rx="2"></rect><rect x="136" y="11" width="4" height="4" rx="2"></rect></g></svg>
+        <span style="flex: 1; text-align: right; font-size: 14px; font-weight: 700; color: #5A6478">Kaynak</span>
+      </button>
+      <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #2B3550"><mark style="background: #FDE3D9; color: #16213A; border-radius: 4px; padding: 0 2px">İlaçları bitmek üzere, eczaneden alınması gerekiyor.</mark></p>
+      </sc-if>
+    </section>
+  </main>
+
+  <footer style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6EAF2">
+    <sc-if value="{{ unclaimed }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ claim }}" style="width: 100%; height: 64px; border: none; border-radius: 22px; background: #2C5BD0; color: #FFFFFF; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 12px 26px rgba(44,91,208,0.3)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Ben üstleniyorum</button>
+    </sc-if>
+    <sc-if value="{{ claimed }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 10px">
+        <button type="button" onClick="{{ unclaim }}" style="height: 64px; padding: 0 18px; border: 2px solid #DCE2EC; border-radius: 22px; background: #FFFFFF; color: #16213A; font-size: 16px; font-weight: 700; cursor: pointer">Vazgeç</button>
+        <a href="SadePanelCekmece.dc.html" style="flex: 1; height: 64px; box-sizing: border-box; border-radius: 22px; background: #E3F6EC; color: #1C6E48; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">Akışa dön</a>
+      </div>
+    </sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"durum":{"editor":"enum","options":["Bekliyor","Üstlenildi"],"default":"Bekliyor"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const claimed = s.claimed !== undefined ? s.claimed : (this.props.durum === 'Üstlenildi');
+    const open = !!s.open;
+    return {
+      claimed: claimed,
+      unclaimed: !claimed,
+      open: open,
+      openAria: open ? 'true' : 'false',
+      toggle: () => this.setState({ open: !open }),
+      claim: () => this.setState({ claimed: true }),
+      unclaim: () => this.setState({ claimed: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
