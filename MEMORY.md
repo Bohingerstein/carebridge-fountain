@@ -130,6 +130,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - **Rol hapı** "Organizatö/r" diye bölünüyordu; tek satır yapıldı.
   - **Sade mod boyutları** (Karar #68), kullanıcının "kocaman olmuş" geri bildirimiyle.
   - Test sırasında Zeynep → Zeynep bir devir kaydı oluştu (`opened`), canlı veritabanında duruyor. Devir listesinde "Nöroloji randevusu" birden çok kez görünüyor: önceki denemelerden kalan görevler.
+- **Demo sıfırlama (12:50):** Kullanıcı onayıyla `reset_demo_day()` çalıştırıldı; test artıkları (Zeynep → Zeynep devri, tekrarlanan görevler) da bununla silindi. Doğrulama: 3 görev, 0 devir/mesaj/bildirim, 1 doz kaydı (07:30 verildi, 08:00 tansiyon işaretsiz), 4 etkin ilaç, Dikkat Listesi 4 madde (Pirinç dahil).
 
 ## Karar defteri
 
@@ -208,7 +209,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 
 **Yeni oturum buradan başlar.** 12:50 itibarıyla P0–P4 ve Blok 11 tamam, push yapıldı. Demo teslimi **29 Kasım 14:00**, sunum 15:00–16:00.
 
-1. **Demo öncesi:** Telefonda Nermin oturumu açık; demo için Ayşe ile giriş yapılır. Sonra kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). 08:30'dan sonra yapılan reset'te bant hemen görünür, bildirim 5 dakika içinde gelir. "Pirinç" Dikkat maddesi kullanıcı denemesinden geldi ve kullanıcı kalmasını seçti (12:35); reset Dikkat Listesi'ne dokunmaz.
+1. **Demo öncesi:** Telefonda Nermin oturumu açık; demo için Ayşe ile giriş yapılır. `reset_demo_day()` 12:50'de çalıştırıldı; demodan önce yeni deneme yapılırsa kullanıcı onayıyla tekrar çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). 08:30'dan sonra yapılan reset'te bant hemen görünür, bildirim 5 dakika içinde gelir. "Pirinç" Dikkat maddesi kullanıcı denemesinden geldi ve kullanıcı kalmasını seçti (12:35); reset Dikkat Listesi'ne dokunmaz.
 
 **Ortam ve çalışma notları (yeni oturum için):**
 - Supabase CLI komutları `env -u SUPABASE_ACCESS_TOKEN npx supabase … --remote` ile çalışır. Kullanıcı ortamındaki eski token girişi eziyor.
