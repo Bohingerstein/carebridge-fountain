@@ -72,7 +72,7 @@ Tüm zamanlar `timestamptz`. İş kuralları `Europe/Istanbul` saat dilimine gö
 | `care_recipients` | `name`, `relation_label`, `birth_year`, `blood_type`, `family_doctor`, `emergency_phone` | MVP'de çember başına bir kişi |
 | `circle_members` | `recipient_id`, `user_id`, `role` (`organizer`/`caregiver`/`viewer`), `is_professional`, `simple_mode` | RLS'in temeli |
 | `invites` | `recipient_id`, `code` (6 hane, benzersiz), `role`, `used_by`, `used_at`, `revoked_at` | Süresiz. `redeem_invite(code)` ile kullanılır, `revoke_invite(id)` ile organizatör iptal eder |
-| `attention_items` | `recipient_id`, `category`, `text`, `source` (`family`/`doctor`), `sort_order` | AI yazamaz (§5) |
+| `attention_items` | `recipient_id`, `category`, `text`, `source` (`family`/`doctor`), `sort_order`, `source_message_id`, `ai_generated`, `confirmed_by` | AI doğrudan yazamaz; AI önerisi yalnızca organizatör onayıyla `confirm_extraction` üzerinden girer (Karar #63) |
 | `care_schedule` | `recipient_id`, `weekday` (1 = Pzt … 7 = Paz), `handover_time`, `member_id` | Her satır bir **geçiştir**: o gün o saatte sorumluluk `member_id`'ye geçer. `(recipient_id, weekday, handover_time)` benzersiz. Devir zamanlayıcısının girdisi |
 | `messages` | `recipient_id`, `author_id`, `input_type` (`text`/`voice`), `body` | Her kaydın kaynağı |
 | `ai_extractions` | `message_id`, `status` (`proposed`/`confirmed`/`discarded`), `proposal` (jsonb), `model`, `latency_ms`, `input_tokens`, `output_tokens` | Onay öncesi tek bekleme alanı |
@@ -116,7 +116,7 @@ Ortak kurallar:
 - **Tahmini maliyet:** Bir çıkarım ~1.5K girdi + ~0.5K çıktı token ≈ $0.004. Bu bir tahmindir; gerçek değer `ai_extractions` tablosundaki token alanlarından okunur.
 - **Prompt kuralları:**
   - Doz, teşhis, tedavi ya da ilaç etkileşimi yorumu yapılmaz.
-  - Dikkat Listesi'ne içerik önerilmez.
+  - Dikkat Listesi maddesi (`type: attention`) yalnızca mesajda kural olarak söylenen kısıt ya da alerjiden, kullanıcının kendi kelimeleriyle önerilir. Model gerekçe, etkileşim ya da mesajda olmayan yiyecek/ilaç ekleyemez; sunucu başlığın kelimelerini mesajda arar, bulamazsa maddeyi atar. `attention_source` mesajda doktor geçmiyorsa `family`'dir. Yazma yalnızca organizatörün onayıyla olur (Karar #63).
   - Mesajda olmayan bilgi uydurulmaz. Belirsiz alan `null` bırakılır ve `questions` listesine eklenir.
 
 ### 6.1 `extract-care-info`
@@ -228,7 +228,7 @@ Kaçırılan doz bildirimi en geç planlanan saatten 35 dk sonra oluşur (30 dk 
 - **Metrik:** Karşılaştırılan alanlar `type`, `due_at` (dakika hassasiyeti, sabit "şimdi" değeriyle) ve `assignee_member_id`. `title` serbest metin olduğu için ölçüme girmez. Doğruluk = doğru alan / toplam beklenen alan. Fazladan üretilen öğeler yanlış sayılır.
 - **Ne zaman çalışır:** Tek komutla çalışır. Prompt ya da şema değiştiğinde zorunludur (CLAUDE.md). Her çalıştırma gerçek API çağrısı yapar (~$0.08).
 - **Birim testleri:** Çıkarım doğrulama kuralları (§6.1), devir `ref_id` filtresi (§6.2), Dart model dönüşümleri.
-- **RLS testleri:** Görüntüleyici yazamaz, çember dışı kullanıcı okuyamaz, istemci `attention_items` tablosuna AI kaynaklı yazamaz.
+- **RLS testleri:** Görüntüleyici yazamaz, çember dışı kullanıcı okuyamaz, `attention_items` tablosuna AI önerisi yalnızca organizatörün `confirm_extraction` çağrısıyla girer.
 - **Uçtan uca demo kontrolü:** Intent'teki 3 sahne seed verisiyle sıfırdan oynatılır. Dokunuş sayıları DESIGN.md'deki ölçütlere uyar.
 
 ## 12. Ortamlar ve yapılandırma

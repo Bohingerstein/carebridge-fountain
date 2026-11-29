@@ -40,7 +40,7 @@ Flutter (Dart; iOS + Android) · Riverpod · go_router · Supabase (Auth, Postgr
 ## Yapma
 
 - AI'ın önerdiği kaydı kullanıcı onayı olmadan veritabanına yazma.
-- AI'a ilaç dozu, teşhis, tedavi ya da ilaç etkileşimi ürettirme. Dikkat Listesi'ne AI içerik yazmasın; bu listeyi yalnızca aile ya da doktor girer.
+- AI'a ilaç dozu, teşhis, tedavi ya da ilaç etkileşimi ürettirme. Dikkat Listesi'ne AI kendi içeriğini yazmasın: AI yalnızca kullanıcının mesajında kural olarak söylenen kısıtı, kullanıcının kelimeleriyle taslak olarak önerir; madde organizatör onaylayınca yazılır (Karar #63).
 - Claude API'yi Flutter uygulamasından doğrudan çağırma. API anahtarı uygulama koduna girmez.
 - Secret, `.env` ya da Supabase service role anahtarı commit etme. Repoya yalnızca `.env.example` girer.
 - RLS'i kapatma ya da devre dışı bırakan politika yazma.
