@@ -122,7 +122,10 @@ class _Panel extends ConsumerWidget {
           left: AppSpacing.gutter,
           right: AppSpacing.gutter,
           bottom: AppSpacing.md,
-          child: membership.canWrite ? _MessageBar(onTap: () => context.push(Routes.addInfo)) : const SizedBox.shrink(),
+          child: membership.canWrite ? _MessageBar(
+                  onTap: () => context.push(Routes.addInfo),
+                  onMic: () => context.push(Routes.addInfoVoice),
+                ) : const SizedBox.shrink(),
         ),
       ],
     );
@@ -360,11 +363,12 @@ class _EntryList extends StatelessWidget {
   }
 }
 
-/// Floating "Mesaj yaz ya da konuş" bar; opens mockup 2. Voice arrives in ROADMAP block 9.
+/// Floating "Mesaj yaz ya da konuş" bar; opens mockup 2. The mic opens it listening.
 class _MessageBar extends StatelessWidget {
-  const _MessageBar({required this.onTap});
+  const _MessageBar({required this.onTap, required this.onMic});
 
   final VoidCallback onTap;
+  final VoidCallback onMic;
 
   @override
   Widget build(BuildContext context) {
@@ -387,7 +391,7 @@ class _MessageBar extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                child: IconButton(onPressed: onTap, icon: const Icon(Icons.mic_none, color: AppColors.onPrimary)),
+                child: IconButton(onPressed: onMic, icon: const Icon(Icons.mic_none, color: AppColors.onPrimary)),
               ),
             ],
           ),

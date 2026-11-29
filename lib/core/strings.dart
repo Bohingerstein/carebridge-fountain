@@ -248,6 +248,12 @@ abstract final class S {
   static const note = 'Not';
   static const voiceNoteButton = 'Sesli not';
   static const noteHint = 'Ne gözlemledin? (ör. yarısını yedi)';
+
+  // Voice input (FR-19)
+  static const listening = 'Dinliyorum… Bitirince durdur.';
+  static const speak = 'Konuş';
+  static const stopListening = 'Dinlemeyi durdur';
+  static const voiceUnavailable = 'Konuşma tanıma şu an kullanılamıyor. Yazarak devam edebilirsin.';
   static const noteSaved = 'Not kaydedildi.';
   static const allDone = 'Bugünün işleri tamam. Teşekkürler!';
   static const attentionShort = 'Dikkat';

@@ -28,6 +28,7 @@ abstract final class Routes {
   static const medications = '/ilaclar';
   static const circle = '/aile';
   static const addInfo = '/bilgi-ekle';
+  static const addInfoVoice = '/bilgi-ekle?sesli=1';
   static String task(String id) => '/gorev/$id';
   static String handoff(String id) => '/devir/$id';
 }
@@ -67,7 +68,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
       GoRoute(path: Routes.noCircle, builder: (_, _) => const NoCircleScreen()),
       GoRoute(path: Routes.simpleMode, builder: (_, _) => const SimpleModeScreen()),
-      GoRoute(path: Routes.addInfo, builder: (_, _) => const AddInfoScreen()),
+      GoRoute(
+        path: Routes.addInfo,
+        builder: (_, state) => AddInfoScreen(startVoice: state.uri.queryParameters['sesli'] == '1'),
+      ),
       GoRoute(path: '/devir/:id', builder: (_, state) => HandoffScreen(handoffId: state.pathParameters['id']!)),
       GoRoute(path: '/gorev/:id', builder: (_, state) => TaskDetailScreen(taskId: state.pathParameters['id']!)),
       StatefulShellRoute.indexedStack(

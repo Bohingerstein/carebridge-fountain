@@ -5,6 +5,7 @@ import '../../core/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text.dart';
+import '../../core/voice.dart';
 import '../../core/widgets.dart';
 import '../../data/care_repository.dart';
 import '../../data/models.dart';
@@ -145,6 +146,7 @@ class _SimpleMode extends ConsumerWidget {
               label: item.at.isBefore(now.add(_nowWindow)) ? S.now : S.next,
               onDone: () => markDone(item),
               onNote: () => _addNote(context, ref, rid),
+              onVoiceNote: () => _addNote(context, ref, rid, voice: true),
             )
           else
             _CompactCard(item: item),
@@ -154,13 +156,13 @@ class _SimpleMode extends ConsumerWidget {
     );
   }
 
-  Future<void> _addNote(BuildContext context, WidgetRef ref, String rid) async {
+  Future<void> _addNote(BuildContext context, WidgetRef ref, String rid, {bool voice = false}) async {
     final text = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card))),
-      builder: (_) => const _NoteSheet(),
+      builder: (_) => _NoteSheet(voice: voice),
     );
     if (text == null || text.isEmpty) return;
     try {
@@ -173,8 +175,11 @@ class _SimpleMode extends ConsumerWidget {
 }
 
 /// Owns its controller so it is disposed only after the sheet's closing animation.
+/// With [voice] it starts dictating at once (FR-19); the text stays editable.
 class _NoteSheet extends StatefulWidget {
-  const _NoteSheet();
+  const _NoteSheet({required this.voice});
+
+  final bool voice;
 
   @override
   State<_NoteSheet> createState() => _NoteSheetState();
@@ -182,6 +187,7 @@ class _NoteSheet extends StatefulWidget {
 
 class _NoteSheetState extends State<_NoteSheet> {
   final _controller = TextEditingController();
+  bool _listening = false;
 
   @override
   void dispose() {
@@ -189,7 +195,10 @@ class _NoteSheetState extends State<_NoteSheet> {
     super.dispose();
   }
 
-  void _save() => Navigator.pop(context, _controller.text.trim());
+  Future<void> _save() async {
+    if (_listening) await VoiceInput.instance.stop();
+    if (mounted) Navigator.pop(context, _controller.text.trim());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -206,13 +215,26 @@ class _NoteSheetState extends State<_NoteSheet> {
         children: [
           Text(S.note, style: AppText.heading),
           const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _save(),
-            style: AppText.bodyRegular,
-            decoration: const InputDecoration(hintText: S.noteHint),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  autofocus: !widget.voice,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _save(),
+                  style: AppText.bodyRegular,
+                  decoration: InputDecoration(hintText: _listening ? S.listening : S.noteHint),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              MicButton(
+                controller: _controller,
+                autoStart: widget.voice,
+                size: AppSize.buttonInline,
+                onListeningChanged: (v) => setState(() => _listening = v),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton(onPressed: _save, child: const Text(S.save)),
@@ -263,12 +285,19 @@ class _CompactCard extends StatelessWidget {
 }
 
 class _CurrentCard extends StatelessWidget {
-  const _CurrentCard({required this.item, required this.label, required this.onDone, required this.onNote});
+  const _CurrentCard({
+    required this.item,
+    required this.label,
+    required this.onDone,
+    required this.onNote,
+    required this.onVoiceNote,
+  });
 
   final _Item item;
   final String label;
   final VoidCallback onDone;
   final VoidCallback onNote;
+  final VoidCallback onVoiceNote;
 
   @override
   Widget build(BuildContext context) {
@@ -305,11 +334,26 @@ class _CurrentCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          OutlinedButton.icon(
-            onPressed: onNote,
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.buttonInline)),
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text(S.note),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onNote,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.buttonInline)),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text(S.note),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onVoiceNote,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.buttonInline)),
+                  icon: const Icon(Icons.mic_none),
+                  label: const Text(S.voiceNoteButton),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -8,6 +8,7 @@ import '../../core/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text.dart';
+import '../../core/voice.dart';
 import '../../core/widgets.dart';
 import '../../data/care_repository.dart';
 import '../../data/models.dart';
@@ -16,7 +17,10 @@ import '../../data/repositories.dart';
 /// Mockup 2: write a message, review AI proposals, confirm. Nothing is saved
 /// until the user confirms (FR-09).
 class AddInfoScreen extends ConsumerStatefulWidget {
-  const AddInfoScreen({super.key});
+  const AddInfoScreen({super.key, this.startVoice = false});
+
+  /// Opened from the panel's mic: start listening right away (FR-19).
+  final bool startVoice;
 
   @override
   ConsumerState<AddInfoScreen> createState() => _AddInfoScreenState();
@@ -30,6 +34,8 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
   final Set<int> _accepted = {};
   bool _busy = false;
   bool _slow = false;
+  bool _voice = false;
+  bool _listening = false;
   String? _error;
   Timer? _slowTimer;
 
@@ -43,6 +49,7 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
   Future<void> _send(Membership m) async {
     final text = _input.text.trim();
     if (text.isEmpty || _busy) return;
+    if (_listening) await VoiceInput.instance.stop();
     setState(() {
       _busy = true;
       _slow = false;
@@ -50,13 +57,14 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
     });
     _slowTimer = Timer(const Duration(seconds: 6), () => mounted ? setState(() => _slow = true) : null);
     try {
-      final (message, extraction) = await ref.read(careRepositoryProvider).sendMessage(m.recipient.id, text);
+      final (message, extraction) = await ref.read(careRepositoryProvider).sendMessage(m.recipient.id, text, voice: _voice);
       setState(() {
         _message = message;
         _extraction = extraction;
         _items = extraction.items;
         _accepted.clear();
         _input.clear();
+        _voice = false;
       });
     } catch (_) {
       setState(() => _error = S.aiFailed);
@@ -173,7 +181,15 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
               color: AppColors.surface,
               padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.md, AppSpacing.gutter, AppSpacing.lg),
               child: _extraction == null
-                  ? _Composer(controller: _input, busy: _busy, onSend: () => _send(membership))
+                  ? _Composer(
+                      controller: _input,
+                      busy: _busy,
+                      listening: _listening,
+                      startVoice: widget.startVoice,
+                      onVoice: () => _voice = true,
+                      onListeningChanged: (v) => setState(() => _listening = v),
+                      onSend: () => _send(membership),
+                    )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -428,10 +444,22 @@ class _Row extends StatelessWidget {
 }
 
 class _Composer extends StatelessWidget {
-  const _Composer({required this.controller, required this.busy, required this.onSend});
+  const _Composer({
+    required this.controller,
+    required this.busy,
+    required this.listening,
+    required this.startVoice,
+    required this.onVoice,
+    required this.onListeningChanged,
+    required this.onSend,
+  });
 
   final TextEditingController controller;
   final bool busy;
+  final bool listening;
+  final bool startVoice;
+  final VoidCallback onVoice;
+  final ValueChanged<bool> onListeningChanged;
   final VoidCallback onSend;
 
   @override
@@ -442,12 +470,19 @@ class _Composer extends StatelessWidget {
         Expanded(
           child: TextField(
             controller: controller,
-            autofocus: true,
+            autofocus: !startVoice,
             minLines: 1,
             maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: S.messageHint),
+            decoration: InputDecoration(hintText: listening ? S.listening : S.messageHint),
           ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        MicButton(
+          controller: controller,
+          autoStart: startVoice,
+          onVoice: onVoice,
+          onListeningChanged: onListeningChanged,
         ),
         const SizedBox(width: AppSpacing.sm),
         SizedBox.square(
