@@ -86,21 +86,28 @@ class _SimpleMode extends ConsumerWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.gutter),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.xl - 2, AppSpacing.gutter, AppSpacing.xl),
       children: [
         Row(
           children: [
+            Semantics(
+              label: S.todayCount(items.length, doneCount),
+              child: ProgressRing(
+                value: items.isEmpty ? 0 : doneCount / items.length,
+                size: AppSize.ringSimple,
+                stroke: AppSize.ringSimpleStroke,
+                center: ExcludeSemantics(child: RingCount(done: doneCount, total: items.length, large: false)),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.lg),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(S.greetingFor(now, membership.profile.fullName), style: AppText.title),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(S.todayCount(items.length, doneCount), style: AppText.meta),
-                ],
+              child: Text(
+                '${S.greetingFor(now, '').trim()}\n${membership.profile.fullName}',
+                style: AppText.titleLg,
               ),
             ),
             PopupMenuButton<void>(
+              tooltip: S.logout,
               child: MemberAvatar(name: membership.profile.fullName, colorHex: membership.profile.color),
               itemBuilder: (_) => [
                 PopupMenuItem(
@@ -111,50 +118,62 @@ class _SimpleMode extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.cardPadding),
-          decoration: BoxDecoration(
-            color: AppColors.attention,
-            borderRadius: BorderRadius.circular(AppRadius.inner),
-            border: Border.all(color: AppColors.attentionInk.withValues(alpha: 0.2)),
+        const SizedBox(height: AppSpacing.lg),
+        if (attention.isNotEmpty) _AttentionGrid(items: attention),
+        const SizedBox(height: AppSpacing.lg),
+        for (var i = 0; i < items.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+            child: items[i] == current
+                ? TimelineRow(
+                    isFirst: i == 0,
+                    isLast: i == items.length - 1,
+                    dotSize: AppSize.dotSimple,
+                    alignTop: true,
+                    dot: TimelineDot(kind: DotKind.now, icon: _iconFor(items[i]), size: AppSize.dotSimple),
+                    child: _CurrentCard(
+                      item: items[i],
+                      label: items[i].at.isBefore(now.add(_nowWindow)) ? S.now : S.next,
+                      onDone: () => markDone(items[i]),
+                      onNote: () => _addNote(context, ref, rid),
+                      onVoiceNote: () => _addNote(context, ref, rid, voice: true),
+                    ),
+                  )
+                : TimelineRow(
+                    isFirst: i == 0,
+                    isLast: i == items.length - 1,
+                    dotSize: AppSize.dotSimple,
+                    dot: TimelineDot(
+                      kind: items[i].isDone ? DotKind.done : DotKind.upcoming,
+                      icon: _iconFor(items[i]),
+                      size: AppSize.dotSimple,
+                    ),
+                    child: _CompactRow(item: items[i]),
+                  ),
           ),
-          child: Row(
-            children: [
-              const Icon(Icons.shield_outlined, color: AppColors.attentionInk),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(S.attentionShort, style: AppText.body.copyWith(color: AppColors.attentionInk)),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(attention.map((i) => i.text).join(' · '),
-                        style: AppText.bodyRegular.copyWith(color: AppColors.attentionInk)),
-                  ],
-                ),
-              ),
-            ],
+        if (current == null && items.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.lgx),
+            decoration: BoxDecoration(color: AppColors.success, borderRadius: BorderRadius.circular(AppRadius.tile)),
+            child: Text(
+              S.allDone,
+              textAlign: TextAlign.center,
+              style: AppText.titleSm.copyWith(color: AppColors.successInk),
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.cardGap),
-        if (current == null && items.isNotEmpty) AppCard(child: Text(S.allDone, style: AppText.body)),
-        for (final item in items) ...[
-          if (item == current)
-            _CurrentCard(
-              item: item,
-              label: item.at.isBefore(now.add(_nowWindow)) ? S.now : S.next,
-              onDone: () => markDone(item),
-              onNote: () => _addNote(context, ref, rid),
-              onVoiceNote: () => _addNote(context, ref, rid, voice: true),
-            )
-          else
-            _CompactCard(item: item),
-          const SizedBox(height: AppSpacing.cardGap),
-        ],
       ],
     );
   }
+
+  static IconData _iconFor(_Item item) => item.dose != null
+      ? Icons.medication_outlined
+      : switch (item.task?.type) {
+          TaskType.appointment => Icons.calendar_today_outlined,
+          TaskType.supply => Icons.inventory_2_outlined,
+          TaskType.observation => Icons.visibility_outlined,
+          TaskType.reportDeadline => Icons.description_outlined,
+          _ => Icons.check_circle_outline,
+        };
 
   Future<void> _addNote(BuildContext context, WidgetRef ref, String rid, {bool voice = false}) async {
     final text = await showModalBottomSheet<String>(
@@ -244,41 +263,90 @@ class _NoteSheetState extends State<_NoteSheet> {
   }
 }
 
-class _CompactCard extends StatelessWidget {
-  const _CompactCard({required this.item});
+/// Dikkat items as large amber tiles, two per row (mockup 04).
+class _AttentionGrid extends StatelessWidget {
+  const _AttentionGrid({required this.items});
+
+  final List<AttentionItem> items;
+
+  static IconData _icon(AttentionCategory c) => switch (c) {
+        AttentionCategory.avoid => Icons.no_food_outlined,
+        AttentionCategory.allergy => Icons.shield_outlined,
+        AttentionCategory.noCombine => Icons.medication_outlined,
+        _ => Icons.info_outline,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i += 2) {
+      rows.add(Padding(
+        padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.sm + 2),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _tile(items[i])),
+              const SizedBox(width: AppSpacing.sm + 2),
+              Expanded(child: i + 1 < items.length ? _tile(items[i + 1]) : const SizedBox.shrink()),
+            ],
+          ),
+        ),
+      ));
+    }
+    return Semantics(
+      label: S.attentionList,
+      container: true,
+      child: Column(children: rows),
+    );
+  }
+
+  Widget _tile(AttentionItem item) => Container(
+        constraints: const BoxConstraints(minHeight: AppSize.buttonSimpleMode),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mdl, vertical: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.attention,
+          borderRadius: BorderRadius.circular(AppRadius.tile - 2),
+          border: Border.all(color: AppColors.attentionInk.withValues(alpha: 0.2), width: AppSize.lineWidth),
+        ),
+        child: Row(
+          children: [
+            Icon(_icon(item.category), color: AppColors.attentionInk, size: AppSize.iconLarge),
+            const SizedBox(width: AppSpacing.sm + 2),
+            Expanded(child: Text(item.text, style: AppText.bodyLg.copyWith(color: AppColors.attentionInk))),
+          ],
+        ),
+      );
+}
+
+/// Done or upcoming item next to its dot: "08:00  İlaç".
+class _CompactRow extends StatelessWidget {
+  const _CompactRow({required this.item});
 
   final _Item item;
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        children: [
-          Container(
-            width: AppSize.iconBadge,
-            height: AppSize.iconBadge,
-            decoration: BoxDecoration(
-              color: item.isDone ? AppColors.success : AppColors.primarySoft,
-              shape: BoxShape.circle,
+    return Semantics(
+      label: item.isDone
+          ? '${item.title}, ${S.doneAt(item.doneAt == null ? S.hhmm(item.at) : S.hhmm(item.doneAt!))}'
+          : '${S.hhmm(item.at)} ${item.title}',
+      child: ExcludeSemantics(
+        child: Wrap(
+          spacing: AppSpacing.mdl,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              S.hhmm(item.at),
+              style: AppText.bodyLg.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.inkMuted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-            child: Icon(item.isDone ? Icons.check : Icons.schedule,
-                color: item.isDone ? AppColors.successInk : AppColors.primaryText),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.title, style: AppText.heading),
-                Text(
-                  item.isDone ? S.doneAt(item.doneAt == null ? '' : S.hhmm(item.doneAt!)) : S.hhmm(item.at),
-                  style: AppText.body.copyWith(color: item.isDone ? AppColors.successInk : AppColors.primaryText),
-                ),
-              ],
-            ),
-          ),
-        ],
+            Text(item.title, style: AppText.bodyLg.copyWith(color: item.isDone ? AppColors.ink : AppColors.neutralInk)),
+          ],
+        ),
       ),
     );
   }
@@ -301,54 +369,52 @@ class _CurrentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondary = OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(AppSize.buttonPrimary),
+      side: const BorderSide(color: AppColors.outline, width: AppSize.lineWidth),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.inner)),
+      textStyle: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700),
+    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.primary, width: 1.5),
+        boxShadow: const [BoxShadow(color: AppColors.shadowCard, blurRadius: 28, offset: Offset(0, 12))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('${S.hhmm(item.at)} · $label', style: AppText.body.copyWith(color: AppColors.primaryText)),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              RecordIcon(type: item.dose != null ? TaskType.supply : TaskType.task, size: AppSize.avatarLarge),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(item.title, style: AppText.titleSm)),
-            ],
+          Text(
+            '${S.hhmm(item.at)} · ${label.toLowerCase()}',
+            style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryText),
           ),
-          if (item.detail != null && item.detail!.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(item.detail!, style: AppText.bodyRegular.copyWith(color: AppColors.inkMuted)),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          SizedBox(
+          Text(item.title, style: AppText.title),
+          if (item.detail != null && item.detail!.isNotEmpty)
+            Text(item.detail!, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700, color: AppColors.attentionInk)),
+          const SizedBox(height: AppSpacing.md),
+          RaisedPrimaryButton(
+            label: S.done,
+            icon: Icons.check_rounded,
             height: AppSize.buttonSimpleMode,
-            child: FilledButton.icon(
-              onPressed: onDone,
-              icon: const Icon(Icons.check),
-              label: Text(S.done, style: AppText.heading.copyWith(color: AppColors.onPrimary)),
-            ),
+            onPressed: onDone,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: onNote,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.buttonInline)),
+                  style: secondary,
                   icon: const Icon(Icons.edit_outlined),
                   label: const Text(S.note),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: onVoiceNote,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.buttonInline)),
+                  style: secondary,
                   icon: const Icon(Icons.mic_none),
                   label: const Text(S.voiceNoteButton),
                 ),
