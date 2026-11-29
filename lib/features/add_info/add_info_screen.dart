@@ -74,9 +74,12 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
     }
   }
 
-  Future<void> _confirm({required bool all}) async {
+  /// v2: the toggles select rows; the footer button saves the selection, or
+  /// every row when nothing is selected ("Hepsini onayla").
+  Future<void> _confirm() async {
     final extraction = _extraction;
     if (extraction == null || _busy) return;
+    final all = _accepted.isEmpty || _accepted.length == _items.length;
     final chosen = all ? _items : [for (var i = 0; i < _items.length; i++) if (_accepted.contains(i)) _items[i]];
     setState(() => _busy = true);
     try {
@@ -87,7 +90,7 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
         await repo.confirmExtraction(extraction.id, chosen);
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.saved(_rowCount(chosen)))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.saved(chosen.length))));
       context.pop();
     } catch (_) {
       setState(() => _error = S.genericError);
@@ -98,7 +101,6 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
 
   void _toggle(int index) {
     setState(() => _accepted.contains(index) ? _accepted.remove(index) : _accepted.add(index));
-    if (_accepted.length == _items.length) _confirm(all: true);
   }
 
   Future<void> _edit(int index, List<Member> members) async {
@@ -120,41 +122,31 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
     });
   }
 
-  /// The mockup shows an appointment's assignee as its own row ("Sorumlu: Mehmet").
-  static int _rowCount(List<ProposalItem> items) =>
-      items.length + items.where((i) => i.type != TaskType.observation && i.assigneeId != null).length;
-
   @override
   Widget build(BuildContext context) {
     final membership = ref.watch(membershipProvider).value;
     if (membership == null) return const Scaffold(body: AsyncStateView.loading());
     final members = ref.watch(membersProvider(membership.recipient.id)).value ?? const <Member>[];
-    final relation = membership.recipient.relationLabel ?? membership.recipient.name;
+    final selected = _accepted.length;
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.md, AppSpacing.gutter, AppSpacing.md),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
               child: Row(
                 children: [
-                  _SquareButton(icon: Icons.arrow_back, onTap: () => context.pop()),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(S.addInfoTitle, style: AppText.heading),
-                        Text('$relation · ${membership.recipient.name}', style: AppText.meta),
-                      ],
-                    ),
-                  ),
+                  PlainIconButton(icon: Icons.arrow_back, tooltip: S.back, onPressed: () => context.pop()),
+                  Expanded(child: Text(S.addInfoTitle, style: AppText.heading.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center)),
                   const SizedBox(width: AppSize.buttonInline),
                 ],
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sm, AppSpacing.gutter, AppSpacing.xl),
                 children: [
                   if (_message != null) _Bubble(message: _message!, author: membership.profile.fullName),
                   if (_busy && _extraction == null) _Thinking(slow: _slow),
@@ -163,23 +155,20 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
                       items: _items,
                       members: members,
                       accepted: _accepted,
-                      questions: _extraction!.questions,
-                      rowCount: _rowCount(_items),
                       onToggle: _toggle,
                       onEdit: (i) => _edit(i, members),
                     ),
+                  if (_extraction != null)
+                    for (final q in _extraction!.questions) _Question(text: q),
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.md),
                       child: Text(_error!, style: AppText.meta.copyWith(color: AppColors.dangerInk)),
                     ),
-                  const SizedBox(height: AppSpacing.xl),
                 ],
               ),
             ),
-            Container(
-              color: AppColors.surface,
-              padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.md, AppSpacing.gutter, AppSpacing.lg),
+            FooterBar(
               child: _extraction == null
                   ? _Composer(
                       controller: _input,
@@ -196,41 +185,22 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.lock_outline, size: AppSpacing.lg, color: AppColors.inkMuted),
-                            const SizedBox(width: AppSpacing.xs),
-                            Flexible(child: Text(S.lockNote, style: AppText.meta)),
+                            const Icon(Icons.lock_outline, size: AppSize.iconSmall - 4, color: AppColors.inkMuted),
+                            const SizedBox(width: AppSpacing.xs + 2),
+                            Flexible(child: Text(S.lockNote, style: AppText.meta.copyWith(fontWeight: FontWeight.w600))),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        FilledButton(
-                          onPressed: _busy || _items.isEmpty ? null : () => _confirm(all: true),
-                          child: Text(S.confirmAll),
+                        const SizedBox(height: AppSpacing.sm),
+                        RaisedPrimaryButton(
+                          label: selected == 0 || selected == _items.length ? S.confirmEverything : S.confirmSelected(selected),
+                          busy: _busy,
+                          onPressed: _items.isEmpty ? null : _confirm,
                         ),
                       ],
                     ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SquareButton extends StatelessWidget {
-  const _SquareButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.button),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        onTap: onTap,
-        child: SizedBox.square(dimension: AppSize.buttonInline, child: Icon(icon, color: AppColors.ink)),
       ),
     );
   }
@@ -248,14 +218,14 @@ class _Bubble extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Container(
-          margin: const EdgeInsets.only(left: AppSpacing.xxl),
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          margin: const EdgeInsets.only(left: AppSpacing.xxl * 2),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           decoration: const BoxDecoration(
             color: AppColors.primary,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(AppRadius.card),
-              topRight: Radius.circular(AppRadius.card),
-              bottomLeft: Radius.circular(AppRadius.card),
+              topLeft: Radius.circular(AppRadius.cardLarge),
+              topRight: Radius.circular(AppRadius.cardLarge),
+              bottomLeft: Radius.circular(AppRadius.cardLarge),
               bottomRight: Radius.circular(AppSpacing.sm),
             ),
           ),
@@ -300,8 +270,6 @@ class _ProposalCard extends StatelessWidget {
     required this.items,
     required this.members,
     required this.accepted,
-    required this.questions,
-    required this.rowCount,
     required this.onToggle,
     required this.onEdit,
   });
@@ -309,55 +277,29 @@ class _ProposalCard extends StatelessWidget {
   final List<ProposalItem> items;
   final List<Member> members;
   final Set<int> accepted;
-  final List<String> questions;
-  final int rowCount;
   final ValueChanged<int> onToggle;
   final ValueChanged<int> onEdit;
 
-  String _label(ProposalItem item) => switch (item.type) {
-        TaskType.appointment => S.typeAppointment,
-        TaskType.supply => '${S.typeTask} · ${S.waiting}',
-        TaskType.task => '${S.typeTask} · ${S.waiting}',
-        TaskType.observation => '${S.typeObservation} · ${S.todayLower}',
-        TaskType.reportDeadline => S.typeReport,
+  /// Small line above the title: when for appointments, type and state otherwise.
+  (String, Color?) _meta(ProposalItem item) => switch (item.type) {
+        TaskType.appointment => (
+            item.dueAt == null ? S.typeAppointment : S.relativeDayTime(item.dueAt!, DateTime.now()).replaceFirst(', ', ' '),
+            null,
+          ),
+        TaskType.supply || TaskType.task => ('${S.typeTask} · ${S.waiting}', AppColors.dangerInk),
+        TaskType.observation => ('${S.todayWord} · ${S.typeObservation.toLowerCase()}', AppColors.attentionInk),
+        TaskType.reportDeadline => (
+            item.dueAt == null ? S.typeReport : '${S.typeReport} · ${S.dayMonthWeekday(item.dueAt!)}',
+            AppColors.aiInk,
+          ),
       };
-
-  String _value(ProposalItem item) {
-    if (item.type == TaskType.appointment && item.dueAt != null) {
-      return S.relativeDayTime(item.dueAt!, DateTime.now()).replaceAll(':', '.').replaceFirst(', ', ' ');
-    }
-    if (item.type == TaskType.reportDeadline && item.dueAt != null) return S.dayMonthWeekday(item.dueAt!);
-    return item.title;
-  }
 
   @override
   Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < items.length; i++) {
-      final item = items[i];
-      rows.add(_Row(
-        icon: RecordIcon(type: item.type),
-        label: _label(item),
-        value: _value(item),
-        accepted: accepted.contains(i),
-        onEdit: () => onEdit(i),
-        onConfirm: () => onToggle(i),
-      ));
-      final assignee = members.where((m) => m.id == item.assigneeId).firstOrNull;
-      if (item.type != TaskType.observation && assignee != null) {
-        rows.add(_Row(
-          icon: RecordIcon(type: item.type, assignee: true),
-          label: S.typeAssignee,
-          value: assignee.name,
-          accepted: accepted.contains(i),
-          onEdit: () => onEdit(i),
-          onConfirm: () => onToggle(i),
-        ));
-      }
-    }
-
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      radius: AppRadius.cardLarge,
+      raised: true,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.mdl, AppSpacing.mdl, AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -365,21 +307,27 @@ class _ProposalCard extends StatelessWidget {
             children: [
               const AiBadge(label: S.aiSuggestion),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(rowCount == 0 ? S.nothingFound : S.prepared(rowCount), style: AppText.body)),
+              Expanded(child: Text(items.isEmpty ? S.nothingFound : S.prepared(items.length), style: AppText.meta)),
             ],
           ),
-          for (final row in rows) ...[const Divider(height: AppSpacing.xl), row],
-          for (final q in questions)
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < items.length; i++)
+            _Row(
+              item: items[i],
+              meta: _meta(items[i]),
+              assignee: items[i].type == TaskType.observation
+                  ? null
+                  : members.where((m) => m.id == items[i].assigneeId).firstOrNull,
+              isFirst: i == 0,
+              isLast: i == items.length - 1,
+              accepted: accepted.contains(i),
+              onEdit: () => onEdit(i),
+              onToggle: () => onToggle(i),
+            ),
+          if (items.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.help_outline, size: AppSpacing.lg, color: AppColors.aiInk),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: Text(q, style: AppText.meta.copyWith(color: AppColors.aiInk))),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(AppSize.dot + AppSpacing.mdl, AppSpacing.xs, 0, AppSpacing.sm),
+              child: Text(S.tapToEdit, style: AppText.meta),
             ),
         ],
       ),
@@ -389,56 +337,121 @@ class _ProposalCard extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({
-    required this.icon,
-    required this.label,
-    required this.value,
+    required this.item,
+    required this.meta,
+    required this.assignee,
+    required this.isFirst,
+    required this.isLast,
     required this.accepted,
     required this.onEdit,
-    required this.onConfirm,
+    required this.onToggle,
   });
 
-  final Widget icon;
-  final String label;
-  final String value;
+  final ProposalItem item;
+  final (String, Color?) meta;
+  final Member? assignee;
+  final bool isFirst;
+  final bool isLast;
   final bool accepted;
   final VoidCallback onEdit;
-  final VoidCallback onConfirm;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        icon,
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: AppText.meta),
-              Text(value, style: AppText.body),
-            ],
-          ),
-        ),
-        SizedBox.square(
-          dimension: AppSize.buttonInline,
-          child: OutlinedButton(
-            onPressed: onEdit,
-            style: OutlinedButton.styleFrom(minimumSize: Size.zero, padding: EdgeInsets.zero),
-            child: const Icon(Icons.edit_outlined, size: AppSize.icon),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        SizedBox(
-          height: AppSize.buttonInline,
-          child: accepted
-              ? const Center(child: StatusPill(kind: PillKind.success, label: S.confirmed))
-              : FilledButton(
-                  onPressed: onConfirm,
-                  style: FilledButton.styleFrom(minimumSize: Size.zero),
-                  child: const Text(S.confirm),
+    final (metaText, metaColor) = meta;
+    return InkWell(
+      onTap: onEdit,
+      borderRadius: BorderRadius.circular(AppRadius.inner),
+      child: TimelineRow(
+        isFirst: isFirst,
+        isLast: isLast,
+        minHeight: AppSize.buttonSimpleMode,
+        dot: RecordIcon(type: item.type),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      metaText,
+                      style: AppText.timeMeta.copyWith(
+                        color: metaColor ?? AppColors.inkMuted,
+                        fontWeight: metaColor == null ? FontWeight.w600 : FontWeight.w700,
+                      ),
+                    ),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(item.title, style: AppText.body.copyWith(fontWeight: FontWeight.w700)),
+                        if (assignee != null) _PersonChip(member: assignee!),
+                      ],
+                    ),
+                  ],
                 ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            CheckCircleButton(
+              checked: accepted,
+              label: accepted ? S.approvedRow(item.title) : S.approveRow(item.title),
+              onPressed: onToggle,
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+}
+
+/// Avatar + name chip for the person an appointment is assigned to.
+class _PersonChip extends StatelessWidget {
+  const _PersonChip({required this.member});
+
+  final Member member;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xxs, AppSpacing.xxs, AppSpacing.sm, AppSpacing.xxs),
+      decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MemberAvatar(name: member.name, colorHex: member.color, size: AppSize.icon - 2, textStyle: AppText.label),
+          const SizedBox(width: AppSpacing.xs),
+          Text(member.name, style: AppText.meta.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A clarifying question from the AI; the answer goes into the next message.
+class _Question extends StatelessWidget {
+  const _Question({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.xxs),
+            child: Icon(Icons.auto_awesome, size: AppSize.iconSmall, color: AppColors.aiInk),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(text, style: AppText.bodyStrong)),
+        ],
+      ),
     );
   }
 }
@@ -462,6 +475,11 @@ class _Composer extends StatelessWidget {
   final ValueChanged<bool> onListeningChanged;
   final VoidCallback onSend;
 
+  static final _pill = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppRadius.cardLarge),
+    borderSide: BorderSide.none,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -474,7 +492,13 @@ class _Composer extends StatelessWidget {
             minLines: 1,
             maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: listening ? S.listening : S.messageHint),
+            decoration: InputDecoration(
+              hintText: listening ? S.listening : S.messageHint,
+              fillColor: AppColors.background,
+              border: _pill,
+              enabledBorder: _pill,
+              focusedBorder: _pill.copyWith(borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),

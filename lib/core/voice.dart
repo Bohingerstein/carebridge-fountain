@@ -134,8 +134,13 @@ class _MicButtonState extends State<MicButton> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: widget.size,
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: AppColors.primaryHalo, spreadRadius: AppSize.halo)],
+      ),
       child: FilledButton(
         onPressed: _listening ? _stop : _start,
         style: FilledButton.styleFrom(

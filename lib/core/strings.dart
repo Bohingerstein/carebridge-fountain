@@ -35,6 +35,8 @@ abstract final class S {
   static String panelSubtitle(String relation) => '${_possessive(relation)} bugünkü bakımı burada.';
   static String thisWeek(String name) => 'Bu hafta: $name';
   static const attentionList = 'Dikkat Listesi';
+  static const attentionEmpty = 'Dikkat Listesi boş';
+  static const back = 'Geri';
   static String attentionCount(int n) => '$n madde';
   static const today = 'Bugün';
   static const messageHint = 'Mesaj yaz ya da konuş';
@@ -70,7 +72,12 @@ abstract final class S {
   static const confirm = 'Onayla';
   static const confirmed = 'Onaylandı';
   static const confirmAll = 'Tümünü onayla';
-  static const lockNote = 'Onaylamadığınız hiçbir şey kaydedilmez.';
+  static const lockNote = 'Onaylamadığın hiçbir şey kaydedilmez';
+  static const tapToEdit = 'Düzenlemek için satıra dokun';
+  static const confirmEverything = 'Hepsini onayla';
+  static String confirmSelected(int n) => 'Seçilen $n kaydı onayla';
+  static String approveRow(String title) => 'Onayla: $title';
+  static String approvedRow(String title) => 'Onaylandı, geri al: $title';
   static String saved(int n) => '$n kayıt kaydedildi.';
   static const thinking = 'Mesajını okuyorum…';
   static const slow = 'Biraz uzun sürüyor…';
