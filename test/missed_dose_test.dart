@@ -7,7 +7,7 @@ void main() {
   final at = DateTime(2026, 11, 29, 19);
   Medication med({bool critical = true, DateTime? createdAt}) => Medication(
         id: 'm1',
-        name: 'Akşam ilacı',
+        name: 'Amlodipin 5 mg',
         times: const ['19:00'],
         isCritical: critical,
         createdAt: createdAt ?? DateTime(2026, 11, 28),
@@ -34,8 +34,11 @@ void main() {
     });
   });
 
-  test('banner text is calm and lower-cases the medication name', () {
-    expect(S.missedDoseBanner('08:00', 'Tansiyon ilacı'), '08:00 tansiyon ilacı 30 dakikadır işaretlenmedi');
-    expect(S.missedDoseBanner('08:00', 'İnsülin'), '08:00 insülin 30 dakikadır işaretlenmedi');
+  test('banner text is calm and leads with the lower-cased purpose', () {
+    expect(S.missedDoseBanner('08:00', 'Amlodipin 5 mg', 'Tansiyon ilacı'),
+        '08:00 tansiyon ilacı (Amlodipin 5 mg) 30 dakikadır işaretlenmedi');
+    expect(S.missedDoseBanner('08:00', 'Amlodipin 5 mg', 'İnsülin'),
+        '08:00 insülin (Amlodipin 5 mg) 30 dakikadır işaretlenmedi');
+    expect(S.missedDoseBanner('08:00', 'Amlodipin 5 mg', null), '08:00 Amlodipin 5 mg 30 dakikadır işaretlenmedi');
   });
 }

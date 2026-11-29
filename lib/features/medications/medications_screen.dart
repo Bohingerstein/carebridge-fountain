@@ -10,15 +10,25 @@ import '../../data/care_repository.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
 
+enum _MedsView { program, medications }
+
 /// Mockup 6: today's doses; Verildi / Verilmedi / Atlandı on the doses that are due (FR-12).
-class MedicationsScreen extends ConsumerWidget {
+/// A second view lists the medications themselves (DESIGN.md Ek E).
+class MedicationsScreen extends ConsumerStatefulWidget {
   const MedicationsScreen({super.key});
 
+  @override
+  ConsumerState<MedicationsScreen> createState() => _MedicationsScreenState();
+}
+
+class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
   /// Doses due within this window show the three marking buttons inline.
   static const _dueWindow = Duration(minutes: 60);
 
+  _MedsView _view = _MedsView.program;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final m = ref.watch(membershipProvider).value;
     if (m == null) return const AsyncStateView.loading();
     final rid = m.recipient.id;
@@ -48,7 +58,7 @@ class MedicationsScreen extends ConsumerWidget {
                 ),
                 if (m.isOrganizer)
                   OutlinedButton.icon(
-                    onPressed: () => _addMedication(context, ref, rid),
+                    onPressed: () => _addMedication(rid),
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSize.buttonInline)),
                     icon: const Icon(Icons.add),
                     label: const Text(S.addMedication),
@@ -61,6 +71,18 @@ class MedicationsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.cardGap),
             ],
             if (missed.isNotEmpty) const SizedBox(height: AppSpacing.md),
+            _ViewSelector(value: _view, onChanged: (v) => setState(() => _view = v)),
+            const SizedBox(height: AppSpacing.xl),
+            if (_view == _MedsView.medications)
+              ref.watch(medicationsProvider(rid)).when(
+                    loading: () => const AppCard(child: LinearProgressIndicator()),
+                    error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(medicationsProvider(rid))),
+                    data: (meds) => _MedicationList(
+                      meds: meds,
+                      onRemove: m.isOrganizer ? (med) => _removeMedication(rid, med) : null,
+                    ),
+                  )
+            else
             doses.when(
               loading: () => const AppCard(child: LinearProgressIndicator()),
               error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(medicationsProvider(rid))),
@@ -111,7 +133,34 @@ class MedicationsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _addMedication(BuildContext context, WidgetRef ref, String rid) async {
+  Future<void> _removeMedication(String rid, Medication med) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(S.removeMedication, style: AppText.heading),
+        content: Text(S.removeMedicationConfirm(med.name), style: AppText.bodyRegular),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text(S.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(S.remove, style: AppText.body.copyWith(color: AppColors.dangerInk)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(careRepositoryProvider).removeMedication(med.id);
+      ref.invalidate(medicationsProvider(rid));
+      messenger.showSnackBar(const SnackBar(content: Text(S.medicationRemoved)));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text(S.genericError)));
+    }
+  }
+
+  Future<void> _addMedication(String rid) async {
     final added = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -148,7 +197,10 @@ class _MissedDoseBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(S.missedDoseBanner(S.hhmm(slot.scheduledAt), slot.medication.name), style: AppText.heading),
+                Text(
+                  S.missedDoseBanner(S.hhmm(slot.scheduledAt), slot.medication.name, slot.medication.purpose),
+                  style: AppText.heading,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${S.familyNotified} · ${S.hhmm(slot.scheduledAt.add(missedDoseGrace))}',
@@ -157,6 +209,135 @@ class _MissedDoseBanner extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ViewSelector extends StatelessWidget {
+  const _ViewSelector({required this.value, required this.onChanged});
+
+  final _MedsView value;
+  final ValueChanged<_MedsView> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<_MedsView>(
+      segments: const [
+        ButtonSegment(value: _MedsView.program, label: Text(S.viewProgram), icon: Icon(Icons.schedule)),
+        ButtonSegment(value: _MedsView.medications, label: Text(S.viewMedications), icon: Icon(Icons.medication_outlined)),
+      ],
+      selected: {value},
+      showSelectedIcon: false,
+      onSelectionChanged: (s) => onChanged(s.first),
+      style: SegmentedButton.styleFrom(
+        minimumSize: const Size.fromHeight(AppSize.buttonInline),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.inkMuted,
+        selectedBackgroundColor: AppColors.primarySoft,
+        selectedForegroundColor: AppColors.primaryText,
+        side: const BorderSide(color: AppColors.border),
+        shape: const StadiumBorder(),
+        textStyle: AppText.body,
+      ),
+    );
+  }
+}
+
+/// "İlaçlar" view: name, purpose, usage and times of every active medication.
+class _MedicationList extends StatelessWidget {
+  const _MedicationList({required this.meds, this.onRemove});
+
+  final List<Medication> meds;
+
+  /// Organizers only; null hides the remove action.
+  final ValueChanged<Medication>? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = [...meds]..sort((a, b) => (a.times.firstOrNull ?? '').compareTo(b.times.firstOrNull ?? ''));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(S.viewMedications, style: AppText.heading)),
+            Text(S.medCount(meds.length), style: AppText.meta),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
+          child: sorted.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  child: Text(S.noMedications, style: AppText.bodyRegular),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < sorted.length; i++) ...[
+                      if (i > 0) const Divider(height: 1),
+                      _MedicationRow(
+                        med: sorted[i],
+                        onRemove: onRemove == null ? null : () => onRemove!(sorted[i]),
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MedicationRow extends StatelessWidget {
+  const _MedicationRow({required this.med, this.onRemove});
+
+  final Medication med;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const RecordIcon(type: TaskType.supply),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(med.name, style: AppText.body),
+                if (med.purpose != null) Text(med.purpose!, style: AppText.meta),
+                if (med.instructions != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(S.usage, style: AppText.meta),
+                  Text(med.instructions!, style: AppText.bodyRegular),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                Text(med.times.join(' · '), style: AppText.time),
+                if (med.isCritical) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      const Icon(Icons.notifications_none, size: AppSpacing.lg, color: AppColors.dangerInk),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(S.criticalMed, style: AppText.meta.copyWith(color: AppColors.dangerInk)),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (onRemove != null)
+            IconButton(
+              onPressed: onRemove,
+              tooltip: S.removeMedication,
+              icon: const Icon(Icons.delete_outline, color: AppColors.inkMuted),
+            ),
         ],
       ),
     );
@@ -184,7 +365,7 @@ class _DoseRow extends StatelessWidget {
     final log = slot.log;
     final meta = log?.markedAt != null
         ? S.byAt(nameOf(log!.markedBy), S.hhmm(log.markedAt!))
-        : [med.doseText, med.instructions, if (med.createdBy != null) S.enteredBy(nameOf(med.createdBy))]
+        : [med.purpose, med.doseText, if (med.createdBy != null) S.enteredBy(nameOf(med.createdBy))]
             .whereType<String>()
             .join(' · ');
 
@@ -296,6 +477,7 @@ class _AddMedicationSheet extends ConsumerStatefulWidget {
 
 class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
   final _name = TextEditingController();
+  final _purpose = TextEditingController();
   final _dose = TextEditingController();
   final _instructions = TextEditingController();
   final _times = TextEditingController();
@@ -307,7 +489,7 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
 
   @override
   void dispose() {
-    for (final c in [_name, _dose, _instructions, _times]) {
+    for (final c in [_name, _purpose, _dose, _instructions, _times]) {
       c.dispose();
     }
     super.dispose();
@@ -323,6 +505,7 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
       await ref.read(careRepositoryProvider).addMedication(
             widget.recipientId,
             name: _name.text.trim(),
+            purpose: text(_purpose),
             doseText: text(_dose),
             instructions: text(_instructions),
             times: times,
@@ -352,6 +535,8 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
           Text(S.addMedication, style: AppText.heading),
           const SizedBox(height: AppSpacing.lg),
           TextField(controller: _name, decoration: const InputDecoration(labelText: S.medName)),
+          const SizedBox(height: AppSpacing.md),
+          TextField(controller: _purpose, decoration: const InputDecoration(labelText: S.medPurpose)),
           const SizedBox(height: AppSpacing.md),
           TextField(controller: _dose, decoration: const InputDecoration(labelText: S.medDose)),
           const SizedBox(height: AppSpacing.md),

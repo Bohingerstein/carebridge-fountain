@@ -77,10 +77,10 @@ on conflict (id) do nothing;
 
 -- Medications (mockup 6) ---------------------------------------------------------------------
 
-insert into public.medications (id, recipient_id, name, dose_text, instructions, times, is_critical, created_by)
+insert into public.medications (id, recipient_id, name, purpose, dose_text, instructions, times, is_critical, created_by)
 values
-  ('66666666-6666-4666-8666-000000000001', '22222222-2222-4222-8222-000000000001', 'Tansiyon ilacı',       '1 tablet', 'tok karnına', '{08:00}', true,  '11111111-1111-4111-8111-000000000001'),
-  ('66666666-6666-4666-8666-000000000002', '22222222-2222-4222-8222-000000000001', 'Mide koruyucu',        '1 tablet', 'aç karnına',  '{08:00}', false, '11111111-1111-4111-8111-000000000001'),
-  ('66666666-6666-4666-8666-000000000003', '22222222-2222-4222-8222-000000000001', 'Kalsiyum + D vitamini','1 tablet', 'yemekle',     '{13:00}', false, '11111111-1111-4111-8111-000000000001'),
-  ('66666666-6666-4666-8666-000000000004', '22222222-2222-4222-8222-000000000001', 'Akşam ilacı',          '1 tablet', null,          '{19:00}', true,  '11111111-1111-4111-8111-000000000001')
+  ('66666666-6666-4666-8666-000000000001', '22222222-2222-4222-8222-000000000001', 'Amlodipin 5 mg',              'Tansiyon ilacı',   '1 tablet', 'Günde 1 kez, sabahları 1 tablet (aç veya tok karnına).',                '{08:00}', true,  '11111111-1111-4111-8111-000000000001'),
+  ('66666666-6666-4666-8666-000000000002', '22222222-2222-4222-8222-000000000001', 'Pantoprazol 40 mg',           'Mide koruyucu',    '1 tablet', 'Günde 1 kez, sabah kahvaltıdan 30 dakika önce 1 tablet (aç karnına).', '{07:30}', false, '11111111-1111-4111-8111-000000000001'),
+  ('66666666-6666-4666-8666-000000000003', '22222222-2222-4222-8222-000000000001', 'Asetilsalisilik asit 100 mg', 'Kan sulandırıcı',  '1 tablet', 'Günde 1 kez, öğle yemeğinden sonra 1 tablet (tok karnına).',           '{13:30}', true,  '11111111-1111-4111-8111-000000000001'),
+  ('66666666-6666-4666-8666-000000000004', '22222222-2222-4222-8222-000000000001', 'Atorvastatin 20 mg',          'Kolesterol ilacı', '1 tablet', 'Günde 1 kez, akşamları yatmadan önce 1 tablet.',                       '{22:00}', false, '11111111-1111-4111-8111-000000000001')
 on conflict (id) do nothing;

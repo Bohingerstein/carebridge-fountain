@@ -254,6 +254,7 @@ class Medication {
     required this.name,
     required this.times,
     required this.isCritical,
+    this.purpose,
     this.doseText,
     this.instructions,
     this.createdBy,
@@ -265,6 +266,9 @@ class Medication {
   final List<String> times;
   final bool isCritical;
   final DateTime? createdAt;
+
+  /// What it is for, e.g. "Tansiyon ilacı"; [name] carries the strength.
+  final String? purpose;
   final String? doseText;
   final String? instructions;
   final String? createdBy;
@@ -274,6 +278,7 @@ class Medication {
         name: j['name']! as String,
         times: ((j['times'] as List?) ?? const []).map((t) => (t as String).substring(0, 5)).toList(),
         isCritical: j['is_critical'] as bool? ?? false,
+        purpose: j['purpose'] as String?,
         doseText: j['dose_text'] as String?,
         instructions: j['instructions'] as String?,
         createdBy: j['created_by'] as String?,

@@ -51,7 +51,7 @@ Demo teslimi: **29 Kasım 2026, 14:00**. Tüm öncelikler bu tarihe göre belirl
 | FR-09 | Onay ekranı: her öneri tek tek düzenlenir/onaylanır ya da "Tümünü onayla" | P0 | Onaylanmayan öneri hiçbir kayıt tablosuna yazılmaz |
 | FR-10 | Ortak panel: bugünün zaman satırları, Dikkat kartı, bu haftanın sorumlusu | P0 | Realtime ile 2 sn içinde güncellenir |
 | FR-11 | Görev detayı: üstlenme ("Ben üstleniyorum"), tamamlama, gelişmeler zaman çizelgesi, kaynak mesaj | P0 | Her durum değişikliği `activity_log`'a düşer |
-| FR-12 | İlaç listesi ve doz kaydı: Verildi / Verilmedi / Atlandı | P0 | Panel ve İlaçlar sekmesi aynı `dose_logs` verisini gösterir |
+| FR-12 | İlaç listesi ve doz kaydı: Verildi / Verilmedi / Atlandı | P0 | Panel ve İlaçlar sekmesi aynı `dose_logs` verisini gösterir. İlaçlar sekmesinde iki görünüm: "Günlük program" (dozlar) ve "İlaçlar" (ad, ne ilacı olduğu, kullanımı, saatler). Organizatör ilacı kaldırabilir: `active = false` olur, geçmiş doz kayıtları saklanır |
 | FR-13 | Bekleyen ve sahipsiz işler | P0 | `assignee_id IS NULL` olan bekleyen görevler "Sorumlu yok" etiketiyle ayrı listelenir |
 | FR-14 | Bakım devri: takvimdeki geçişte otomatik oluşur, organizatör elle de başlatabilir | P0 | Devralan kişi açınca özet üretilir (§6.2) ve saklanır; "Devri kabul et" durumu `accepted` yapar |
 | FR-15 | Devir özeti kaynak bağlantısı | P0 | Her madde ilgili kaydı açar; kaynak mesajı yerinde genişler |
@@ -78,7 +78,7 @@ Tüm zamanlar `timestamptz`. İş kuralları `Europe/Istanbul` saat dilimine gö
 | `ai_extractions` | `message_id`, `status` (`proposed`/`confirmed`/`discarded`), `proposal` (jsonb), `model`, `latency_ms`, `input_tokens`, `output_tokens` | Onay öncesi tek bekleme alanı |
 | `tasks` | `recipient_id`, `type` (`task`/`appointment`/`supply`/`report_deadline`), `title`, `due_at`, `assignee_id`, `status` (`pending`/`done`/`cancelled`), `source_message_id`, `ai_generated`, `confirmed_by`, `completed_by`, `completed_at`, `note` | — |
 | `observations` | `recipient_id`, `text`, `observed_on`, `source_message_id`, `ai_generated`, `confirmed_by` | "İştah azalması" gibi gözlemler |
-| `medications` | `recipient_id`, `name`, `dose_text`, `instructions`, `times` (`time[]`), `is_critical`, `active` | Yalnızca kullanıcı girer, AI yazmaz |
+| `medications` | `recipient_id`, `name` (ad + güç, ör. "Amlodipin 5 mg"), `purpose` (ör. "Tansiyon ilacı"), `dose_text`, `instructions` (kullanım metni), `times` (`time[]`), `is_critical`, `active` | Yalnızca kullanıcı girer, AI yazmaz |
 | `dose_logs` | `medication_id`, `scheduled_at`, `status` (`given`/`not_given`/`skipped`), `marked_by`, `marked_at`, `note` | `(medication_id, scheduled_at)` benzersiz |
 | `handoffs` | `recipient_id`, `from_member`, `to_member`, `scheduled_at`, `window_start`, `status` (`scheduled`/`opened`/`accepted`), `summary` (jsonb), `generated_at`, `accepted_at`, `trigger` (`schedule`/`manual`) | Özet bir kez üretilip saklanır |
 | `notifications` | `recipient_id`, `user_id`, `type` (`missed_dose`/`deadline`/`handoff`/`task_claimed`), `payload` (jsonb), `read_at` | Realtime ile dinlenir |

@@ -11,8 +11,11 @@ class VoiceInput {
   VoiceInput._();
   static final instance = VoiceInput._();
 
-  /// Names the recognizer would otherwise misspell (demo family).
-  static const _phrases = ['Fatma', 'Ayşe', 'Mehmet', 'Zeynep', 'Nermin', 'tansiyon', 'kardiyoloji'];
+  /// Names the recognizer would otherwise misspell (demo family and medications).
+  static const _phrases = [
+    'Fatma', 'Ayşe', 'Mehmet', 'Zeynep', 'Nermin', 'tansiyon', 'kardiyoloji',
+    'Amlodipin', 'Pantoprazol', 'Atorvastatin', 'Asetilsalisilik asit',
+  ];
 
   final SpeechToText _speech = SpeechToText();
   bool _ready = false;

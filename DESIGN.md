@@ -139,6 +139,7 @@ Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakam
 **Mockupta olmayanlar (Prensip 8):**
 - **Takvim sekmesi:** İlaçlar ekranının iskeleti. Başlık + tarih, gün gruplu zaman satırları (randevu, tetkik, rapor/kontrol tarihi), durum hapları. Üstte çember ekranındaki 7 günlük şerit ile gün seçimi.
 - **Giriş / davet:** `background` zemin, tek beyaz kart, `title` başlık, alanlar, birincil tam genişlik buton. Davet edilen kişiye çember adı ve davet eden avatarı gösterilir.
+- **İlaçlar sekmesi görünümleri:** Başlığın altında iki parçalı seçici: "Günlük program" (mockup 6, varsayılan) · "İlaçlar". Seçici `pill` yarıçaplı, seçili parça `primarySoft` zemin + `primaryText`. "İlaçlar" görünümü programdaki beyaz kartı kullanır: her ilaç bir satır; ad `body`, ne ilacı olduğu `meta`, "Kullanımı" etiketi + metin, saatler `time` renginde. Kritik ilaçta zil ikonu + "Kritik ilaç" metni (`dangerInk`); renk tek başına anlam taşımaz. Organizatör her satırın sağında `inkMuted` renkli kaldır ikonunu görür; dokununca onay penceresi açılır ("Vazgeç" · "Kaldır", kaldır `dangerInk`). Kaçırılan doz bandı iki görünümde de en üstte kalır.
 - **Kaynak mesaj:** Görev detayındaki "Kaynak mesaj ⌄" satırı yerinde açılır ve AI ekranındaki mesaj balonunu gösterir. Ayrı ekran yoktur.
 
 ## Kapsam dışı

@@ -162,9 +162,20 @@ abstract final class S {
   static const todaysProgram = 'Bugünkü program';
   static String doseCount(int n) => '$n doz';
   static String enteredBy(String name) => '$name girdi';
-  static const medName = 'İlaç adı';
+  static const medName = 'İlaç adı ve gücü (ör. Amlodipin 5 mg)';
+  static const medPurpose = 'Ne ilacı? (ör. Tansiyon ilacı)';
   static const medDose = 'Doz (ör. 1 tablet)';
-  static const medInstructions = 'Kullanım (ör. tok karnına)';
+  static const medInstructions = 'Kullanımı (ör. Günde 1 kez, sabahları, tok karnına)';
+  static const viewProgram = 'Günlük program';
+  static const viewMedications = 'İlaçlar';
+  static const usage = 'Kullanımı';
+  static const criticalMed = 'Kritik ilaç';
+  static String medCount(int n) => '$n ilaç';
+  static const noMedications = 'Henüz ilaç eklenmedi.';
+  static const removeMedication = 'İlacı kaldır';
+  static String removeMedicationConfirm(String name) =>
+      '$name listeden ve günlük programdan kaldırılacak. Geçmiş doz kayıtları saklanır.';
+  static const medicationRemoved = 'İlaç kaldırıldı.';
   static const medTimes = 'Saatler (ör. 08:00, 20:00)';
   static const medCritical = 'Kritik ilaç (işaretlenmezse aileye bildirim gider)';
   static const invalidTimes = 'Saatleri SS:DD biçiminde, virgülle ayırarak yaz.';
@@ -228,7 +239,8 @@ abstract final class S {
   static const notifHandoff = 'Devir özeti hazır. Bakımı devralmak için aç.';
   static String notifMissedDose(String time, String med) => '$time $med 30 dakikadır işaretlenmedi.';
   static const familyNotified = 'Aileye bildirim gitti';
-  static String missedDoseBanner(String time, String med) => '$time ${_lowerFirst(med)} 30 dakikadır işaretlenmedi';
+  static String missedDoseBanner(String time, String name, String? purpose) =>
+      '$time ${purpose == null ? name : '${_lowerFirst(purpose)} ($name)'} 30 dakikadır işaretlenmedi';
   static String _lowerFirst(String s) => s.isEmpty
       ? s
       : switch (s[0]) {

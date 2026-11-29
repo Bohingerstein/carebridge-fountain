@@ -91,6 +91,7 @@ class CareRepository {
 
   Future<void> addMedication(String recipientId, {
     required String name,
+    String? purpose,
     String? doseText,
     String? instructions,
     required List<String> times,
@@ -99,11 +100,16 @@ class CareRepository {
       _client.from('medications').insert({
         'recipient_id': recipientId,
         'name': name,
+        'purpose': purpose,
         'dose_text': doseText,
         'instructions': instructions,
         'times': times,
         'is_critical': isCritical,
       });
+
+  /// Soft delete: history in dose_logs stays; RLS lets only organizers update.
+  Future<void> removeMedication(String medicationId) =>
+      _client.from('medications').update({'active': false}).eq('id', medicationId);
 
   Future<String> createInvite(String recipientId, MemberRole role, {bool professional = false}) async {
     final code = await _client.rpc('create_invite', params: {

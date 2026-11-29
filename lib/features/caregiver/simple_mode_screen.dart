@@ -65,7 +65,7 @@ class _SimpleMode extends ConsumerWidget {
           title: d.medication.name,
           isDone: d.status != null,
           doneAt: d.log?.markedAt,
-          detail: [d.medication.doseText, d.medication.instructions].whereType<String>().join(' · '),
+          detail: [d.medication.purpose, d.medication.instructions].whereType<String>().join(' · '),
           dose: d,
         ),
       for (final t in tasks)

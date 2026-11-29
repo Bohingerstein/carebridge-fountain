@@ -171,6 +171,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 50 | 2026-11-29 | Alt ajan kullanılmaz; bloklar sırayla ilerler | Kullanıcının kullanım kotası kısıtlı (%41); alt ajanlar bağlamı yeniden okuyup maliyeti 2–3 katına çıkarır, aynı dosyalarda çakışır |
 | 56 | 2026-11-29 | Sesli not: paneldeki mikrofon "Bilgi ekle"yi **dinleme açık** başlatır; sade modda "Not" ve "Sesli not" yan yana (mockup 4). Tanıyıcıya demo ailesinin adları ipucu verilir | Mesaj → onay ≤ 3 dokunuş korunur; adlar ("Zeynep", "Nermin") yanlış yazılmasın. Ses saklanmaz, yalnızca metin gelir (FR-19) |
 | 57 | 2026-11-29 | `reset_demo_day()` sabah 08:00 **tansiyon dozunu işaretlenmemiş bırakır** (yeni migration ile) | Kullanıcı kararı. Mockup 6'daki kaçırılan doz bandı ve bildirimi demoda görünsün. Yan etki: sade modda şu anki iş kartı Öğle yemeği yerine Tansiyon ilacı olur; Nermin işaretleyince bant kaybolur |
+| 58 | 2026-11-29 | İlaçlar sekmesinde **"Günlük program" / "İlaçlar"** seçicisi; `medications.purpose` alanı eklendi. Demo ilaçları: Pantoprazol 40 mg 07:30 · Amlodipin 5 mg 08:00 (kritik) · Asetilsalisilik asit 100 mg 13:30 (kritik) · Atorvastatin 20 mg 22:00 | Kullanıcı kararı. Saatler kullanım tarifine göre seçildi; programda kısa ad, listede ne ilacı olduğu ve kullanımı görünür. İlaç adları mockup 1, 4 ve 6'dan bilinçli olarak ayrılır. Veri ailenin girdiği örnektir; AI doz ya da ilaç üretmez |
 
 ## Sıradaki adım
 
