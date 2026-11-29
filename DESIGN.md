@@ -153,17 +153,19 @@ Saatler (`08:00`) `body` ağırlığında ve `primaryText` renginde, tablo rakam
 
 ## Ek E — Ekranlar ve türetme kuralları
 
-| # | Ekran | Mockup |
+| # | Ekran | Geçerli mockup (v2) |
 | --- | --- | --- |
-| 1 | Ana panel | `01-ana-panel.png` |
-| 2 | AI ile bilgi ekleme | `02-ai-bilgi-ekleme.png` |
-| 3 | Görev detayı | `03-gorev-detayi.png` |
-| 4 | Bakıcı sade modu | `04-bakici-sade-mod.png` |
-| 5 | Bakım devri | `05-bakim-devri.png` |
-| 6 | İlaç programı | `06-ilac-programi.png` |
-| 7 | Bakım çemberi ve profil | `07-bakim-cemberi.png` |
+| 1 | Ana panel | [`sade/01-panel.html`](docs/design/mockups/sade/01-panel.html) |
+| 2 | AI ile bilgi ekleme | [`sade/02-ai-ekle.html`](docs/design/mockups/sade/02-ai-ekle.html) |
+| 3 | Görev detayı | [`sade/03-gorev.html`](docs/design/mockups/sade/03-gorev.html) |
+| 4 | Bakıcı sade modu | [`sade/04-bakici.html`](docs/design/mockups/sade/04-bakici.html) |
+| 5 | Bakım devri | [`sade/05-devir.html`](docs/design/mockups/sade/05-devir.html) |
+| 6 | İlaç programı | [`sade/06-ilac.html`](docs/design/mockups/sade/06-ilac.html) |
+| 7 | Bakım çemberi ve profil | [`sade/07-aile.html`](docs/design/mockups/sade/07-aile.html) |
 
-**(v2) Geçerli mockuplar** `docs/design/mockups/sade/`: `01-panel.html` · `02-ai-ekle.html` · `03-gorev.html` · `04-bakici.html` · `05-devir.html` · `06-ilac.html` · `07-aile.html`. Veri modelinde karşılığı olmayan öğeler uygulanmaz: ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları (AI soruları metin olarak kalır), ses dalgası/oynatma (ses saklanmaz, FR-19; yerine metin). "Acil" butonu, acil telefon kayıtlıysa görünür. Devir ekranında Dikkat şeridi özet sayılarının üstündedir (Prensip 1).
+İlk tasarımın PNG mockupları arşiv olarak [`docs/design/mockups/v1/`](docs/design/mockups/v1/) altında durur; uygulama onlara göre değil, v2'ye göre kurulur (Karar #60).
+
+Veri modelinde karşılığı olmayan öğeler uygulanmaz: ilaç kutusu stok çubuğu, "Hangi hastane?" seçenek kutucukları (AI soruları metin olarak kalır), ses dalgası/oynatma (ses saklanmaz, FR-19; yerine metin). "Acil" butonu, acil telefon kayıtlıysa görünür. Devir ekranında Dikkat şeridi özet sayılarının üstündedir (Prensip 1).
 
 **Mockupta olmayanlar (Prensip 8):**
 - **Takvim sekmesi:** İlaçlar ekranının iskeleti. Başlık + tarih, gün gruplu zaman satırları (randevu, tetkik, rapor/kontrol tarihi), durum hapları. Üstte çember ekranındaki 7 günlük şerit ile gün seçimi.

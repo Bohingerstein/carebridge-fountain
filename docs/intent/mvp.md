@@ -1,7 +1,7 @@
 # Intent: CareBridge AI — Hackathon MVP
 
 > Fountain Hackathon 2026 · Fountain of Life · Demo teslimi: 29 Kasım 2026, 14:00
-> Kaynak: `CareBridge AI — Ortak Plan ve Pitch Yapısı.md`
+> Kaynak: ekibin ortak plan ve pitch dokümanı (`CareBridge AI — Ortak Plan ve Pitch Yapısı.md`; yerel, repoda yok)
 
 ## Bağlam
 

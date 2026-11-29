@@ -15,5 +15,5 @@ paths:
 - Yapılandırma `String.fromEnvironment('SUPABASE_URL')` ve `String.fromEnvironment('SUPABASE_ANON_KEY')` ile okunur. Uygulama `flutter run --dart-define-from-file=.env` ile çalışır.
 - Durum hapları her zaman ikon + metin taşır, yalnızca renk değil (`DESIGN.md` Ek D).
 - Metinler sistem yazı boyutunun 1.3 katında taşmamalı. Sabit yükseklik yalnızca ikonlarda kullanılır.
-- Mockupu olan ekranı yazarken önce `docs/design/mockups/` altındaki görsele bak. Mockupu olmayan ekranı `DESIGN.md` Ek E'deki kalıptan türet.
+- Mockupu olan ekranı yazarken önce `docs/design/mockups/sade/` altındaki mockupa bak (`v1/` yalnızca arşiv). Mockupu olmayan ekranı `DESIGN.md` Ek E'deki kalıptan türet.
 - Değişiklikten sonra `flutter analyze` sıfır uyarıyla biter.
