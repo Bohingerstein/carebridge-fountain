@@ -95,6 +95,20 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - Düzeltmeden sonra kullanıcı "tamam" dedi ve oturumu kapattı. Not ekleme ile "Yapıldı" butonunun düzeltme sonrasında telefonda denendiği **açıkça teyit edilmedi**.
 - **Oturum sonu (01:52):** Kullanıcı sabah yeni oturumda devam etmek istedi. Blok 8'in commit'i yapıldı, push yapılmadı (son push: blok 6, `d412735`).
   - **Düzeltme:** Blok 3–5 bitiş saatleri tahmin edilerek yazılmıştı ve yanlıştı. Gerçek saat 01:33'te ölçüldü; plandan yaklaşık 3 saat öndeyiz. Bundan sonra saatler `date` ile ölçülerek yazılır.
+- **Oturum 2 (07:00):** Blok 7–8 commit'leri push'landı (`ee40398`). Gece planına göre tam vaktindeyiz (blok 9'un plan başlangıcı 07:00).
+- **Blok 8 kapısı (07:35):** Nermin olarak not ekleme (kırmızı ekran yok) ve "Yapıldı" kullanıcı tarafından telefonda doğrulandı.
+- **Blok 9 (Sesli not), 07:09'da kod bitti, 07:35'te doğrulandı:**
+  - `lib/core/voice.dart`: `VoiceInput` (`speech_to_text`, tr locale, dikte modu, 4 sn sessizlikte durur) ve `MicButton`.
+  - Paneldeki mikrofon `/bilgi-ekle?sesli=1` açar ve dinleme kendiliğinden başlar. Sade modda "Not" ve "Sesli not" yan yana duruyor (Karar #56).
+  - Android'de `RECORD_AUDIO` ve `RecognitionService` sorgusu, iOS'ta mikrofon ve konuşma izin metinleri eklendi. Telefonda Google tanıma servisi var.
+  - Kullanıcı Türkçe tanımayı, "sesli not" etiketini ve AI önerilerini telefonda doğruladı. TRD §13'teki açık madde kapandı.
+- **Blok 10 (Kaçırılan doz), 07:27'de bitti:**
+  - `missed_dose_check(p_now)` pg_cron ile 5 dakikada bir çalışır. Yalnızca kritik ilaçları kontrol eder; ilaç eklenmeden önceki saatler sayılmaz. Organizatöre ve görüntüleyicilere tek bildirim yazar.
+  - Geri alınan bir işlemde 20:00 için denendi: Ayşe ve Can'a "Akşam ilacı" bildirimi düştü, ikinci çalıştırma 0 kayıt üretti.
+  - İlaçlar ekranında mockup 6 bandı var; `minuteClockProvider` ile dakikada bir yenileniyor. Kural `missedCriticalDoses` içinde ve 3 birim testi var.
+  - `reset_demo_day()` yeni migration'la güncellendi ve 07:32'de kullanıcı onayıyla çalıştırıldı (Karar #57). 08:00 tansiyon dozu işaretlenmemiş bekliyor.
+  - **Ortam notu:** `db query --remote --yes` ajan modunda onay istiyor. Okuma sorguları `--read-only` ile çalışır.
+  - Commit'ler: `86aef39` (blok 9), `2e9a9ac` (blok 10). Push blok 11'de yapılacak.
 
 ## Karar defteri
 
@@ -155,30 +169,19 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 54 | 2026-11-29 | Devir özetinde başlık takvimden, bekleyen ve sahipsiz işler veritabanından **kesin olarak** üretilir; model yalnızca "Önemli notlar"ı yazar | Model bir çalıştırmada bekleyenleri boş bıraktı; kritik listeler model değişkenliğine bırakılmaz |
 | 55 | 2026-11-29 | Devir özeti, organizatör tarafından `regenerate` ile yeniden üretilebilir | Demo öncesi veri değiştiğinde özet tazelensin |
 | 50 | 2026-11-29 | Alt ajan kullanılmaz; bloklar sırayla ilerler | Kullanıcının kullanım kotası kısıtlı (%41); alt ajanlar bağlamı yeniden okuyup maliyeti 2–3 katına çıkarır, aynı dosyalarda çakışır |
+| 56 | 2026-11-29 | Sesli not: paneldeki mikrofon "Bilgi ekle"yi **dinleme açık** başlatır; sade modda "Not" ve "Sesli not" yan yana (mockup 4). Tanıyıcıya demo ailesinin adları ipucu verilir | Mesaj → onay ≤ 3 dokunuş korunur; adlar ("Zeynep", "Nermin") yanlış yazılmasın. Ses saklanmaz, yalnızca metin gelir (FR-19) |
+| 57 | 2026-11-29 | `reset_demo_day()` sabah 08:00 **tansiyon dozunu işaretlenmemiş bırakır** (yeni migration ile) | Kullanıcı kararı. Mockup 6'daki kaçırılan doz bandı ve bildirimi demoda görünsün. Yan etki: sade modda şu anki iş kartı Öğle yemeği yerine Tansiyon ilacı olur; Nermin işaretleyince bant kaybolur |
 
 ## Sıradaki adım
 
-**Yeni oturum buradan başlar.** Saat 01:52 itibarıyla P0 ve P1 tamam, P2 kodu hazır. Plandan ~3 saat öndeyiz. Demo teslimi **29 Kasım 14:00**.
+**Yeni oturum buradan başlar.** Saat 07:35 itibarıyla P0–P4'ün hepsi tamam. Demo teslimi **29 Kasım 14:00**.
 
-1. **Blok 8'in kapısını kapat.** Kullanıcıdan telefonda Nermin (`nermin@example.com`) olarak şunları denemesini iste:
-   - "Not" ekleme: kırmızı ekran çıkmamalı, "Not kaydedildi" mesajı görünmeli.
-   - Büyük "Yapıldı" butonu: kart yeşile dönmeli, sıradaki iş büyük karta geçmeli.
-
-   Ardından ROADMAP'te blok 8'i ✅ yap.
-2. **Blok 9 · Sesli not (P3):** `speech_to_text` (tr_TR).
-   - Panel mesaj alanındaki ve onay ekranındaki mikrofon; sade modda "Sesli not" butonu.
-   - Metin kullanıcıya düzenlenebilir olarak gelir; `input_type = 'voice'` ile aynı çıkarım akışına girer.
-   - Android'de `RECORD_AUDIO` izni ve `<queries>` içinde `android.speech.RecognitionService` gerekir.
-   - Türkçe doğruluğu demo cihazında denenmeli (TRD §13).
-3. **Blok 10 · Kaçırılan doz (P4):** `missed_dose_check` pg_cron, 5 dakikada bir.
-   - Yalnızca `is_critical` ilaçlar; ilaç saatlerinden SQL'de türetilir, `generate_dose_slots` yok (Karar #51).
-   - Planlanan saatten 30 dk sonra işaretlenmemişse organizatör ve görüntüleyicilere tek bir `missed_dose` bildirimi yazar. `payload` içinde `medication` ve `scheduled_at` olmalı; `NotificationBell` bunları okur.
-   - İlaçlar ekranının üstüne uyarı bandı (mockup 6).
-4. **Blok 11 · Kapanış:**
-   - `flutter analyze` ve `dart run tool/eval/extract_eval.dart` çalıştırılır.
-   - 7 ekranın görüntüsü `docs/design/screenshots/` altına konur; adb `screencap` çalışıyor, ekranlara kullanıcı geçer.
-   - README'ye demo hesapları ve kurulum eklenir, `MEMORY.md` güncellenir, push yapılır.
-5. **Demo öncesi:** kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır (bugünün demo verisini kurar, mesaj/görev/doz/devir/bildirimleri siler). Devir için cron her 5 dakikada bir son geçişi oluşturur; organizatör "Devri şimdi başlat" ile de başlatabilir. Özeti yenilemek için `generate-handoff`'a `regenerate: true` gönderilir.
+1. **08:30'dan sonra canlı kontrol:** İlaçlar ekranında "08:00 tansiyon ilacı 30 dakikadır işaretlenmedi" bandı görünmeli. 08:35'e kadar Ayşe'nin zilinde `missed_dose` bildirimi olmalı (`--read-only` sorguyla da bakılabilir).
+2. **Blok 11 · Kapanış:**
+   - `flutter analyze`, `flutter test` ve `dart run tool/eval/extract_eval.dart` çalıştırılır.
+   - 7 ekranın görüntüsü `docs/design/screenshots/` altına konur; `adb exec-out screencap -p` ile alınır, ekranlara kullanıcı geçer.
+   - README'ye kurulum ve demo hesapları eklenir, `MEMORY.md` güncellenir, push yapılır ⬆.
+3. **Demo öncesi:** Kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). Bant, 08:30'dan sonra yapılan reset'te hemen görünür; bildirim ise 5 dakika içinde gelir.
 
 **Ortam ve çalışma notları (yeni oturum için):**
 - Supabase CLI komutları `env -u SUPABASE_ACCESS_TOKEN npx supabase … --remote` ile çalışır. Kullanıcı ortamındaki eski token girişi eziyor.
@@ -190,9 +193,9 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 - Kullanım kotası kısıtlı: alt ajan yok, kısa adımlar, ekran görüntüsü yalnızca kapılarda.
 
 **Bekleyen işler:**
-- [ ] Blok 8 kapısının kullanıcı tarafından teyidi
+- [x] Blok 8 kapısının kullanıcı tarafından teyidi (07:35)
 - [ ] `docs/design/screenshots/` (blok 11)
-- [ ] TRD §13: `speech_to_text` Türkçe doğruluğu (blok 9)
+- [x] TRD §13: `speech_to_text` Türkçe doğruluğu (blok 9, kullanıcı doğruladı)
 - [ ] `deadline_reminder` henüz hiç tetiklenmedi; 09:00'da ilk çalışma kontrol edilebilir
 - [ ] Takvim sekmesinde DESIGN Ek E'deki 7 günlük şerit eklenmedi (yalnızca gün gruplu liste)
 - [ ] Doğrulama kuralları için kalıcı birim testi yok (TRD §11; yerelde Deno yok)

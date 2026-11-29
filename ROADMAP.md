@@ -67,9 +67,9 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | 5 · İlaçlar + çember | ✅ | ~01:25* | Doz işaretleme panel ile tutarlı (kullanıcı doğruladı); aile ekranı, davet, kayıt |
 | 6 · Bakım devri (P0 ✓) | ✅ | ~01:36* | Sahne 3 telefonda kullanıcı tarafından doğrulandı → **P0 tamam** |
 | 7 · P1 | ✅ | 01:45 | PDF (Türkçe font gömülü) kullanıcı tarafından doğrulandı; bildirim zili, Takvim; 09:00 hatırlatma cron'u kuruldu, henüz tetiklenmedi |
-| 8 · P2 Sade mod | 🟡 | 01:52 | Kod tamam; not ekleme hatası düzeltildi; düzeltme sonrası telefon teyidi bekleniyor |
-| 9 · P3 Sesli not | ⬜ | | |
-| 10 · P4 Kaçırılan doz | ⬜ | | |
+| 8 · P2 Sade mod | ✅ | 07:35 | Kod 01:52'de bitti; not ekleme ve "Yapıldı" 07:35'te telefonda kullanıcı tarafından doğrulandı |
+| 9 · P3 Sesli not | ✅ | 07:35 | Panel, Bilgi ekle ve sade modda sesli not; Türkçe tanıma ve sesli mesajdan AI önerisi kullanıcı tarafından telefonda doğrulandı |
+| 10 · P4 Kaçırılan doz | ✅ | 07:27 | `missed_dose_check` (5 dk) geri alınan bir işlemde 20:00 için denendi: 2 bildirim, ikinci çalıştırmada 0. Uyarı bandı + 3 birim testi. Canlı bildirim 08:30'da bekleniyor |
 | 11 · Kapanış | ⬜ | | |
 
 * Blok 3–5 için önce tahmini saatler (01:35, 02:20, 02:55) yazılmıştı; gerçek saat ölçülünce (01:33) düzeltildi. Blok 6 için de ölçmeden 01:45 yazılmıştı; doğrusu ~01:36. Yıldızlı saatler yaklaşıktır.
