@@ -42,7 +42,7 @@ Demo teslimi: **29 Kasım 2026, 14:00**. Tüm öncelikler bu tarihe göre belirl
 | --- | --- | --- | --- |
 | FR-01 | E-posta + şifre ile kayıt/giriş, oturum kalıcılığı | P0 | Uygulama yeniden açıldığında oturum sürer |
 | FR-02 | Bakım alan kişi profili: ad, yakınlık, yaş, kan grubu, aile hekimi, acil telefon | P0 | Çember ekranında (mockup 7) görünür; "Acil" butonu `tel:` ile arar |
-| FR-03 | Dikkat Listesi: kategori (kaçınılacak / alerji / birlikte verilmez / diğer), kaynak (aile / doktor) | P0 | Yalnızca organizatör düzenler; panel, devir, sade mod ve profilde en üstte görünür |
+| FR-03 | Dikkat Listesi: kategori (kaçınılacak / alerji / birlikte verilmez / diğer), kaynak (aile / doktor) | P0 | Organizatör ve bakım veren düzenler (Karar #64); panel, devir, sade mod ve profilde en üstte görünür |
 | FR-04 | Davet kodu: organizatör rol seçip 6 haneli kod üretir. Kodun süresi dolmaz, tek kullanımlıktır; organizatör kullanılmamış kodu iptal edebilir | P0 | Kodla kayıt olan kişi doğru rolle çembere girer; iptal edilen ya da kullanılmış kod reddedilir |
 | FR-05 | Roller: organizatör, bakım veren, görüntüleyici; bakım verende `is_professional` ve `simple_mode` bayrakları | P0 | Yetkiler §5'teki matrise uyar |
 | FR-06 | Bakım takvimi: geçiş kayıtları ("hangi gün, saat kaçta, sorumluluk kime geçer"; ör. Pzt 08:00 → Ayşe, Cuma 18:30 → Zeynep) | P0 | Çember ekranındaki 7 günlük şerit geçiş kayıtlarından türetilir |
@@ -72,7 +72,7 @@ Tüm zamanlar `timestamptz`. İş kuralları `Europe/Istanbul` saat dilimine gö
 | `care_recipients` | `name`, `relation_label`, `birth_year`, `blood_type`, `family_doctor`, `emergency_phone` | MVP'de çember başına bir kişi |
 | `circle_members` | `recipient_id`, `user_id`, `role` (`organizer`/`caregiver`/`viewer`), `is_professional`, `simple_mode` | RLS'in temeli |
 | `invites` | `recipient_id`, `code` (6 hane, benzersiz), `role`, `used_by`, `used_at`, `revoked_at` | Süresiz. `redeem_invite(code)` ile kullanılır, `revoke_invite(id)` ile organizatör iptal eder |
-| `attention_items` | `recipient_id`, `category`, `text`, `source` (`family`/`doctor`), `sort_order`, `source_message_id`, `ai_generated`, `confirmed_by` | AI doğrudan yazamaz; AI önerisi yalnızca organizatör onayıyla `confirm_extraction` üzerinden girer (Karar #63) |
+| `attention_items` | `recipient_id`, `category`, `text`, `source` (`family`/`doctor`), `sort_order`, `source_message_id`, `ai_generated`, `confirmed_by` | AI doğrudan yazamaz; AI önerisi (ekle / güncelle / kaldır) yalnızca organizatör ya da bakım veren onayıyla `confirm_extraction` üzerinden girer (Karar #63, #64) |
 | `care_schedule` | `recipient_id`, `weekday` (1 = Pzt … 7 = Paz), `handover_time`, `member_id` | Her satır bir **geçiştir**: o gün o saatte sorumluluk `member_id`'ye geçer. `(recipient_id, weekday, handover_time)` benzersiz. Devir zamanlayıcısının girdisi |
 | `messages` | `recipient_id`, `author_id`, `input_type` (`text`/`voice`), `body` | Her kaydın kaynağı |
 | `ai_extractions` | `message_id`, `status` (`proposed`/`confirmed`/`discarded`), `proposal` (jsonb), `model`, `latency_ms`, `input_tokens`, `output_tokens` | Onay öncesi tek bekleme alanı |
@@ -90,7 +90,8 @@ Her tabloda RLS açıktır. Temel koşul: kullanıcı, satırın `recipient_id`'
 
 | İşlem | Organizatör | Bakım veren | Görüntüleyici | Edge Function (service role) |
 | --- | --- | --- | --- | --- |
-| Profil, Dikkat Listesi, ilaç listesi, takvim düzenleme | ✓ | — | — | — |
+| Dikkat Listesi düzenleme | ✓ | ✓ | — | — |
+| Profil, ilaç listesi, takvim düzenleme | ✓ | — | — | — |
 | Davet kodu üretme ve iptal etme | ✓ | — | — | — |
 | Mesaj gönderme | ✓ | ✓ | — | — |
 | AI önerisini onaylama | ✓ | ✓ (kendi mesajı) | — | — |
@@ -116,7 +117,7 @@ Ortak kurallar:
 - **Tahmini maliyet:** Bir çıkarım ~1.5K girdi + ~0.5K çıktı token ≈ $0.004. Bu bir tahmindir; gerçek değer `ai_extractions` tablosundaki token alanlarından okunur.
 - **Prompt kuralları:**
   - Doz, teşhis, tedavi ya da ilaç etkileşimi yorumu yapılmaz.
-  - Dikkat Listesi maddesi (`type: attention`) yalnızca mesajda kural olarak söylenen kısıt ya da alerjiden, kullanıcının kendi kelimeleriyle önerilir. Model gerekçe, etkileşim ya da mesajda olmayan yiyecek/ilaç ekleyemez; sunucu başlığın kelimelerini mesajda arar, bulamazsa maddeyi atar. `attention_source` mesajda doktor geçmiyorsa `family`'dir. Yazma yalnızca organizatörün onayıyla olur (Karar #63).
+  - Dikkat Listesi maddesi (`type: attention`) yalnızca mesajda kural olarak söylenen kısıt ya da alerjiden, kullanıcının kendi kelimeleriyle önerilir. Model gerekçe, etkileşim ya da mesajda olmayan yiyecek/ilaç ekleyemez; sunucu başlığın kelimelerini mesajda arar, bulamazsa maddeyi atar. `attention_source` mesajda doktor geçmiyorsa `family`'dir. Mesaj listedeki bir kısıtın kalktığını ya da değiştiğini söylüyorsa model `attention_update` / `attention_remove` önerir (`attention_id` listeden); sunucu id'nin listede olduğunu ve maddenin kelimelerinin mesajda geçtiğini kontrol eder. Listede zaten olan kısıt tekrar eklenmez. İzin veren cümle (`artık yiyebilir`) asla yeni madde olmaz. Yazma organizatör ya da bakım verenin onayıyla olur (Karar #63, #64).
   - Mesajda olmayan bilgi uydurulmaz. Belirsiz alan `null` bırakılır ve `questions` listesine eklenir.
 
 ### 6.1 `extract-care-info`
