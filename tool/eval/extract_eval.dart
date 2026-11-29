@@ -4,7 +4,7 @@
 //   dart run tool/eval/extract_eval.dart
 //
 // Reads SUPABASE_URL / SUPABASE_ANON_KEY from .env. Logs in with the demo organizer
-// (override with EVAL_EMAIL / EVAL_PASSWORD). Each run makes 25 real API calls (~$0.10).
+// (override with EVAL_EMAIL / EVAL_PASSWORD). Each run makes 28 real API calls (~$0.11).
 import 'dart:convert';
 import 'dart:io';
 
@@ -55,9 +55,9 @@ Future<void> main() async {
           'type': p['type'],
           'due': (p['due_at'] as String?)?.substring(0, 16),
           'assignee': nameOf[p['assignee_member_id']],
-          if (p['type'] == 'attention') 'title': p['title'],
-          if (p['type'] == 'attention') 'category': p['attention_category'],
-          if (p['type'] == 'attention') 'source': p['attention_source'],
+          if ('${p['type']}'.startsWith('attention')) 'title': p['title'],
+          if ('${p['type']}'.startsWith('attention')) 'category': p['attention_category'],
+          if ('${p['type']}'.startsWith('attention')) 'source': p['attention_source'],
         }).toList();
     final expected = (c['expected']! as List).cast<Map<String, Object?>>();
 

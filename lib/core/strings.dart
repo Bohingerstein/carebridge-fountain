@@ -95,7 +95,8 @@ abstract final class S {
   static const tapToEdit = 'Düzenlemek için satıra dokun';
   static String attentionMeta(String category, bool doctor) =>
       '$attentionList · $category${doctor ? ' · doktor' : ''}';
-  static const attentionOrganizerOnly = "Dikkat Listesi'ne eklemeyi organizatör onaylar. Bu bilgiyi ona iletir misin?";
+  static String attentionUpdate(String old) => "Dikkat Listesi · değişecek: $old";
+  static const attentionRemove = "Dikkat Listesi'nden çıkacak";
   static const confirmEverything = 'Hepsini onayla';
   static String confirmSelected(int n) => 'Seçilen $n kaydı onayla';
   static String approveRow(String title) => 'Onayla: $title';

@@ -28,6 +28,22 @@ enum AttentionCategory {
   String get wire => this == noCombine ? 'no_combine' : name;
 }
 
+/// What a confirmed AI proposal does to the Dikkat Listesi.
+enum AttentionOp {
+  add,
+  update,
+  remove;
+
+  static AttentionOp? parse(Object? v) => switch (v) {
+        'attention' => add,
+        'attention_update' => update,
+        'attention_remove' => remove,
+        _ => null,
+      };
+
+  String get wire => this == add ? 'attention' : 'attention_$name';
+}
+
 enum AttentionSource {
   family,
   doctor;
@@ -366,19 +382,25 @@ class ProposalItem {
     this.note,
     this.attentionCategory,
     this.attentionSource,
+    this.attentionOp,
+    this.attentionId,
   });
 
   final TaskType type;
   final String title;
   final DateTime? dueAt;
   final String? assigneeId;
+
+  /// For an attention update or removal: the item's current text.
   final String? note;
 
-  /// Set only for a Dikkat Listesi item (Karar #63); [type] is then unused.
+  /// Set only for a Dikkat Listesi change (Karar #63, #64); [type] is then unused.
   final AttentionCategory? attentionCategory;
   final AttentionSource? attentionSource;
+  final AttentionOp? attentionOp;
+  final String? attentionId;
 
-  bool get isAttention => attentionCategory != null;
+  bool get isAttention => attentionOp != null;
 
   ProposalItem copyWith({String? title, DateTime? dueAt, String? assigneeId, bool clearAssignee = false, bool clearDue = false}) =>
       ProposalItem(
@@ -389,10 +411,13 @@ class ProposalItem {
         note: note,
         attentionCategory: attentionCategory,
         attentionSource: attentionSource,
+        attentionOp: attentionOp,
+        attentionId: attentionId,
       );
 
   factory ProposalItem.fromJson(Json j) {
-    final attention = j['type'] == 'attention';
+    final op = AttentionOp.parse(j['type']);
+    final attention = op != null;
     return ProposalItem(
       type: TaskType.parse(j['type']),
       title: j['title']! as String,
@@ -401,17 +426,20 @@ class ProposalItem {
       note: j['note'] as String?,
       attentionCategory: attention ? AttentionCategory.parse(j['attention_category']) : null,
       attentionSource: attention ? AttentionSource.parse(j['attention_source']) : null,
+      attentionOp: op,
+      attentionId: j['attention_id'] as String?,
     );
   }
 
   Json toJson() => {
-        'type': isAttention ? 'attention' : type.wire,
+        'type': attentionOp?.wire ?? type.wire,
         'title': title,
         'due_at': isAttention ? null : dueAt?.toUtc().toIso8601String(),
         'assignee_member_id': isAttention ? null : assigneeId,
         'note': note,
         'attention_category': attentionCategory?.wire,
         'attention_source': attentionSource?.name,
+        'attention_id': attentionId,
       };
 }
 

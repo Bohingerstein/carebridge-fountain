@@ -4,7 +4,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk/helpers/zod";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-import { type CircleMember, SYSTEM_PROMPT, userPrompt } from "./prompt.ts";
+import { type AttentionEntry, type CircleMember, SYSTEM_PROMPT, userPrompt } from "./prompt.ts";
 import { Proposal } from "./schema.ts";
 import { validateProposal } from "./validate.ts";
 
@@ -83,6 +83,15 @@ Deno.serve(async (req) => {
     role: m.role,
   }));
 
+  // Current Dikkat Listesi, so the model can update or remove items and skip duplicates.
+  const { data: attentionRows, error: attentionError } = await userClient
+    .from("attention_items")
+    .select("id, category, text")
+    .eq("recipient_id", recipientId)
+    .order("sort_order", { ascending: true });
+  if (attentionError) return json({ error: "attention_unavailable" }, 500);
+  const attention: AttentionEntry[] = attentionRows ?? [];
+
   // Ask Claude for a schema-constrained proposal.
   const started = Date.now();
   let response;
@@ -91,7 +100,7 @@ Deno.serve(async (req) => {
       model: MODEL,
       max_tokens: 4096,
       system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: userPrompt(text, members, now) }],
+      messages: [{ role: "user", content: userPrompt(text, members, now, attention) }],
       output_config: { format: zodOutputFormat(Proposal) },
     });
   } catch (err) {
@@ -106,7 +115,7 @@ Deno.serve(async (req) => {
     return json({ error: "ai_unparsed", stop_reason: response.stop_reason }, 422);
   }
 
-  const proposal = validateProposal(response.parsed_output, text, members, now);
+  const proposal = validateProposal(response.parsed_output, text, members, now, attention);
   const usage = {
     model: MODEL,
     latency_ms: latencyMs,

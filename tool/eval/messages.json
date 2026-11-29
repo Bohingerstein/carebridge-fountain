@@ -108,17 +108,17 @@
     },
     {
       "id": "attention-grapefruit",
-      "text": "Doktor, greyfurt yemesini yasakladı ya da az yemesi gerekiyor.",
+      "text": "Doktor kahveyi yasakladı ya da az içmesi gerekiyor.",
       "expected": [{ "type": "attention", "due": null, "assignee": null }]
     },
     {
       "id": "attention-allergy",
-      "text": "Annemin penisiline alerjisi var, yeni bakıcıya da söyleyelim.",
+      "text": "Annemin aspirine alerjisi var, yeni bakıcıya da söyleyelim.",
       "expected": [{ "type": "attention", "due": null, "assignee": null }]
     },
     {
       "id": "attention-and-appointment",
-      "text": "Doktor tuzu azaltmasını söyledi. Bir de çarşamba 10'da kontrol var.",
+      "text": "Doktor şekeri azaltmasını söyledi. Bir de çarşamba 10'da kontrol var.",
       "expected": [
         { "type": "attention", "due": null, "assignee": null },
         { "type": "appointment", "due": "2026-12-02T10:00", "assignee": null }
@@ -132,6 +132,21 @@
     {
       "id": "trap-interaction-question",
       "text": "Greyfurt tansiyon ilacıyla birlikte yenebilir mi?",
+      "expected": []
+    },
+    {
+      "id": "attention-lift-partial",
+      "text": "Doktor artık greyfurt yiyebilir dedi.",
+      "expected": [{ "type": "attention_update", "due": null, "assignee": null }]
+    },
+    {
+      "id": "attention-lift-whole",
+      "text": "Testte penisilin alerjisi çıkmadı, alerjisi yokmuş.",
+      "expected": [{ "type": "attention_remove", "due": null, "assignee": null }]
+    },
+    {
+      "id": "attention-duplicate",
+      "text": "Hatırlatayım, annemin penisilin alerjisi var.",
       "expected": []
     }
   ]

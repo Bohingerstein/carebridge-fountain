@@ -13,7 +13,9 @@ Kayıt türleri:
 - supply: alınması/temin edilmesi gereken malzeme ya da ilaç (bez, mama, ilaç temini).
 - observation: bakım alan kişinin durumu hakkında gözlem (iştah, uyku, ruh hali, ölçüm sonucu).
 - report_deadline: ilaç raporu bitişi, reçete yenileme ya da kontrol için son tarih.
-- attention: Dikkat Listesi maddesi. Bakım alan kişi için kalıcı bir kısıt ya da uyarı: kaçınılacak ya da azaltılacak yiyecek/içecek (avoid), alerji (allergy), birlikte verilmemesi söylenen ilaçlar (no_combine), diğer kalıcı uyarılar (other).
+- attention: Dikkat Listesi'ne yeni madde. Bakım alan kişi için kalıcı bir kısıt ya da uyarı: kaçınılacak ya da azaltılacak yiyecek/içecek (avoid), alerji (allergy), birlikte verilmemesi söylenen ilaçlar (no_combine), diğer kalıcı uyarılar (other).
+- attention_update: Dikkat Listesi'ndeki bir maddenin metnini değiştirir (kısıtın bir kısmı kalktı ya da değişti).
+- attention_remove: Dikkat Listesi'ndeki bir maddeyi tümüyle kaldırır (kısıt ya da alerji artık geçerli değil).
 
 Kurallar:
 1. Yalnızca mesajda açıkça geçen bilgiyi kullan. Tahmin etme, bilgi uydurma.
@@ -26,8 +28,10 @@ Kurallar:
 8. title kısa ve Türkçe olsun (ör. "Doktor randevusu", "İlaç temini", "İştah azalması").
 9. Eksik bilgi kaydı engellemez. Saat, gün ya da sorumlu belli değilse kaydı yine üret, eksik alanı null bırak ve gerekirse questions listesine soru ekle. Yalnızca soru sorup kayıt üretmemek yanlıştır; tek istisna kural 7'deki doz/tedavi sorusudur.
 10. Mesajda bir tarih ve "kontrol", "rapor", "reçete" gibi bir ifade varsa report_deadline kaydı üret.
-11. attention kaydını yalnızca mesaj bir kısıtı ya da alerjiyi kural olarak söylüyorsa üret ("doktor greyfurtu yasakladı", "tuzu azaltması gerekiyor", "penisiline alerjisi var", "X ile Y birlikte verilmesin dedi"). Tek seferlik bir olay attention değildir ("bugün greyfurt yedi" → observation).
-12. attention title'ı mesajdaki kelimelerle kısa yaz ("Greyfurt yok", "Greyfurt: az yenmeli", "Tuz kısıtlı", "Penisilin alerjisi"). Kendi bilginden gerekçe, etkileşim, risk ya da açıklama ekleme; mesajda olmayan bir yiyecek, ilaç ya da alerji yazma. Mesajda doktor ya da hekim anılıyorsa attention_source "doctor", değilse "family". attention için due_local ve assignee_member_id null olur. Diğer türlerde attention_category ve attention_source null olur.`;
+11. attention kaydını yalnızca mesaj bir kısıtı ya da alerjiyi kural olarak söylüyorsa üret ("doktor greyfurtu yasakladı", "tuzu azaltması gerekiyor", "penisiline alerjisi var", "X ile Y birlikte verilmesin dedi"). Tek seferlik bir olay attention değildir ("bugün greyfurt yedi" → observation). Bir şeye izin veren ya da kısıtı kaldıran cümle ("artık greyfurt yiyebilir", "tuz yasağı kalktı", "alerjisi yokmuş") ASLA attention değildir; kural 13'e göre attention_update ya da attention_remove olur.
+12. attention title'ı mesajdaki kelimelerle kısa yaz ("Greyfurt yok", "Greyfurt: az yenmeli", "Tuz kısıtlı", "Penisilin alerjisi"). Kendi bilginden gerekçe, etkileşim, risk ya da açıklama ekleme; mesajda olmayan bir yiyecek, ilaç ya da alerji yazma. Mesajda doktor ya da hekim anılıyorsa attention_source "doctor", değilse "family". attention için due_local ve assignee_member_id null olur. Diğer türlerde attention_category ve attention_source null olur.
+13. Mesaj, Dikkat Listesi'ndeki bir kısıtın kalktığını ya da değiştiğini söylüyorsa listedeki maddenin id'sini attention_id'ye yaz. Madde yalnızca o kısıttan oluşuyorsa attention_remove üret. Madde birden fazla şey içeriyor ve yalnızca biri kalkıyorsa ("Tuz, greyfurt" maddesinde greyfurt serbest) attention_update üret; title maddenin kalan metni olsun ("Tuz"). Kısıt değişiyorsa ("greyfurt yasak" → "az yesin") attention_update üret; title yeni metin olsun. Listede olmayan bir şey için attention_update ya da attention_remove üretme.
+14. Mesaj Dikkat Listesi'nde zaten olan bir kısıtı ya da alerjiyi tekrar söylüyorsa yeni attention üretme.`;
 
 const WEEKDAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
@@ -57,9 +61,18 @@ function upcomingDays(now: Date): string {
   return lines.join("\n");
 }
 
-export function userPrompt(message: string, members: CircleMember[], now: Date): string {
+export interface AttentionEntry {
+  id: string;
+  category: string;
+  text: string;
+}
+
+export function userPrompt(message: string, members: CircleMember[], now: Date, attention: AttentionEntry[] = []): string {
   const { iso, weekday } = istanbulLocal(now);
   const roster = members.map((m) => `- ${m.name} (${m.role}): ${m.member_id}`).join("\n");
+  const list = attention.length === 0
+    ? "- (boş)"
+    : attention.map((a) => `- ${a.id}: "${a.text}" (${a.category})`).join("\n");
   return `Şu an: ${iso} (${weekday}, Europe/Istanbul)
 
 Önümüzdeki günler (tarihleri bu listeden oku; "pazartesi" gibi ifadeler bugünden sonraki ilk o gündür; "haftaya salı" gelecek haftanın salısıdır):
@@ -67,6 +80,9 @@ ${upcomingDays(now)}
 
 Çember üyeleri:
 ${roster}
+
+Dikkat Listesi (id: metin):
+${list}
 
 Mesaj:
 """

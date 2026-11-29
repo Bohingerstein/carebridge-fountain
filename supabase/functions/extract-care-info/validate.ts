@@ -1,4 +1,4 @@
-import type { CircleMember } from "./prompt.ts";
+import type { AttentionEntry, CircleMember } from "./prompt.ts";
 import type { Proposal, ProposalItem } from "./schema.ts";
 
 export interface ValidatedItem extends Omit<ProposalItem, "due_local"> {
@@ -15,7 +15,7 @@ const LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 /** Wording the attention title may add around the user's own words. */
 const ATTENTION_WORDS = new Set(
-  ["yok", "yasak", "yenmeli", "yenmemeli", "kısıtlı", "alerjisi", "alerji", "verilmez", "birlikte", "azaltılmalı", "dikkat"]
+  ["yok", "yasak", "yenmeli", "yenmemeli", "kısıtlı", "alerjisi", "alerji", "verilmez", "birlikte", "azaltılmalı", "dikkat", "yesin", "yemesin"]
     .map((w) => w.normalize("NFKD").replace(/\p{M}/gu, "")),
 );
 const PAST_GRACE_MS = 60 * 60 * 1000;
@@ -39,6 +39,7 @@ export function validateProposal(
   message: string,
   members: CircleMember[],
   now: Date,
+  attention: AttentionEntry[] = [],
 ): ValidatedProposal {
   const memberIds = new Set(members.map((m) => m.member_id));
   const haystack = normalize(message);
@@ -46,26 +47,62 @@ export function validateProposal(
   const items: ValidatedItem[] = [];
 
   const mentionsDoctor = /\b(doktor|hekim|dr)\b/u.test(haystack);
+  const messageWords = haystack.split(" ");
+  const byId = new Map(attention.map((a) => [a.id, a]));
+  const touched = new Set<string>();
+  const prefix = (w: string) => w.slice(0, Math.min(4, w.length));
+  const inWords = (pool: string[]) => (w: string) => pool.some((h) => h.startsWith(prefix(w)));
+  const keyWords = (s: string) => normalize(s).split(" ").filter((w) => w.length >= 3 && !ATTENTION_WORDS.has(w));
 
   for (const item of proposal.items) {
     const quote = normalize(item.source_quote);
     if (!quote || !haystack.includes(quote)) continue;
+    const { due_local: _due, ...rest } = item;
+    const source = item.attention_source === "doctor" && mentionsDoctor ? "doctor" : "family";
 
     if (item.type === "attention") {
-      // Dikkat Listesi: every meaningful word of the title must come from the
-      // message, so the model cannot add a food, drug or allergy of its own.
-      const messageWords = haystack.split(" ");
+      // Every meaningful word of the title must come from the message, so the
+      // model cannot add a food, drug or allergy of its own.
       const words = normalize(item.title).split(" ").filter((w) => w.length >= 3);
-      const fromMessage = (w: string) => messageWords.some((h) => h.startsWith(w.slice(0, Math.min(4, w.length))));
+      const fromMessage = inWords(messageWords);
       const grounded = words.some(fromMessage) && words.every((w) => fromMessage(w) || ATTENTION_WORDS.has(w));
       if (!grounded) continue;
-      const { due_local: _due, ...attention } = item;
+      // Already on the list: no duplicate.
+      const keys = keyWords(item.title);
+      const duplicate = keys.length > 0 &&
+        attention.some((a) => keys.every(inWords(normalize(a.text).split(" "))));
+      if (duplicate) continue;
       items.push({
-        ...attention,
+        ...rest,
         due_at: null,
         assignee_member_id: null,
+        attention_id: null,
         attention_category: item.attention_category ?? "other",
-        attention_source: item.attention_source === "doctor" && mentionsDoctor ? "doctor" : "family",
+        attention_source: source,
+      });
+      continue;
+    }
+
+    if (item.type === "attention_update" || item.type === "attention_remove") {
+      // Only an item that is on the list, once, and only when the message names it.
+      const target = item.attention_id ? byId.get(item.attention_id) : undefined;
+      if (!target || touched.has(target.id)) continue;
+      if (!keyWords(target.text).some(inWords(messageWords))) continue;
+      if (item.type === "attention_update") {
+        // The new text may only use words of the old item or the message.
+        const pool = [...messageWords, ...normalize(target.text).split(" ")];
+        const words = normalize(item.title).split(" ").filter((w) => w.length >= 3);
+        if (words.length === 0 || !words.every((w) => inWords(pool)(w) || ATTENTION_WORDS.has(w))) continue;
+      }
+      touched.add(target.id);
+      items.push({
+        ...rest,
+        title: item.type === "attention_remove" ? target.text : item.title,
+        note: target.text,
+        due_at: null,
+        assignee_member_id: null,
+        attention_category: item.type === "attention_remove" ? target.category as ValidatedItem["attention_category"] : item.attention_category ?? target.category as ValidatedItem["attention_category"],
+        attention_source: item.type === "attention_remove" ? null : source,
       });
       continue;
     }
@@ -86,8 +123,7 @@ export function validateProposal(
         ? item.assignee_member_id
         : null;
 
-    const { due_local: _ignored, ...rest } = item;
-    items.push({ ...rest, due_at, assignee_member_id: assignee, attention_category: null, attention_source: null });
+    items.push({ ...rest, due_at, assignee_member_id: assignee, attention_id: null, attention_category: null, attention_source: null });
   }
 
   return { items, questions };

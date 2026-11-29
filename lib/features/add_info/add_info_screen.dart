@@ -62,10 +62,8 @@ class _AddInfoScreenState extends ConsumerState<AddInfoScreen> {
       setState(() {
         _message = message;
         _extraction = extraction;
-        // Only organizers write the Dikkat Listesi; others are asked to pass it on.
-        final blocked = !m.isOrganizer && extraction.items.any((i) => i.isAttention);
-        _items = [for (final i in extraction.items) if (m.isOrganizer || !i.isAttention) i];
-        _questions = [...extraction.questions, if (blocked) S.attentionOrganizerOnly];
+        _items = extraction.items;
+        _questions = extraction.questions;
         _accepted.clear();
         _input.clear();
         _voice = false;
@@ -293,9 +291,17 @@ class _ProposalCard extends StatelessWidget {
       };
 
   /// Small line above the title: when for appointments, type and state otherwise.
-  (String, Color?) _meta(ProposalItem item) => item.isAttention
-      ? (S.attentionMeta(_categoryLabel(item.attentionCategory!), item.attentionSource == AttentionSource.doctor), AppColors.attentionInk)
-      : switch (item.type) {
+  (String, Color?) _meta(ProposalItem item) => switch (item.attentionOp) {
+        AttentionOp.add => (
+            S.attentionMeta(_categoryLabel(item.attentionCategory ?? AttentionCategory.other), item.attentionSource == AttentionSource.doctor),
+            AppColors.attentionInk,
+          ),
+        AttentionOp.update => (S.attentionUpdate(item.note ?? ''), AppColors.attentionInk),
+        AttentionOp.remove => (S.attentionRemove, AppColors.dangerInk),
+        null => _taskMeta(item),
+      };
+
+  (String, Color?) _taskMeta(ProposalItem item) => switch (item.type) {
         TaskType.appointment => (
             item.dueAt == null ? S.typeAppointment : S.relativeDayTime(item.dueAt!, DateTime.now()).replaceFirst(', ', ' '),
             null,
@@ -380,9 +386,12 @@ class _Row extends StatelessWidget {
         isFirst: isFirst,
         isLast: isLast,
         minHeight: AppSize.buttonSimpleMode,
-        dot: item.isAttention
-            ? const IconCircle(icon: Icons.shield_outlined, bg: AppColors.attention, fg: AppColors.attentionInk)
-            : RecordIcon(type: item.type),
+        dot: switch (item.attentionOp) {
+          AttentionOp.add => const IconCircle(icon: Icons.shield_outlined, bg: AppColors.attention, fg: AppColors.attentionInk),
+          AttentionOp.update => const IconCircle(icon: Icons.edit_outlined, bg: AppColors.attention, fg: AppColors.attentionInk),
+          AttentionOp.remove => const IconCircle(icon: Icons.remove_moderator_outlined, bg: AppColors.danger, fg: AppColors.dangerInk),
+          null => RecordIcon(type: item.type),
+        },
         child: Row(
           children: [
             Expanded(
