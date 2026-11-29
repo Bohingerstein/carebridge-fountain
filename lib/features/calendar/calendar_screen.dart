@@ -48,54 +48,59 @@ class CalendarScreen extends ConsumerWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.gutter),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.lg, AppSpacing.gutter, AppSpacing.xl),
         children: [
           Text(S.tabCalendar, style: AppText.title),
-          const SizedBox(height: AppSpacing.xs),
-          Text(S.upcoming, style: AppText.meta),
-          const SizedBox(height: AppSpacing.xl),
+          Text(S.upcoming, style: AppText.caption.copyWith(color: AppColors.inkMuted)),
+          const SizedBox(height: AppSpacing.lg),
           if (tasks.isLoading) const AppCard(child: LinearProgressIndicator()),
           if (!tasks.isLoading && byDay.isEmpty) AppCard(child: Text(S.nothingUpcoming, style: AppText.bodyRegular)),
           for (final entry in byDay.entries) ...[
-            Text(
-              S.relativeDayTime(entry.key, now).split(',').first,
-              style: AppText.heading.copyWith(color: entry.key == today ? AppColors.primaryText : AppColors.ink),
+            Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.sm),
+              child: Text(
+                S.relativeDayTime(entry.key, now).split(',').first,
+                style: AppText.heading.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: entry.key == today ? AppColors.primaryText : AppColors.ink,
+                ),
+              ),
             ),
-            const SizedBox(height: AppSpacing.sm),
             AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
               child: Column(
                 children: [
-                  for (var i = 0; i < entry.value.length; i++) ...[
-                    if (i > 0) const Divider(height: 1),
-                    InkWell(
-                      onTap: () => context.push(Routes.task(entry.value[i].id)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                        child: Row(
-                          children: [
-                            SizedBox(width: AppSize.buttonPrimary, child: Text(S.hhmm(entry.value[i].dueAt!), style: AppText.time)),
-                            const SizedBox(width: AppSpacing.md),
-                            RecordIcon(type: entry.value[i].type),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(entry.value[i].title, style: AppText.body),
-                                  Text(
-                                    '${typeLabel(entry.value[i].type)} · '
-                                    '${members.where((x) => x.id == entry.value[i].assigneeId).firstOrNull?.name ?? S.noAssignee}',
-                                    style: AppText.meta,
-                                  ),
-                                ],
+                  for (var i = 0; i < entry.value.length; i++)
+                    Builder(builder: (context) {
+                      final t = entry.value[i];
+                      final owner = members.where((x) => x.id == t.assigneeId).firstOrNull;
+                      return InkWell(
+                        onTap: () => context.push(Routes.task(t.id)),
+                        child: TimelineRow(
+                          isFirst: i == 0,
+                          isLast: i == entry.value.length - 1,
+                          dot: owner == null
+                              ? const TimelineDot(kind: DotKind.unowned, icon: Icons.inventory_2_outlined)
+                              : RecordIcon(type: t.type),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TimelineText(
+                                  meta: '${S.hhmm(t.dueAt!)} · ${owner == null ? S.noAssignee : typeLabel(t.type)}',
+                                  title: t.title,
+                                  metaColor: owner == null ? AppColors.dangerInk : null,
+                                ),
                               ),
-                            ),
-                          ],
+                              if (owner != null)
+                                Semantics(
+                                  label: owner.name,
+                                  child: MemberAvatar(name: owner.name, colorHex: owner.color, size: AppSize.avatarSmall),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
+                      );
+                    }),
                 ],
               ),
             ),

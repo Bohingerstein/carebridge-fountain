@@ -46,7 +46,7 @@ abstract final class AppTheme {
           foregroundColor: AppColors.onPrimary,
           minimumSize: const Size.fromHeight(AppSize.buttonPrimary),
           shape: buttonShape,
-          textStyle: AppText.body,
+          textStyle: AppText.bodyStrong,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -54,7 +54,7 @@ abstract final class AppTheme {
           foregroundColor: AppColors.ink,
           backgroundColor: AppColors.surface,
           minimumSize: const Size.fromHeight(AppSize.buttonPrimary),
-          side: const BorderSide(color: AppColors.border),
+          side: const BorderSide(color: AppColors.border, width: AppSize.lineWidth),
           shape: buttonShape,
           textStyle: AppText.body,
         ),
@@ -81,10 +81,14 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primarySoft,
+        indicatorShape: const StadiumBorder(),
         surfaceTintColor: AppColors.surface,
+        elevation: 0,
+        height: AppSize.buttonPrimary + AppSpacing.gutter,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => AppText.label.copyWith(
+          (states) => AppText.meta.copyWith(
             color: states.contains(WidgetState.selected) ? AppColors.primaryText : AppColors.inkMuted,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
