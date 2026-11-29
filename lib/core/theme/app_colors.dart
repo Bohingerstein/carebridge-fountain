@@ -31,6 +31,11 @@ abstract final class AppColors {
   static const ringEnd = Color(0xFF4FC3A1);
   static const ringTrack = Color(0xFFEDF1F7);
 
+  /// v2: dose ring segments for "Verilmedi" and "Atlandı" (decorative, the
+  /// rows carry icon + text).
+  static const segmentNotGiven = Color(0xFFE9A28F);
+  static const segmentSkipped = Color(0xFFA9B3C6);
+
   /// v2: completed timeline dot.
   static const doneStart = Color(0xFFD9F7B8);
   static const doneEnd = Color(0xFF8EDDBE);

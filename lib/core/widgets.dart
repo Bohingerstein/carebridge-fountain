@@ -132,7 +132,7 @@ class PlainIconButton extends StatelessWidget {
 }
 
 /// State of a timeline dot (DESIGN.md v2, Ek D "Zaman çizelgesi").
-enum DotKind { done, now, next, upcoming, note, unowned, missed, skipped }
+enum DotKind { done, now, next, upcoming, note, unowned, missed, notGiven, skipped }
 
 class TimelineDot extends StatelessWidget {
   const TimelineDot({super.key, required this.kind, required this.icon, this.size = AppSize.dot});
@@ -153,6 +153,7 @@ class TimelineDot extends StatelessWidget {
       DotKind.note => (AppColors.attention, null, AppColors.attentionInk, null, false, false),
       DotKind.unowned => (AppColors.danger, null, AppColors.dangerInk, AppColors.dangerSolid, true, false),
       DotKind.missed => (AppColors.dangerSolid, null, AppColors.onPrimary, null, false, false),
+      DotKind.notGiven => (AppColors.danger, null, AppColors.dangerInk, null, false, false),
       DotKind.skipped => (AppColors.neutralSoft, null, AppColors.neutralInk, null, false, false),
     };
     Widget dot = Container(

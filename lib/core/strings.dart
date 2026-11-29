@@ -212,6 +212,14 @@ abstract final class S {
   static const medCritical = 'Kritik ilaç (işaretlenmezse aileye bildirim gider)';
   static const invalidTimes = 'Saatleri SS:DD biçiminde, virgülle ayırarak yaz.';
   static const markDose = 'Dozu işaretle';
+  static const givenLower = 'verildi';
+  static const queued = 'Sırada';
+  static const dosesEnteredBy = 'Dozları aile ya da doktor girer';
+  static const medsEnteredBy = 'İlaç ve dozları aile ya da doktor girer';
+  static String unmarkedFor(int minutes) => '$minutes dk işaretlenmedi · aileye bildirildi';
+  static String warnings(int n) => '$n uyarı';
+  static const changeMark = 'İşareti değiştir';
+  static String givenCount(int done, int total) => '$total dozdan $done tanesi verildi';
 
   // Circle (mockup 7)
   static const circleTitle = 'Bakım çemberi';

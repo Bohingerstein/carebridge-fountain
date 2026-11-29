@@ -36,13 +36,16 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
     ref.watch(minuteClockProvider);
     final missed = missedCriticalDoses(doses.value ?? const [], DateTime.now());
     final members = ref.watch(membersProvider(rid)).value ?? const <Member>[];
-    String nameOf(String? userId) => members.where((x) => x.userId == userId).firstOrNull?.name ?? '—';
+
+    final now = DateTime.now();
+    final attention = ref.watch(attentionItemsProvider(rid)).value ?? const <AttentionItem>[];
+    Member? memberOf(String? userId) => members.where((x) => x.userId == userId).firstOrNull;
 
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () async => ref.invalidate(medicationsProvider(rid)),
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.gutter),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.lg, AppSpacing.gutter, AppSpacing.xl),
           children: [
             Row(
               children: [
@@ -51,29 +54,34 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(S.tabMedications, style: AppText.title),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(S.medsSubtitle(m.recipient.relationLabel ?? m.recipient.name, DateTime.now()), style: AppText.meta),
+                      Text(
+                        S.medsSubtitle(m.recipient.relationLabel ?? m.recipient.name, now),
+                        style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                      ),
                     ],
                   ),
                 ),
                 if (m.isOrganizer)
-                  OutlinedButton.icon(
+                  PlainIconButton(
+                    icon: Icons.add,
+                    tooltip: S.addMedication,
+                    color: AppColors.primaryText,
                     onPressed: () => _addMedication(rid),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, AppSize.buttonInline)),
-                    icon: const Icon(Icons.add),
-                    label: const Text(S.addMedication),
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
-            for (final slot in missed) ...[
-              _MissedDoseBanner(slot: slot),
-              const SizedBox(height: AppSpacing.cardGap),
-            ],
-            if (missed.isNotEmpty) const SizedBox(height: AppSpacing.md),
-            _ViewSelector(value: _view, onChanged: (v) => setState(() => _view = v)),
-            const SizedBox(height: AppSpacing.xl),
-            if (_view == _MedsView.medications)
+            const SizedBox(height: AppSpacing.md),
+            _ViewSelector(value: _view, warnings: missed.length, onChanged: (v) => setState(() => _view = v)),
+            const SizedBox(height: AppSpacing.md),
+            if (_view == _MedsView.medications) ...[
+              for (final slot in missed) ...[
+                _MissedDoseBanner(slot: slot),
+                const SizedBox(height: AppSpacing.sm + 2),
+              ],
+              if (attention.isNotEmpty) ...[
+                AttentionStrip(items: attention),
+                const SizedBox(height: AppSpacing.sm + 2),
+              ],
               ref.watch(medicationsProvider(rid)).when(
                     loading: () => const AppCard(child: LinearProgressIndicator()),
                     error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(medicationsProvider(rid))),
@@ -81,52 +89,63 @@ class _MedicationsScreenState extends ConsumerState<MedicationsScreen> {
                       meds: meds,
                       onRemove: m.isOrganizer ? (med) => _removeMedication(rid, med) : null,
                     ),
-                  )
-            else
-            doses.when(
-              loading: () => const AppCard(child: LinearProgressIndicator()),
-              error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(medicationsProvider(rid))),
-              data: (slots) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                  ),
+              const SizedBox(height: AppSpacing.md),
+              const _Footnote(text: S.medsEnteredBy),
+            ] else
+              doses.when(
+                loading: () => const AppCard(child: LinearProgressIndicator()),
+                error: (_, _) => AsyncStateView.error(onRetry: () => ref.invalidate(medicationsProvider(rid))),
+                data: (slots) {
+                  final missedIds = {for (final s in missed) '${s.medication.id}${s.scheduledAt}'};
+                  bool isMissed(DoseSlot s) => missedIds.contains('${s.medication.id}${s.scheduledAt}');
+                  final firstDue = slots.indexWhere((s) => s.status == null && !isMissed(s));
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: Text(S.todaysProgram, style: AppText.heading)),
-                      Text(S.doseCount(slots.length), style: AppText.meta),
+                      _DayRing(slots: slots, missed: missed, isMissed: isMissed),
+                      const SizedBox(height: AppSpacing.md),
+                      AppCard(
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.mdl, AppSpacing.sm),
+                        child: slots.isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                                child: Text(S.noMedications, style: AppText.bodyRegular),
+                              )
+                            : Column(
+                                children: [
+                                  for (var i = 0; i < slots.length; i++)
+                                    _DoseRow(
+                                      slot: slots[i],
+                                      isFirst: i == 0,
+                                      isLast: i == slots.length - 1,
+                                      missed: isMissed(slots[i]),
+                                      isNext: i == firstDue,
+                                      canWrite: m.canWrite,
+                                      marker: memberOf(slots[i].log?.markedBy),
+                                      showButtons: m.canWrite &&
+                                          slots[i].status == null &&
+                                          slots[i].scheduledAt.isBefore(now.add(_dueWindow)),
+                                      onMark: (status) async {
+                                        try {
+                                          await ref.read(careRepositoryProvider).markDose(rid, slots[i], status);
+                                        } catch (_) {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(const SnackBar(content: Text(S.genericError)));
+                                          }
+                                        }
+                                      },
+                                    ),
+                                ],
+                              ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      const _Footnote(text: S.dosesEnteredBy),
                     ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < slots.length; i++) ...[
-                          if (i > 0) const Divider(height: 1),
-                          _DoseRow(
-                            slot: slots[i],
-                            canWrite: m.canWrite,
-                            nameOf: nameOf,
-                            showButtons: m.canWrite &&
-                                slots[i].status == null &&
-                                slots[i].scheduledAt.isBefore(DateTime.now().add(_dueWindow)),
-                            onMark: (status) async {
-                              try {
-                                await ref.read(careRepositoryProvider).markDose(rid, slots[i], status);
-                              } catch (_) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(content: Text(S.genericError)));
-                                }
-                              }
-                            },
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
-            ),
           ],
         ),
       ),
@@ -181,16 +200,15 @@ class _MissedDoseBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(AppRadius.card)),
+      padding: const EdgeInsets.all(AppSpacing.mdl),
+      decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(AppRadius.tile)),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: AppSize.iconBadge,
-            height: AppSize.iconBadge,
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.button)),
-            child: const Icon(Icons.notifications_none, color: AppColors.dangerInk),
+          const IconCircle(
+            icon: Icons.notifications_none,
+            bg: AppColors.surface,
+            fg: AppColors.dangerInk,
+            radius: AppRadius.buttonSmall,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -199,12 +217,11 @@ class _MissedDoseBanner extends StatelessWidget {
               children: [
                 Text(
                   S.missedDoseBanner(S.hhmm(slot.scheduledAt), slot.medication.name, slot.medication.purpose),
-                  style: AppText.heading,
+                  style: AppText.bodyStrong,
                 ),
-                const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${S.familyNotified} · ${S.hhmm(slot.scheduledAt.add(missedDoseGrace))}',
-                  style: AppText.meta.copyWith(color: AppColors.dangerInk),
+                  style: AppText.meta.copyWith(color: AppColors.dangerInk, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -215,31 +232,174 @@ class _MissedDoseBanner extends StatelessWidget {
   }
 }
 
+/// Day ring of doses, one segment per dose, with the open warning beside it.
+class _DayRing extends StatelessWidget {
+  const _DayRing({required this.slots, required this.missed, required this.isMissed});
+
+  final List<DoseSlot> slots;
+  final List<DoseSlot> missed;
+  final bool Function(DoseSlot) isMissed;
+
+  @override
+  Widget build(BuildContext context) {
+    final given = slots.where((s) => s.status == DoseStatus.given).length;
+    final segments = [
+      for (final s in slots)
+        switch (s.status) {
+          DoseStatus.given => AppColors.ringEnd,
+          DoseStatus.notGiven => AppColors.segmentNotGiven,
+          DoseStatus.skipped => AppColors.segmentSkipped,
+          null => isMissed(s) ? AppColors.dangerSolid : AppColors.line,
+        },
+    ];
+    final first = missed.firstOrNull;
+    return AppCard(
+      radius: AppRadius.cardLarge,
+      raised: true,
+      child: Row(
+        children: [
+          Semantics(
+            label: S.givenCount(given, slots.length),
+            child: ProgressRing(
+              segments: segments.isEmpty ? null : segments,
+              center: ExcludeSemantics(child: RingCount(done: given, total: slots.length, caption: S.givenLower)),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.lgx),
+          Expanded(
+            child: first != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const IconCircle(
+                        icon: Icons.notifications_none,
+                        bg: AppColors.danger,
+                        fg: AppColors.dangerInk,
+                        radius: AppRadius.buttonSmall,
+                      ),
+                      const SizedBox(height: AppSpacing.xs + 2),
+                      Text(first.medication.purpose ?? first.medication.name, style: AppText.bodyStrong),
+                      Text(
+                        '${S.hhmm(first.scheduledAt)} · ${S.unmarkedFor(missedDoseGrace.inMinutes)}',
+                        style: AppText.caption.copyWith(color: AppColors.dangerInk, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _legend(AppColors.ringEnd, S.statusGiven),
+                      const SizedBox(height: AppSpacing.sm + 2),
+                      _legend(AppColors.line, S.queued),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legend(Color color, String text) => Row(
+        children: [
+          Container(width: AppSpacing.md, height: AppSpacing.md, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: AppSpacing.sm),
+          Text(text, style: AppText.bodySm.copyWith(fontWeight: FontWeight.w500)),
+        ],
+      );
+}
+
+class _Footnote extends StatelessWidget {
+  const _Footnote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.info_outline, size: AppSize.iconSmall - 4, color: AppColors.inkMuted),
+        const SizedBox(width: AppSpacing.xs + 2),
+        Flexible(child: Text(text, style: AppText.meta)),
+      ],
+    );
+  }
+}
+
+/// Two-part selector on a grey track; the selected part is a white raised tile.
 class _ViewSelector extends StatelessWidget {
-  const _ViewSelector({required this.value, required this.onChanged});
+  const _ViewSelector({required this.value, required this.warnings, required this.onChanged});
 
   final _MedsView value;
+  final int warnings;
   final ValueChanged<_MedsView> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedButton<_MedsView>(
-      segments: const [
-        ButtonSegment(value: _MedsView.program, label: Text(S.viewProgram), icon: Icon(Icons.schedule)),
-        ButtonSegment(value: _MedsView.medications, label: Text(S.viewMedications), icon: Icon(Icons.medication_outlined)),
-      ],
-      selected: {value},
-      showSelectedIcon: false,
-      onSelectionChanged: (s) => onChanged(s.first),
-      style: SegmentedButton.styleFrom(
-        minimumSize: const Size.fromHeight(AppSize.buttonInline),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.inkMuted,
-        selectedBackgroundColor: AppColors.primarySoft,
-        selectedForegroundColor: AppColors.primaryText,
-        side: const BorderSide(color: AppColors.border),
-        shape: const StadiumBorder(),
-        textStyle: AppText.body,
+    Widget part(_MedsView v, String label, IconData icon, {int badge = 0}) {
+      final selected = v == value;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          button: true,
+          child: Material(
+            color: selected ? AppColors.surface : AppColors.segmentTrack,
+            borderRadius: BorderRadius.circular(AppRadius.buttonSmall),
+            elevation: 0,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.buttonSmall),
+              onTap: selected ? null : () => onChanged(v),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: AppSize.buttonInline),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.buttonSmall),
+                  boxShadow: selected ? softShadow : null,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: AppSize.iconSmall, color: selected ? AppColors.primaryText : AppColors.neutralInk),
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: AppText.bodySm.copyWith(
+                          color: selected ? AppColors.primaryText : AppColors.neutralInk,
+                          fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (badge > 0 && !selected) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      Semantics(
+                        label: S.warnings(badge),
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: AppSpacing.gutter),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xxs),
+                          decoration: BoxDecoration(color: AppColors.dangerSolid, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                          child: Text('$badge', textAlign: TextAlign.center, style: AppText.label.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      decoration: BoxDecoration(color: AppColors.segmentTrack, borderRadius: BorderRadius.circular(AppRadius.button)),
+      child: Row(
+        children: [
+          part(_MedsView.program, S.viewProgram, Icons.schedule),
+          const SizedBox(width: AppSpacing.xs),
+          part(_MedsView.medications, S.viewMedications, Icons.medication_outlined, badge: warnings),
+        ],
       ),
     );
   }
@@ -257,87 +417,100 @@ class _MedicationList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sorted = [...meds]..sort((a, b) => (a.times.firstOrNull ?? '').compareTo(b.times.firstOrNull ?? ''));
+    if (sorted.isEmpty) return AppCard(child: Text(S.noMedications, style: AppText.bodyRegular));
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(S.viewMedications, style: AppText.heading)),
-            Text(S.medCount(meds.length), style: AppText.meta),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppCard(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
-          child: sorted.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: Text(S.noMedications, style: AppText.bodyRegular),
-                )
-              : Column(
-                  children: [
-                    for (var i = 0; i < sorted.length; i++) ...[
-                      if (i > 0) const Divider(height: 1),
-                      _MedicationRow(
-                        med: sorted[i],
-                        onRemove: onRemove == null ? null : () => onRemove!(sorted[i]),
-                      ),
-                    ],
-                  ],
-                ),
-        ),
+        for (final med in sorted)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+            child: _MedicationCard(med: med, onRemove: onRemove == null ? null : () => onRemove!(med)),
+          ),
       ],
     );
   }
 }
 
-class _MedicationRow extends StatelessWidget {
-  const _MedicationRow({required this.med, this.onRemove});
+class _MedicationCard extends StatelessWidget {
+  const _MedicationCard({required this.med, this.onRemove});
 
   final Medication med;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      child: Row(
+    final sub = [med.purpose, med.doseText].whereType<String>().join(' · ');
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.mdl, AppSpacing.sm, AppSpacing.mdl),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const RecordIcon(type: TaskType.supply),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            children: [
+              const IconCircle(
+                icon: Icons.medication_outlined,
+                bg: AppColors.primarySoft,
+                fg: AppColors.primaryText,
+                size: AppSize.avatar,
+                radius: AppRadius.buttonSmall,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(med.name, style: AppText.bodyStrong),
+                    if (sub.isNotEmpty) Text(sub, style: AppText.caption.copyWith(color: AppColors.inkMuted, fontWeight: FontWeight.w500)),
+                  ],
+                ),
+              ),
+              if (onRemove != null)
+                IconButton(
+                  onPressed: onRemove,
+                  tooltip: S.removeMedication,
+                  icon: const Icon(Icons.delete_outline, color: AppColors.inkMuted),
+                ),
+            ],
+          ),
+          if (med.instructions != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: Text.rich(
+                TextSpan(
+                  text: '${S.usage}: ',
+                  style: AppText.meta.copyWith(fontWeight: FontWeight.w700),
+                  children: [TextSpan(text: med.instructions, style: AppText.meta.copyWith(color: AppColors.ink))],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm + 2),
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: Wrap(
+              spacing: AppSpacing.xs + 2,
+              runSpacing: AppSpacing.xs + 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(med.name, style: AppText.body),
-                if (med.purpose != null) Text(med.purpose!, style: AppText.meta),
-                if (med.instructions != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(S.usage, style: AppText.meta),
-                  Text(med.instructions!, style: AppText.bodyRegular),
-                ],
-                const SizedBox(height: AppSpacing.sm),
-                Text(med.times.join(' · '), style: AppText.time),
-                if (med.isCritical) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                for (final t in med.times)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
+                    decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    child: Text(t, style: AppText.meta.copyWith(color: AppColors.primaryText, fontWeight: FontWeight.w800)),
+                  ),
+                if (med.isCritical)
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.notifications_none, size: AppSpacing.lg, color: AppColors.dangerInk),
                       const SizedBox(width: AppSpacing.xs),
-                      Text(S.criticalMed, style: AppText.meta.copyWith(color: AppColors.dangerInk)),
+                      const Icon(Icons.notifications_none, size: AppSize.iconSmall - 2, color: AppColors.dangerInk),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Text(S.criticalMed, style: AppText.meta.copyWith(color: AppColors.dangerInk, fontWeight: FontWeight.w800)),
                     ],
                   ),
-                ],
               ],
             ),
           ),
-          if (onRemove != null)
-            IconButton(
-              onPressed: onRemove,
-              tooltip: S.removeMedication,
-              icon: const Icon(Icons.delete_outline, color: AppColors.inkMuted),
-            ),
         ],
       ),
     );
@@ -347,66 +520,95 @@ class _MedicationRow extends StatelessWidget {
 class _DoseRow extends StatelessWidget {
   const _DoseRow({
     required this.slot,
+    required this.isFirst,
+    required this.isLast,
+    required this.missed,
+    required this.isNext,
     required this.canWrite,
-    required this.nameOf,
+    required this.marker,
     required this.showButtons,
     required this.onMark,
   });
 
   final DoseSlot slot;
+  final bool isFirst;
+  final bool isLast;
+  final bool missed;
+  final bool isNext;
   final bool canWrite;
-  final String Function(String?) nameOf;
+  final Member? marker;
   final bool showButtons;
   final Future<void> Function(DoseStatus) onMark;
 
   @override
   Widget build(BuildContext context) {
     final med = slot.medication;
-    final log = slot.log;
-    final meta = log?.markedAt != null
-        ? S.byAt(nameOf(log!.markedBy), S.hhmm(log.markedAt!))
-        : [med.purpose, med.doseText, if (med.createdBy != null) S.enteredBy(nameOf(med.createdBy))]
-            .whereType<String>()
-            .join(' · ');
-
-    final pill = switch (slot.status) {
-      DoseStatus.given => const StatusPill(kind: PillKind.success, label: S.statusGiven),
-      DoseStatus.notGiven => const StatusPill(kind: PillKind.danger, label: S.statusNotGiven),
-      DoseStatus.skipped => const StatusPill(kind: PillKind.neutral, label: S.statusSkipped),
-      null => const StatusPill(kind: PillKind.pending, label: S.statusPending),
+    final meta = [S.hhmm(slot.scheduledAt), ?med.doseText].join(' · ');
+    final kind = switch (slot.status) {
+      DoseStatus.given => DotKind.done,
+      DoseStatus.notGiven => DotKind.notGiven,
+      DoseStatus.skipped => DotKind.skipped,
+      null when missed => DotKind.missed,
+      null when isNext => DotKind.next,
+      null => DotKind.upcoming,
+    };
+    final icon = switch (slot.status) {
+      DoseStatus.notGiven => Icons.close_rounded,
+      DoseStatus.skipped => Icons.skip_next_rounded,
+      null when missed => Icons.notifications_none,
+      _ => Icons.medication_outlined,
+    };
+    final statusLabel = switch (slot.status) {
+      DoseStatus.given => S.statusGiven,
+      DoseStatus.notGiven => S.statusNotGiven,
+      DoseStatus.skipped => S.statusSkipped,
+      null => null,
     };
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      child: Column(
-        children: [
-          Row(
+    return Column(
+      children: [
+        TimelineRow(
+          isFirst: isFirst,
+          isLast: isLast && !showButtons,
+          dot: TimelineDot(kind: kind, icon: icon),
+          child: Row(
             children: [
-              SizedBox(width: AppSize.buttonPrimary, child: Text(S.hhmm(slot.scheduledAt), style: AppText.time)),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(med.name, style: AppText.body),
-                    if (meta.isNotEmpty) Text(meta, style: AppText.meta),
-                  ],
+                child: TimelineText(
+                  meta: meta,
+                  title: med.name,
+                  metaColor: missed ? AppColors.dangerInk : null,
                 ),
               ),
-              if (!showButtons)
-                InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  onTap: canWrite ? () => _pickStatus(context) : null,
-                  child: pill,
+              if (statusLabel != null) ...[
+                if (marker != null)
+                  Tooltip(
+                    message: S.byAt(marker!.name, slot.log?.markedAt == null ? '' : S.hhmm(slot.log!.markedAt!)),
+                    child: MemberAvatar(name: marker!.name, colorHex: marker!.color, size: AppSize.avatarSmall),
+                  ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(statusLabel, style: AppText.caption.copyWith(color: AppColors.neutralInk, fontWeight: FontWeight.w700)),
+                if (canWrite)
+                  IconButton(
+                    onPressed: () => _pickStatus(context),
+                    tooltip: S.changeMark,
+                    icon: const Icon(Icons.edit_outlined, size: AppSize.iconSmall, color: AppColors.primaryText),
+                  ),
+              ] else if (canWrite && !showButtons)
+                IconButton(
+                  onPressed: () => _pickStatus(context),
+                  tooltip: S.markDose,
+                  icon: const Icon(Icons.more_horiz, color: AppColors.inkMuted),
                 ),
             ],
           ),
-          if (showButtons) ...[
-            const SizedBox(height: AppSpacing.md),
-            _MarkButtons(onMark: onMark),
-          ],
-        ],
-      ),
+        ),
+        if (showButtons)
+          Padding(
+            padding: const EdgeInsets.only(left: AppSize.dot + AppSpacing.mdl, top: AppSpacing.xs, bottom: AppSpacing.sm),
+            child: _MarkButtons(onMark: onMark),
+          ),
+      ],
     );
   }
 
@@ -440,27 +642,33 @@ class _MarkButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget button(DoseStatus s, String label, IconData icon, Color bg, Color fg) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: OutlinedButton.icon(
-              onPressed: () => onMark(s),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(AppSize.buttonInline),
-                backgroundColor: bg,
-                foregroundColor: fg,
-                side: BorderSide(color: fg.withValues(alpha: 0.25)),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Material(
+            color: bg,
+            borderRadius: BorderRadius.circular(AppRadius.inner),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.inner),
+              onTap: () => onMark(s),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSize.buttonSimpleMode),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: AppSize.icon, color: fg),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(label, textAlign: TextAlign.center, style: AppText.meta.copyWith(color: fg, fontWeight: FontWeight.w800)),
+                  ],
+                ),
               ),
-              icon: Icon(icon, size: AppSpacing.lg),
-              label: FittedBox(child: Text(label)),
             ),
           ),
         );
     return Row(
       children: [
-        button(DoseStatus.given, S.statusGiven, Icons.check, AppColors.success, AppColors.successInk),
-        button(DoseStatus.notGiven, S.statusNotGiven, Icons.close, AppColors.danger, AppColors.dangerInk),
-        button(DoseStatus.skipped, S.statusSkipped, Icons.skip_next, AppColors.neutralSoft, AppColors.neutralInk),
+        button(DoseStatus.given, S.statusGiven, Icons.check_rounded, AppColors.success, AppColors.successInk),
+        const SizedBox(width: AppSpacing.sm),
+        button(DoseStatus.notGiven, S.statusNotGiven, Icons.close_rounded, AppColors.danger, AppColors.dangerInk),
+        const SizedBox(width: AppSpacing.sm),
+        button(DoseStatus.skipped, S.statusSkipped, Icons.skip_next_rounded, AppColors.neutralSoft, AppColors.neutralInk),
       ],
     );
   }

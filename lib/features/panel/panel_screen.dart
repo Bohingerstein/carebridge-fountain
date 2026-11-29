@@ -598,7 +598,7 @@ class _Drawer extends StatelessWidget {
 
 DotKind _kindFor(_Entry e, bool isNext) => switch (e.state) {
       _State.done => DotKind.done,
-      _State.missed => DotKind.missed,
+      _State.missed => DotKind.notGiven,
       _State.skipped => DotKind.skipped,
       _State.unowned => DotKind.unowned,
       _State.pending => isNext ? DotKind.next : DotKind.upcoming,
