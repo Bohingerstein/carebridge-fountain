@@ -85,83 +85,86 @@ class _SimpleMode extends ConsumerWidget {
       }
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.xl - 2, AppSpacing.gutter, AppSpacing.xl),
-      children: [
-        Row(
-          children: [
-            Semantics(
-              label: S.todayCount(items.length, doneCount),
-              child: ProgressRing(
-                value: items.isEmpty ? 0 : doneCount / items.length,
-                size: AppSize.ringSimple,
-                stroke: AppSize.ringSimpleStroke,
-                center: ExcludeSemantics(child: RingCount(done: doneCount, total: items.length, large: false)),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Text(
-                '${S.greetingFor(now, '').trim()}\n${membership.profile.fullName}',
-                style: AppText.titleLg,
-              ),
-            ),
-            PopupMenuButton<void>(
-              tooltip: S.logout,
-              child: MemberAvatar(name: membership.profile.fullName, colorHex: membership.profile.color),
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  onTap: () => ref.read(authRepositoryProvider).signOut(),
-                  child: const Text(S.logout),
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: AppSize.simpleModeMaxTextScale,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.xl - 2, AppSpacing.gutter, AppSpacing.xl),
+        children: [
+          Row(
+            children: [
+              Semantics(
+                label: S.todayCount(items.length, doneCount),
+                child: ProgressRing(
+                  value: items.isEmpty ? 0 : doneCount / items.length,
+                  size: AppSize.ringSimple,
+                  stroke: AppSize.ringSimpleStroke,
+                  center: ExcludeSemantics(child: RingCount(done: doneCount, total: items.length, large: false)),
                 ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        if (attention.isNotEmpty) _AttentionGrid(items: attention),
-        const SizedBox(height: AppSpacing.lg),
-        for (var i = 0; i < items.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
-            child: items[i] == current
-                ? TimelineRow(
-                    isFirst: i == 0,
-                    isLast: i == items.length - 1,
-                    dotSize: AppSize.dotSimple,
-                    alignTop: true,
-                    dot: TimelineDot(kind: DotKind.now, icon: _iconFor(items[i]), size: AppSize.dotSimple),
-                    child: _CurrentCard(
-                      item: items[i],
-                      label: items[i].at.isBefore(now.add(_nowWindow)) ? S.now : S.next,
-                      onDone: () => markDone(items[i]),
-                      onNote: () => _addNote(context, ref, rid),
-                      onVoiceNote: () => _addNote(context, ref, rid, voice: true),
-                    ),
-                  )
-                : TimelineRow(
-                    isFirst: i == 0,
-                    isLast: i == items.length - 1,
-                    dotSize: AppSize.dotSimple,
-                    dot: TimelineDot(
-                      kind: items[i].isDone ? DotKind.done : DotKind.upcoming,
-                      icon: _iconFor(items[i]),
-                      size: AppSize.dotSimple,
-                    ),
-                    child: _CompactRow(item: items[i]),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Text(
+                  '${S.greetingFor(now, '').trim()}\n${membership.profile.fullName}',
+                  style: AppText.titleLg,
+                ),
+              ),
+              PopupMenuButton<void>(
+                tooltip: S.logout,
+                child: MemberAvatar(name: membership.profile.fullName, colorHex: membership.profile.color),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    onTap: () => ref.read(authRepositoryProvider).signOut(),
+                    child: const Text(S.logout),
                   ),
+                ],
+              ),
+            ],
           ),
-        if (current == null && items.isNotEmpty)
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lgx),
-            decoration: BoxDecoration(color: AppColors.success, borderRadius: BorderRadius.circular(AppRadius.tile)),
-            child: Text(
-              S.allDone,
-              textAlign: TextAlign.center,
-              style: AppText.titleSm.copyWith(color: AppColors.successInk),
+          const SizedBox(height: AppSpacing.lg),
+          if (attention.isNotEmpty) _AttentionGrid(items: attention),
+          const SizedBox(height: AppSpacing.lg),
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+              child: items[i] == current
+                  ? TimelineRow(
+                      isFirst: i == 0,
+                      isLast: i == items.length - 1,
+                      dotSize: AppSize.dotSimple,
+                      alignTop: true,
+                      dot: TimelineDot(kind: DotKind.now, icon: _iconFor(items[i]), size: AppSize.dotSimple),
+                      child: _CurrentCard(
+                        item: items[i],
+                        label: items[i].at.isBefore(now.add(_nowWindow)) ? S.now : S.next,
+                        onDone: () => markDone(items[i]),
+                        onNote: () => _addNote(context, ref, rid),
+                        onVoiceNote: () => _addNote(context, ref, rid, voice: true),
+                      ),
+                    )
+                  : TimelineRow(
+                      isFirst: i == 0,
+                      isLast: i == items.length - 1,
+                      dotSize: AppSize.dotSimple,
+                      dot: TimelineDot(
+                        kind: items[i].isDone ? DotKind.done : DotKind.upcoming,
+                        icon: _iconFor(items[i]),
+                        size: AppSize.dotSimple,
+                      ),
+                      child: _CompactRow(item: items[i]),
+                    ),
             ),
-          ),
-      ],
+          if (current == null && items.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.lgx),
+              decoration: BoxDecoration(color: AppColors.success, borderRadius: BorderRadius.circular(AppRadius.tile)),
+              child: Text(
+                S.allDone,
+                textAlign: TextAlign.center,
+                style: AppText.titleSm.copyWith(color: AppColors.successInk),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -263,7 +266,8 @@ class _NoteSheetState extends State<_NoteSheet> {
   }
 }
 
-/// Dikkat items as large amber tiles, two per row (mockup 04).
+/// Dikkat items as large amber tiles (mockup 04). Tiles size to their text and wrap,
+/// so a long item takes a full row instead of breaking words in a half-width tile.
 class _AttentionGrid extends StatelessWidget {
   const _AttentionGrid({required this.items});
 
@@ -278,26 +282,17 @@ class _AttentionGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < items.length; i += 2) {
-      rows.add(Padding(
-        padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.sm + 2),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: _tile(items[i])),
-              const SizedBox(width: AppSpacing.sm + 2),
-              Expanded(child: i + 1 < items.length ? _tile(items[i + 1]) : const SizedBox.shrink()),
-            ],
-          ),
-        ),
-      ));
-    }
     return Semantics(
       label: S.attentionList,
       container: true,
-      child: Column(children: rows),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: AppSpacing.sm + 2,
+          runSpacing: AppSpacing.sm + 2,
+          children: [for (final item in items) _tile(item)],
+        ),
+      ),
     );
   }
 
@@ -310,10 +305,11 @@ class _AttentionGrid extends StatelessWidget {
           border: Border.all(color: AppColors.attentionInk.withValues(alpha: 0.2), width: AppSize.lineWidth),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(_icon(item.category), color: AppColors.attentionInk, size: AppSize.iconLarge),
             const SizedBox(width: AppSpacing.sm + 2),
-            Expanded(child: Text(item.text, style: AppText.bodyLg.copyWith(color: AppColors.attentionInk))),
+            Flexible(child: Text(item.text, style: AppText.bodyLg.copyWith(color: AppColors.attentionInk))),
           ],
         ),
       );
@@ -332,9 +328,9 @@ class _CompactRow extends StatelessWidget {
           ? '${item.title}, ${S.doneAt(item.doneAt == null ? S.hhmm(item.at) : S.hhmm(item.doneAt!))}'
           : '${S.hhmm(item.at)} ${item.title}',
       child: ExcludeSemantics(
-        child: Wrap(
-          spacing: AppSpacing.mdl,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        // Time stays in its own column; a long title wraps beside it, never under it.
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               S.hhmm(item.at),
@@ -344,7 +340,10 @@ class _CompactRow extends StatelessWidget {
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            Text(item.title, style: AppText.bodyLg.copyWith(color: item.isDone ? AppColors.ink : AppColors.neutralInk)),
+            const SizedBox(width: AppSpacing.mdl),
+            Expanded(
+              child: Text(item.title, style: AppText.bodyLg.copyWith(color: item.isDone ? AppColors.ink : AppColors.neutralInk)),
+            ),
           ],
         ),
       ),
@@ -407,7 +406,7 @@ class _CurrentCard extends StatelessWidget {
                   onPressed: onNote,
                   style: secondary,
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text(S.note),
+                  label: const FittedBox(fit: BoxFit.scaleDown, child: Text(S.note, maxLines: 1)),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -416,7 +415,7 @@ class _CurrentCard extends StatelessWidget {
                   onPressed: onVoiceNote,
                   style: secondary,
                   icon: const Icon(Icons.mic_none),
-                  label: const Text(S.voiceNoteButton),
+                  label: const FittedBox(fit: BoxFit.scaleDown, child: Text(S.voiceNoteButton, maxLines: 1)),
                 ),
               ),
             ],

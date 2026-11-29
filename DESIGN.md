@@ -41,7 +41,7 @@ Navigasyon: alt menüde 4 sekme (Panel · Takvim · İlaçlar · Aile). Bakıcı
 4. **"Denetim" değil, "birlikte bakmak".** Suçlayıcı ya da alarmcı dil kullanılmaz. Yazılan şey olgudur: "Verilmedi!" yerine "08:00 tansiyon ilacı 30 dakikadır işaretlenmedi". Sahipsiz iş "Sorumlu yok" olarak gösterilir, kimse işaret edilmez.
 5. **Etken ve samimi dil.** Kullanıcıya "sen" diye seslenilir. Butonlar fiil ve birinci tekil şahısla yazılır: "Ben üstleniyorum", "Devri kabul et", "4 kayıt hazırladım", "Hafta sonu bakımı sende".
 6. **WCAG AA kontrast.** Tüm metin/zemin çiftleri en az 4.5:1, büyük metin (≥ 19px kalın ya da ≥ 24px) en az 3:1. Ekteki tablo her çifti doğrular.
-7. **Sistem yazı boyutuna uyum.** Telefonda yazı 1.3x'e kadar büyütüldüğünde metin kesilmez, butonlar taşmaz. Satırlar sarılır, sabit yükseklik yalnızca ikonlarda kullanılır.
+7. **Sistem yazı boyutuna uyum.** Telefonda yazı 1.3x'e kadar büyütüldüğünde metin kesilmez, butonlar taşmaz. Satırlar sarılır, sabit yükseklik yalnızca ikonlarda kullanılır. Kelime ortasından bölünme yoktur: kısa etiketler (rol hapı, ikincil buton) tek satırda kalır ve gerekirse küçülür. Sade modda yazı zaten büyük olduğundan sistem ölçeği 1.15x ile sınırlanır (Karar #68).
 8. **Yeni ekran tasarlanmaz, kalıptan türetilir.** Mockupta olmayan ekranlar (Takvim, giriş/davet, kaynak mesaj) ekteki kalıplardan kurulur. Yeni renk, yeni bileşen ya da yeni yazı boyutu eklenmez.
 
 ## Başarı ölçütleri

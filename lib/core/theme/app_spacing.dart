@@ -29,6 +29,9 @@ abstract final class AppSize {
   static const buttonPrimary = 56.0;
   static const buttonInline = 48.0;
   static const buttonSimpleMode = 64.0;
+
+  /// Simple mode text is already enlarged (body 20 vs 16), so the system text scale is capped here.
+  static const simpleModeMaxTextScale = 1.15;
   static const avatarSmall = 30.0;
   static const avatarMedium = 40.0;
   static const avatar = 44.0;
