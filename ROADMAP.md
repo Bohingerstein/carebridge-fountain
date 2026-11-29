@@ -70,6 +70,6 @@ Kesilen maddeler, 08:00–14:00 arasında zaman ayrılırsa bu sırayla ele alı
 | 8 · P2 Sade mod | ✅ | 07:35 | Kod 01:52'de bitti; not ekleme ve "Yapıldı" 07:35'te telefonda kullanıcı tarafından doğrulandı |
 | 9 · P3 Sesli not | ✅ | 07:35 | Panel, Bilgi ekle ve sade modda sesli not; Türkçe tanıma ve sesli mesajdan AI önerisi kullanıcı tarafından telefonda doğrulandı |
 | 10 · P4 Kaçırılan doz | ✅ | 07:27 | `missed_dose_check` (5 dk) geri alınan bir işlemde 20:00 için denendi: 2 bildirim, ikinci çalıştırmada 0. Uyarı bandı + 3 birim testi. Canlı bildirim 08:30'da bekleniyor |
-| 11 · Kapanış | 🟡 | 12:25 | Analyze temiz, 8 test, değerlendirme %90,8; README (kurulum + demo hesapları), repo düzeni, push ⬆. Ekran görüntüleri kullanıcıyla alınacak |
+| 11 · Kapanış | ✅ | 12:50 | Analyze temiz, 8 test, değerlendirme %90,8; README (kurulum + demo hesapları + 7 ekran görüntüsü), repo düzeni, push ⬆ |
 
 * Blok 3–5 için önce tahmini saatler (01:35, 02:20, 02:55) yazılmıştı; gerçek saat ölçülünce (01:33) düzeltildi. Blok 6 için de ölçmeden 01:45 yazılmıştı; doğrusu ~01:36. Yıldızlı saatler yaklaşıktır.

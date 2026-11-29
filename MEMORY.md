@@ -124,6 +124,12 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
   - README yeniden yazıldı: ne yaptığı, demo hesapları, uygulama + backend kurulumu, doğrulama komutları, repo yapısı.
   - `flutter analyze` temiz, 8 test geçiyor. Değerlendirme: 79/87 = %90,8 (eşik %85), p95 3,0 sn. 11:29'daki %97,7'den düşüş prompt'tan değil: test seti canlı Dikkat Listesi'ni görüyor ve liste değişti (greyfurt maddesi yok, 11:36'da "Pirinç" eklendi). Hatalar: `attention-lift-partial` 0/3 (kaldırılacak greyfurt yok), `attention-allergy` 0/3 (aspirin önerisi gelmedi, nedeni bilinmiyor), `attention-and-appointment` 5/6, `vague-weekend` 2/3.
   - Canlı cron kontrolü: `missed_dose` 08:30'da 2 bildirim üretti. `deadline-reminder` 09:00'da başarıyla çalıştı, yaklaşan tarih olmadığı için bildirim yok.
+- **Ekran görüntüleri ve düzeltmeler (12:31–12:50):** 7 ekranın görüntüsü `docs/design/screenshots/` altına alındı (Ayşe 6 ekran, Nermin sade mod), README'ye eklendi. Görüntüler alınırken bulunan hatalar düzeltildi:
+  - **Devir alıcı listesi:** Sunucu devri o an sorumlu kişiden başlatıyor, liste ise organizatörü dışlıyordu. Pazar günü Zeynep → Zeynep seçilebiliyor, Zeynep → Ayşe seçilemiyordu. Liste artık o an sorumlu kişiyi dışlıyor.
+  - **Devir başlıkları:** Sunucu PDF için saati satır metnine yazıyor ("Bugün 13.00 Öğle yemeği"); ekranda saat zaten üst satırda olduğu için görevin kendi başlığı gösteriliyor. PDF değişmedi.
+  - **Rol hapı** "Organizatö/r" diye bölünüyordu; tek satır yapıldı.
+  - **Sade mod boyutları** (Karar #68), kullanıcının "kocaman olmuş" geri bildirimiyle.
+  - Test sırasında Zeynep → Zeynep bir devir kaydı oluştu (`opened`), canlı veritabanında duruyor. Devir listesinde "Nöroloji randevusu" birden çok kez görünüyor: önceki denemelerden kalan görevler.
 
 ## Karar defteri
 
@@ -195,13 +201,14 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 | 64 | 2026-11-29 | ↻ #63'ü genişletir: (1) Dikkat Listesi'ni **bakım veren** de düzenler (RLS `attention_write` → `can_write_care`); görüntüleyici yazamaz. (2) AI listedeki maddeyi **günceller** (`attention_update`, ör. "Tuz, greyfurt" → "Tuz") ya da **kaldırır** (`attention_remove`); listede olanı tekrar eklemez. İzin veren cümle ("artık yiyebilir") asla yeni madde olmaz. Sunucu `attention_id`'nin listede olduğunu ve maddenin mesajda anıldığını kontrol eder | Kullanıcı kararı: "dikkat listesinde olan ve söylediğim bir şey ise kaldırması gerekir" ve "bakım veren rolüne de tanımlanmalı". Tetikleyen hata: "artık greyfurt yiyebilir Doktor söyledi" mesajı "Greyfurt yiyebilir" adlı bir kaçınılacak maddesine dönüşmüştü (satır silindi) |
 | 65 | 2026-11-29 | Bakım alan kişinin profil fotoğrafı **yalnızca yerel demo derlemesinde**: `assets/local/recipient_photo.jpg` (300 px kare, EXIF'siz), `.git/info/exclude` ile dışlanır; repoda yalnızca `assets/local/.gitkeep` var. `RecipientAvatar` fotoğraf yoksa baş harfe düşer | Kullanıcı kararı. Foto gerçek bir aile üyesine ait; CLAUDE.md "gerçek kişisel veri kullanma" kuralı ve herkese açık repo nedeniyle kurgusal sağlık verisiyle birlikte GitHub'a girmez. Temiz klondan derleme yine çalışır |
 | 66 | 2026-11-29 | Repo düzeni: v1 PNG mockupları `docs/design/mockups/v1/` altına arşivlenir, DESIGN.md Ek E tablosu v2 (`sade/*.html`) dosyalarını gösterir. Yerelde kalan kaynaklara (pitch planı, akış diyagramı) yapılan atıflar "yerel, repoda yok" diye işaretlenir. `widget_test.dart` → `strings_models_test.dart` | Kullanıcı isteği: repo jüri için düzenli ve anlaşılır olsun. İki mockup seti yan yana durunca hangisinin geçerli olduğu belli değildi; repoda olmayan dosyaya atıf okuyanı yarı yolda bırakıyordu |
+| 67 | 2026-11-29 | ↻ #65'i değiştirir: bakım alan kişinin fotoğrafı ekran görüntülerinde **görünür** (`docs/design/screenshots/` repoya girer). Fotoğraf dosyası yine yalnızca yerel derlemede kalır | Kullanıcı kararı (12:35); fotoğrafsız derleme ve bulanıklaştırma seçenekleri sunuldu, kullanıcı fotoğrafın görünmesini seçti. Sağlık verileri kurgusal kalır |
+| 68 | 2026-11-29 | Sade modda sistem yazı ölçeği **1.15x ile sınırlanır** (`AppSize.simpleModeMaxTextScale`). Dikkat kutucukları sabit ikili ızgara yerine içeriğe göre genişleyip sarılır; zaman satırında saat ayrı sütundadır; ikincil buton etiketleri ve rol hapları tek satırda kalır, gerekirse küçülür | Telefonda yazı 1.25x'ti; sade modun 20px yazısıyla birleşince normalin ~1,56 katına çıkıyordu ve kelimeler ortadan bölünüyordu ("Penisili/n"). Büyütme zaten tasarımda; Prensip 7 (metin kesilmez) korunur |
 
 ## Sıradaki adım
 
-**Yeni oturum buradan başlar.** 12:25 itibarıyla P0–P4 ve Blok 11'in ekran görüntüleri dışındaki her şey tamam, push yapıldı. Demo teslimi **29 Kasım 14:00**, sunum 15:00–16:00.
+**Yeni oturum buradan başlar.** 12:50 itibarıyla P0–P4 ve Blok 11 tamam, push yapıldı. Demo teslimi **29 Kasım 14:00**, sunum 15:00–16:00.
 
-1. **Ekran görüntüleri:** 7 ekranın görüntüsü `docs/design/screenshots/` altına konur. Görüntü `adb exec-out screencap -p` ile alınır, ekranlar arasında kullanıcı geçer. Sonra README'ye eklenir ve push yapılır ⬆.
-2. **Demo öncesi:** Kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). 08:30'dan sonra yapılan reset'te bant hemen görünür, bildirim 5 dakika içinde gelir. "Pirinç" Dikkat maddesi kullanıcı denemesinden geldi. Reset Dikkat Listesi'ne dokunmadığı için demoda görünür; istenmiyorsa kullanıcı onayıyla silinir.
+1. **Demo öncesi:** Telefonda Nermin oturumu açık; demo için Ayşe ile giriş yapılır. Sonra kullanıcı onayıyla `select public.reset_demo_day()` çalıştırılır. Tansiyon dozu işaretlenmemiş kalır (Karar #57). 08:30'dan sonra yapılan reset'te bant hemen görünür, bildirim 5 dakika içinde gelir. "Pirinç" Dikkat maddesi kullanıcı denemesinden geldi ve kullanıcı kalmasını seçti (12:35); reset Dikkat Listesi'ne dokunmaz.
 
 **Ortam ve çalışma notları (yeni oturum için):**
 - Supabase CLI komutları `env -u SUPABASE_ACCESS_TOKEN npx supabase … --remote` ile çalışır. Kullanıcı ortamındaki eski token girişi eziyor.
@@ -214,7 +221,7 @@ Akış `aı-based-development-plan.png` diyagramını izler. Girdi: `CareBridge 
 
 **Bekleyen işler:**
 - [x] Blok 8 kapısının kullanıcı tarafından teyidi (07:35)
-- [ ] `docs/design/screenshots/` (blok 11)
+- [x] `docs/design/screenshots/` (blok 11, 12:50)
 - [x] TRD §13: `speech_to_text` Türkçe doğruluğu (blok 9, kullanıcı doğruladı)
 - [x] `deadline_reminder` 09:00'da çalıştı (bildirim yok, yaklaşan tarih yok); `missed_dose` 08:30'da bildirim üretti
 - [ ] Takvim sekmesinde DESIGN Ek E'deki 7 günlük şerit eklenmedi (yalnızca gün gruplu liste)

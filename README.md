@@ -13,6 +13,16 @@ Fountain Hackathon 2026 · Fountain of Life
 - **Bakım devri:** Devralan kişiye, her maddesi kaynağına bağlı bir özet sunulur. Özet PDF olarak da paylaşılabilir.
 - **Sade mod:** Profesyonel bakıcı için büyük dokunma alanları, tek dokunuşla "Yapıldı" ve sesli not.
 
+## Ekranlar
+
+| Panel | AI ile ekle | Görev | Sade mod |
+| --- | --- | --- | --- |
+| <img src="docs/design/screenshots/01-panel.png" width="200"> | <img src="docs/design/screenshots/02-ai-ekle.png" width="200"> | <img src="docs/design/screenshots/03-gorev.png" width="200"> | <img src="docs/design/screenshots/04-bakici.png" width="200"> |
+
+| Devir | İlaçlar | Aile |
+| --- | --- | --- |
+| <img src="docs/design/screenshots/05-devir.png" width="200"> | <img src="docs/design/screenshots/06-ilac.png" width="200"> | <img src="docs/design/screenshots/07-aile.png" width="200"> |
+
 ## Demo hesapları
 
 Kurgusal demo ailesi (Fatma Hanım'ın bakımı). Tüm hesapların şifresi `CareBridge2026!`.
